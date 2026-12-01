@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest?v=2.4.0" />
+<link rel="manifest" href="manifest.webmanifest?v=2.5.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=2.4.0" />
+<link rel="stylesheet" href="assets/css/style.css?v=2.5.0" />
 </head>
 <body>
 
@@ -475,7 +475,16 @@
               <div class="range-row"><input type="range" id="setCombineChance" min="0" max="100" step="5" /></div>
             </label>
                         </div>
-<p class="field-label">信件与朋友圈</p>
+<p class="field-label">表情</p>
+            <label class="switch-row"><span>允许表情 / 颜文字和字卡拼在一起</span><input type="checkbox" id="setMoodMerge" /></label>
+            <div id="moodOpts">
+              <label class="field"><span>后面粘一个表情的概率 <em id="moodChanceOut">20%</em></span>
+                <div class="range-row"><input type="range" id="setMoodChance" min="0" max="100" step="5" /></div>
+              </label>
+              <p class="panel-note">开了之后，TA 的某句话后面可能直接跟着一个表情或颜文字，不加标点；表情包仍然单独发一条。</p>
+            </div>
+
+            <p class="field-label">信件与朋友圈</p>
             <label class="field"><span>写信后多久回信 <em id="letterDelayOut">1–3 分钟</em></span>
               <div class="range-pair">
                 <div class="range-row"><em class="rp-tag">最短</em><input type="range" id="setLetterDelayMin" min="5" max="1440" step="5" /></div>
@@ -629,7 +638,7 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v2.4.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v2.5.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -943,19 +952,19 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=2.4.0"></script>
-<script src="assets/js/store.js?v=2.4.0"></script>
-<script src="assets/js/ui.js?v=2.4.0"></script>
-<script src="assets/js/chat.js?v=2.4.0"></script>
-<script src="assets/js/library.js?v=2.4.0"></script>
-<script src="assets/js/letters.js?v=2.4.0"></script>
-<script src="assets/js/calls.js?v=2.4.0"></script>
-<script src="assets/js/home.js?v=2.4.0"></script>
-<script src="assets/js/album.js?v=2.4.0"></script>
-<script src="assets/js/capsule.js?v=2.4.0"></script>
-<script src="assets/js/settings.js?v=2.4.0"></script>
-<script src="assets/js/tools.js?v=2.4.0"></script>
-<script src="assets/js/moments.js?v=2.4.0"></script>
-<script src="assets/js/app.js?v=2.4.0"></script>
+<script src="assets/js/data.js?v=2.5.0"></script>
+<script src="assets/js/store.js?v=2.5.0"></script>
+<script src="assets/js/ui.js?v=2.5.0"></script>
+<script src="assets/js/chat.js?v=2.5.0"></script>
+<script src="assets/js/library.js?v=2.5.0"></script>
+<script src="assets/js/letters.js?v=2.5.0"></script>
+<script src="assets/js/calls.js?v=2.5.0"></script>
+<script src="assets/js/home.js?v=2.5.0"></script>
+<script src="assets/js/album.js?v=2.5.0"></script>
+<script src="assets/js/capsule.js?v=2.5.0"></script>
+<script src="assets/js/settings.js?v=2.5.0"></script>
+<script src="assets/js/tools.js?v=2.5.0"></script>
+<script src="assets/js/moments.js?v=2.5.0"></script>
+<script src="assets/js/app.js?v=2.5.0"></script>
 </body>
 </html>

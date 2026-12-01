@@ -39,6 +39,8 @@
       combineMax: 3,
       combineChance: 25,       // 拼接概率 %
       combineEnabled: true,    // 是否允许拼接
+      moodMerge: true,         // 表情/颜文字能不能粘在字卡后面
+      moodChance: 20,          // 粘连概率 %
       statuses: ['在线', '在写东西', '想你了', '刚睡醒', '在忙', '有点困'],
       statusEvery: 0,          // 0=每次进入刷新，>0 分钟，-1 关闭
       dailyLines: [],          // 自定义今日一句

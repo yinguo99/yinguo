@@ -72,6 +72,10 @@
     U.$('#setReceipt').checked = c.readReceipt !== false;
     U.$('#setQuote').checked = c.quote !== false;
     U.$('#setCallChat').checked = c.callChat === true;
+    U.$('#setMoodMerge').checked = c.moodMerge !== false;
+    U.$('#moodOpts').hidden = c.moodMerge === false;
+    U.$('#setMoodChance').value = c.moodChance == null ? 20 : c.moodChance;
+    U.$('#moodChanceOut').textContent = (c.moodChance == null ? 20 : c.moodChance) + '%';
     U.$$('#receiptStyle .seg-btn').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.style === (c.readStyle || 'check'));
     });
@@ -331,6 +335,17 @@
     U.$('#setReceipt').addEventListener('change', function (e) {
       S.s.config.readReceipt = e.target.checked;
       persist(); Z.chat.render();
+    });
+    U.$('#setMoodMerge').addEventListener('change', function (e) {
+      S.s.config.moodMerge = e.target.checked;
+      U.$('#moodOpts').hidden = !e.target.checked;
+      S.save();
+    });
+    U.$('#setMoodChance').addEventListener('input', function (e) {
+      var v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+      S.s.config.moodChance = v;
+      U.$('#moodChanceOut').textContent = v + '%';
+      S.save();
     });
     U.$('#setCallChat').addEventListener('change', function (e) {
       S.s.config.callChat = e.target.checked;

@@ -565,23 +565,16 @@
     }
   }
 
-  function maybeSendMood() {
-    if (Math.random() > 0.2) return;
-    var pools = [
-      { kind: 'emoji', list: S.s.cards.filter(function (c) { return c.owner === 'ta' && c.kind === 'emoji'; }), text: true },
-      { kind: 'kaomoji', list: S.s.cards.filter(function (c) { return c.owner === 'ta' && c.kind === 'kaomoji'; }), text: true },
-      { kind: 'image', list: S.s.stickers || [], text: false }
-    ].filter(function (p) { return p.list.length; });
-    if (!pools.length) return;
-    var p = pools[Math.floor(Math.random() * pools.length)];
-    var item = p.list[Math.floor(Math.random() * p.list.length)];
-    var m = S.addMessage({
-      role: 'ta', kind: p.kind,
-      text: p.text ? item.text : item.src
+  function moodSuffix() {
+    var c = S.s.config;
+    if (c.moodMerge === false) return '';
+    var p = c.moodChance == null ? 20 : Number(c.moodChance);
+    if (!p || Math.random() * 100 >= p) return '';
+    var pool = S.s.cards.filter(function (x) {
+      return x.owner === 'ta' && (x.kind === 'emoji' || x.kind === 'kaomoji');
     });
-    append(m);
-    scrollDown();
-    afterTaMessage();
+    if (!pool.length) return '';
+    return pool[Math.floor(Math.random() * pool.length)].text;
   }
 
   function makeTaBubble() {
@@ -610,7 +603,7 @@
       if (cards.length >= 2) {
         return S.addMessage({
           role: 'ta', kind: 'combine',
-          text: U.joinCards(cards.map(function (x) { return x.text; })),
+          text: U.joinCards(cards.map(function (x) { return x.text; })) + moodSuffix(),
           texts: cards.map(function (x) { return x.text; }),
           tag: cards[0].tag,
           quote: maybeQuote()
@@ -627,7 +620,7 @@
     var card = S.pick('ta');
     if (!card) return null;
     return S.addMessage({
-      role: 'ta', kind: 'card', text: card.text, tag: card.tag, cardId: card.id,
+      role: 'ta', kind: 'card', text: card.text + moodSuffix(), tag: card.tag, cardId: card.id,
       quote: maybeQuote()
     });
   }
@@ -638,7 +631,6 @@
   }
 
   function afterReply() {
-    setTimeout(maybeSendMood, 900 + Math.random() * 700);
     var chance = Number(S.s.config.patChance) || 0;
     if (chance > 0 && Math.random() * 100 < chance) {
       setTimeout(function () { pat('ta'); }, 900);
