@@ -19,6 +19,7 @@
       activeId = null;
       S.save();
       render();
+      if (Z.home) Z.home.render();
       U.toast('撕掉了');
     });
     U.$$('#modalLetter [data-close]').forEach(function (b) {
@@ -83,7 +84,7 @@
       if (dot) dot.remove();
     });
     renderSheet(l);
-    if (Z.us) Z.us.paintBadges();
+    if (Z.home) Z.home.renderBadges();
     if (!silent) U.$('#letterSheet').scrollTop = 0;
   }
 
@@ -157,6 +158,7 @@
     };
     S.s.letters.push(letter);
     S.save();
+    if (Z.home) Z.home.render();
     U.closeModal('modalLetter');
     activeId = letter.id;
     render();
@@ -183,7 +185,8 @@
     S.s.letters.push(l);
     S.save();
     render();
-    if (Z.us) Z.us.paintBadges();
+    if (Z.home) Z.home.render();
+    if (Z.home) Z.home.renderBadges();
     U.toast((S.s.profile.ta.name || 'TA') + ' 写了一封信给你');
     return true;
   }

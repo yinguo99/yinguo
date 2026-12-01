@@ -202,6 +202,28 @@
     });
   }
 
+  function readImageFit(file, maxSide) {
+    maxSide = maxSide || 1280;
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = reject;
+        img.src = r.result;
+      };
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
   function debounce(fn, ms) {
     var t = null;
     return function () {
@@ -216,7 +238,7 @@
     toast: toast, openModal: openModal, closeModal: closeModal,
     paintAvatars: paintAvatars, paintNames: paintNames, avatarFor: avatarFor, defaultAvatar: defaultAvatar,
     hhmm: hhmm, dayLabel: dayLabel, fullDate: fullDate, dateShort: dateShort, relTime: relTime, dur: dur,
-    downloadJSON: downloadJSON, readText: readText, readImage: readImage,
+    downloadJSON: downloadJSON, readText: readText, readImage: readImage, readImageFit: readImageFit,
     debounce: debounce, closeTop: closeTop,
     get openStack() { return openStack; }
   };

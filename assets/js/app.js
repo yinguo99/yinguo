@@ -5,40 +5,46 @@
   'use strict';
 
   var Z = global.Z, S, U;
-  var current = 'chat';
-  var rendered = {};
+  var current = 'home';
   var splashHTML = '';
-  var ticker = null;
   var splashTimer = null;
+  var ticker = null;
+  var incomingTimer = null;
+
+  var BACKABLE = ['chat', 'letters', 'moments', 'calls'];
 
   function route(name, push) {
-    if (!name) name = 'chat';
-    if (!document.getElementById('view-' + name)) name = 'chat';
-    var leavingCalls = current === 'calls' && name !== 'calls' && Z.calls && Z.calls.isBusy();
+    if (!name) name = 'home';
+    if (name === 'us') name = 'settings';
+    if (!document.getElementById('view-' + name)) name = 'home';
     current = name;
 
-    U.$$('.view').forEach(function (v) { v.classList.toggle('is-active', v.dataset.view === name); });
+    var appEl = U.$('#app');
+    if (appEl) appEl.setAttribute('data-view', name);
 
-    if (leavingCalls && !Z.calls.isMinimized()) Z.calls.minimize();
-    if (name === 'calls' && Z.calls && Z.calls.isMinimized()) Z.calls.restore();
+    U.$$('.view').forEach(function (v) { v.classList.toggle('is-active', v.dataset.view === name); });
     U.$$('.nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
     U.$$('.tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
 
+    var back = U.$('#btnBack');
+    if (back) back.hidden = BACKABLE.indexOf(name) === -1;
+
+    if (name === 'home') Z.home.render();
     if (name === 'chat') {
+      S.clearChatUnread();
+      if (Z.home) Z.home.renderBadges();
       Z.chat.render();
       Z.chat.scrollDown(true);
     }
-    if (name === 'cards' && (!rendered.cards || true)) Z.library.render();
+    if (name === 'cards') Z.library.render();
     if (name === 'letters') Z.letters.render();
     if (name === 'moments') Z.moments.enter();
     if (name === 'calls') Z.calls.render();
-    if (name === 'us') Z.us.render();
+    if (name === 'settings') Z.settings.render();
 
-    rendered[name] = true;
     if (push !== false && global.location.hash !== '#' + name) {
       history.replaceState(null, '', '#' + name);
     }
-    document.querySelector('.main').scrollTop = 0;
   }
 
   /* ---------- 开屏动画 ---------- */
@@ -77,32 +83,6 @@
     document.documentElement.classList.remove('no-splash');
     document.body.appendChild(node);
     initSplash();
-  }
-
-  /* ---------- 收藏夹 ---------- */
-  function renderFav() {
-    var body = U.$('#favBody');
-    var favs = S.s.favorites;
-    if (!favs.length) {
-      body.innerHTML = '<div class="empty" style="margin:16px 0"><span class="empty-seal">★</span><p>还没有收藏。<br />在聊天或字卡库里点一下星星，就会收进来。</p></div>';
-      return;
-    }
-    body.innerHTML = favs.map(function (f) {
-      return '<div class="fav-item" data-key="' + U.esc(f.key) + '">' +
-        '<p>' + U.esc(f.text) + '<br /><span style="font-size:10.5px;color:var(--ink-faint);font-family:var(--sans)">' +
-        (f.tag ? U.esc(f.tag) + ' · ' : '') + U.relTime(f.ts) + '</span></p>' +
-        '<button class="mini-btn" data-unfav>移除</button></div>';
-    }).join('');
-    U.$$('#favBody [data-unfav]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var key = b.closest('.fav-item').getAttribute('data-key');
-        S.s.favorites = S.s.favorites.filter(function (f) { return f.key !== key; });
-        S.save();
-        renderFav();
-        Z.library.render();
-        U.toast('移出收藏了');
-      });
-    });
   }
 
   /* ---------- 文件导入 ---------- */
@@ -146,9 +126,7 @@
         return;
       }
       var open = e.target.closest('[data-open-settings]');
-      if (open) {
-        Z.settings.open(open.getAttribute('data-open-settings'));
-      }
+      if (open) route('settings');
     });
 
     document.addEventListener('keydown', function (e) {
@@ -159,8 +137,9 @@
       }
     });
 
-    U.$('#btnFavorites').addEventListener('click', function () { renderFav(); U.openModal('modalFav'); });
-    U.$('#btnQuickSettings').addEventListener('click', function () { Z.settings.open('ta'); });
+    U.$('#btnQuickSettings').addEventListener('click', function () { route('settings'); });
+    U.$('#btnBack').addEventListener('click', function () { route('home'); });
+    U.$('#filePick').addEventListener('change', onFile);
     U.$('#incAccept').addEventListener('click', acceptCall);
     U.$('#incDecline').addEventListener('click', function () {
       clearTimeout(incomingTimer);
@@ -169,14 +148,13 @@
       S.save();
       U.toast('这次没接');
     });
-    U.$('#filePick').addEventListener('change', onFile);
 
     window.addEventListener('hashchange', function () {
-      route((location.hash || '#chat').slice(1), false);
+      route((location.hash || '#home').slice(1), false);
     });
 
     window.addEventListener('zika:reset', function () { location.reload(); });
-    document.addEventListener('zika:profile', function () { Z.us.render(); });
+    document.addEventListener('zika:profile', function () { if (Z.home) Z.home.render(); });
   }
 
   /* ---------- TA 的主动行为 ---------- */
@@ -214,8 +192,6 @@
     }
   }
 
-  var incomingTimer = null;
-
   function maybeIncomingCall() {
     var c = S.s.config;
     if (!c.callChance) return;
@@ -223,8 +199,8 @@
     if (U.$('#incoming').hidden === false) return;
     if (Z.calls.isBusy && Z.calls.isBusy()) return;
     if (Date.now() - (c.lastCall || 0) < 1 * 3600000) return;
-    // 每小时 c.callChance%：每 10 分钟掷一次，概率除以 6
     if (Math.random() * 100 >= c.callChance / 6) return;
+
     U.$('#incoming').hidden = false;
     S.s.config.lastCall = Date.now();
     S.save();
@@ -250,7 +226,7 @@
   function registerSW() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol === 'file:') return;
-    navigator.serviceWorker.register('sw.js').catch(function () { /* 忽略 */ });
+    navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 
   function boot() {
@@ -258,27 +234,25 @@
     U = Z.ui;
 
     Z.settings.init();
+    Z.home.init();
     Z.chat.init();
     Z.library.init();
     Z.library.bindImport();
     Z.letters.init();
     Z.calls.init();
-    Z.us.init();
     Z.tools.init();
     Z.moments.init();
 
     U.paintAvatars();
     U.paintNames();
     S.touchDay();
-    Z.us.render();
     bindGlobal();
-    initSplash();
 
     if (window.innerWidth < 900) {
       U.$('#composerInput').setAttribute('placeholder', '和 TA 说点什么…');
     }
 
-    route((location.hash || '#chat').replace('#', ''), false);
+    route((location.hash || '#home').replace('#', ''), false);
     registerSW();
 
     clearInterval(ticker);
@@ -287,17 +261,17 @@
     setTimeout(maybeIncomingCall, 90000 + Math.random() * 120000);
     setInterval(maybeIncomingCall, 600000);
 
-    // 手机端长按头像换名字的小提示
-    if (window.innerWidth < 900) {
-      setTimeout(function () {
-        if (!S.s.messages.length && S.s.cards.length && !U.openStack.length) {
-          U.toast('点右上角的齿轮，可以改名字和头像');
-        }
-      }, 1400);
-    }
+    initSplash();
   }
 
-  Z.app = { route: route, splash: replaySplash, replay: replaySplash, tick: tick, checkCall: maybeIncomingCall };
+  Z.app = {
+    route: route,
+    splash: replaySplash,
+    replay: replaySplash,
+    tick: tick,
+    checkCall: maybeIncomingCall,
+    currentView: function () { return current; }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

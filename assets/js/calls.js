@@ -111,7 +111,7 @@
       if (S.s.calls.length > 200) S.s.calls = S.s.calls.slice(0, 200);
       S.save();
       render();
-      if (Z.us) Z.us.paintHead();
+      if (Z.home) Z.home.render();
       U.toast('通话结束 · ' + U.dur(secs) + (cards.length ? ' · 留下 ' + cards.length + ' 张卡' : ''));
     } else {
       U.toast('还没接通就挂了');

@@ -1,29 +1,137 @@
 /* ============================================================
-   settings.js — 设置面板
+   settings.js — 设置页（整页，不再用弹层）
    ============================================================ */
 (function (global) {
   'use strict';
 
-  var Z = global.Z, S = Z.store, U = Z.ui, D = Z.DATA;
-  var modal;
+  var Z = global.Z, S, U, D;
+  var ready = false;
+
+  var palette = [
+    '#c47a6e', '#b96a6a', '#a8674a', '#b08355',
+    '#9c7b53', '#7d9270', '#6f8f8b', '#6f8496',
+    '#8a7fa0', '#a3769c', '#c98b8b', '#5f5a55'
+  ];
 
   function init() {
-    modal = U.$('#modalSettings');
-    bindSocial();
-    U.$$('#modalSettings [data-close]').forEach(function (b) {
-      b.addEventListener('click', function () { U.closeModal('modalSettings'); });
+    S = Z.store;
+    U = Z.ui;
+    D = Z.DATA;
+
+    buildThemeGrid();
+    buildAccentGrid();
+    bindIdentity();
+    bindReply();
+    bindActive();
+    bindMessage();
+    bindLook();
+    bindData();
+    ready = true;
+    render();
+  }
+
+  /* ---------------- 填充 ---------------- */
+  function render() {
+    if (!ready && !S) return;
+    var c = S.s.config;
+
+    U.$('#setTaName').value = S.s.profile.ta.name || '';
+    U.$('#setTaSub').value = S.s.profile.ta.sub || '';
+    U.$('#setTaWorld').value = S.s.profile.ta.world || '';
+    U.$('#setMeName').value = S.s.profile.me.name || '';
+    U.$('#setSince').value = S.s.profile.since || S.dayKey();
+    U.$('#setDayN').value = S.daysTogether();
+
+    U.$('#setDelayMin').value = c.delayMin;
+    U.$('#setDelayMax').value = c.delayMax;
+    U.$('#setBubbleMin').value = c.bubblesMin;
+    U.$('#setBubbleMax').value = c.bubblesMax;
+    U.$('#setCombineMin').value = c.combineMin;
+    U.$('#setCombineMax').value = c.combineMax;
+    U.$('#setCombineChance').value = c.combineChance;
+    U.$('#setPatReply').value = c.patReplyChance;
+    U.$('#setPatChance').value = c.patChance;
+    U.$('#setPatPresets').value = (c.patPresets || []).join('\n');
+
+    U.$('#setActiveMsg').value = c.activeMsgEvery || 0;
+    U.$('#setActiveLetter').value = c.activeLetterEvery || 0;
+    U.$('#setCallChance').value = c.callChance || 0;
+
+    U.$('#setStamp').checked = c.stamp !== false;
+    U.$('#setReceipt').checked = c.readReceipt !== false;
+    U.$('#setQuote').checked = c.quote !== false;
+    U.$$('#receiptStyle .seg-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.style === (c.readStyle || 'check'));
     });
 
-    U.$$('.mtab').forEach(function (b) {
-      b.addEventListener('click', function () {
-        U.$$('.mtab').forEach(function (x) { x.classList.toggle('is-active', x === b); });
-        U.$$('#modalSettings .stab').forEach(function (x) {
-          x.classList.toggle('is-active', x.dataset.stab === b.dataset.stab);
-        });
+    U.$('#setSerif').checked = S.s.serif !== false;
+    U.$('#setCalm').checked = !!S.s.calm;
+    U.$('#setWallDim').value = c.wallDim == null ? 35 : c.wallDim;
+    U.$('#bubbleCss').value = c.bubbleCss || '';
+    U.$('#setAccentCustom').value = c.accent || '#c47a6e';
+
+    updateLabels();
+    paintWalls();
+    paintAccentActive();
+    applyBody();
+  }
+
+  function updateLabels() {
+    var c = S.s.config;
+    U.$('#delayOut').textContent = fmtSec(c.delayMin) + '–' + fmtSec(c.delayMax);
+    U.$('#bubbleOut').textContent = c.bubblesMin + '–' + c.bubblesMax + ' 条';
+    U.$('#combineOut').textContent = c.combineMin + '–' + c.combineMax + ' 张';
+    U.$('#combineChanceOut').textContent = c.combineChance + '%';
+    U.$('#patReplyOut').textContent = c.patReplyChance + '%';
+    U.$('#patChanceOut').textContent = c.patChance + '%';
+    U.$('#activeMsgOut').textContent = fmtHours(c.activeMsgEvery);
+    U.$('#activeLetterOut').textContent = fmtHours(c.activeLetterEvery);
+    U.$('#callChanceOut').textContent = (c.callChance || 0) + '%';
+    U.$('#wallDimOut').textContent = (c.wallDim == null ? 35 : c.wallDim) + '%';
+    U.$('#accentHex').textContent = c.accent || '#c47a6e';
+  }
+
+  function fmtSec(v) {
+    v = Number(v) || 0;
+    return (v % 1 ? v.toFixed(1) : v) + ' 秒';
+  }
+
+  function fmtHours(h) {
+    h = Number(h) || 0;
+    if (!h) return '关闭';
+    if (h < 1) return Math.round(h * 60) + ' 分钟';
+    return (h % 1 ? h.toFixed(1) : h) + ' 小时';
+  }
+
+  function persist() { S.save(); }
+
+  /* ---------------- 关系 ---------------- */
+  function bindIdentity() {
+    var saveText = function (el, fn) {
+      el.addEventListener('input', function () {
+        fn(el.value);
+        persist();
       });
+    };
+    saveText(U.$('#setTaName'), function (v) { S.s.profile.ta.name = v.trim() || '他'; U.paintNames(); if (Z.home) Z.home.render(); });
+    saveText(U.$('#setTaSub'), function (v) { S.s.profile.ta.sub = v.trim(); if (Z.home) Z.home.render(); });
+    saveText(U.$('#setMeName'), function (v) { S.s.profile.me.name = v.trim() || '我'; U.paintNames(); if (Z.home) Z.home.render(); });
+    saveText(U.$('#setTaWorld'), function (v) { S.s.profile.ta.world = v; });
+
+    U.$('#setSince').addEventListener('change', function (e) {
+      if (!e.target.value) return;
+      S.s.profile.since = e.target.value;
+      S.save();
+      U.$('#setDayN').value = S.daysTogether();
+      if (Z.home) Z.home.render();
     });
 
-    U.$('#settingsSave').addEventListener('click', save);
+    U.$('#setDayN').addEventListener('change', function (e) {
+      S.setDayN(e.target.value);
+      U.$('#setSince').value = S.s.profile.since;
+      U.$('#setDayN').value = S.daysTogether();
+      if (Z.home) Z.home.render();
+    });
 
     U.$$('[data-upload]').forEach(function (input) {
       input.addEventListener('change', async function () {
@@ -35,8 +143,9 @@
           S.s.profile[key].avatar = data;
           S.save();
           U.paintAvatars();
+          if (Z.home) Z.home.render();
           U.toast('头像换好了');
-        } catch (e) {
+        } catch (err) {
           U.toast('这张图读不了，换一张试试');
         }
         input.value = '';
@@ -48,56 +157,92 @@
         S.s.profile[b.getAttribute('data-clear-avatar')].avatar = '';
         S.save();
         U.paintAvatars();
+        if (Z.home) Z.home.render();
         U.toast('换回默认头像了');
       });
     });
-
-    U.$('#setSerif').addEventListener('change', function (e) {
-      S.s.serif = e.target.checked;
-      applyLook();
-      S.save();
-    });
-    U.$('#setCalm').addEventListener('change', function (e) {
-      S.s.calm = e.target.checked;
-      applyLook();
-      S.save();
-    });
-
-    var replay = U.$('#setReplaySplash');
-    if (replay) {
-      replay.addEventListener('click', function () {
-        if (Z.app && Z.app.splash) Z.app.splash();
-      });
-    }
-
-    // 数据页按钮
-    U.$('#setBackup').addEventListener('click', function () {
-      U.downloadJSON('字卡传讯-备份-' + S.dayKey() + '.json', S.exportAll());
-      U.toast('备份导出好了');
-    });
-    U.$('#setRestore').addEventListener('click', function () {
-      window.__zikaFileIntent = 'restore';
-      U.$('#filePick').click();
-    });
-    U.$('#setWipeChat').addEventListener('click', function () {
-      if (!confirm('只清空聊天记录？字卡和信件会留着。')) return;
-      S.clearChat();
-      Z.chat.render();
-      Z.us.render();
-      U.toast('聊天清空了');
-    });
-    U.$('#setReset').addEventListener('click', function () {
-      if (!confirm('清空全部数据？这一步不能撤销。')) return;
-      S.resetAll();
-      U.closeModal('modalSettings');
-      window.dispatchEvent(new CustomEvent('zika:reset'));
-    });
-
-    buildThemes();
-    applyLook();
   }
 
-  function buildThemes() {
+  /* ---------------- 回复 ---------------- */
+  function bindRangePair(minEl, maxEl, keyMin, keyMax, label, minGap) {
+    function clamp(changed) {
+      var c = S.s.config;
+      var a = Number(minEl.value), b = Number(maxEl.value);
+      if (a > b) { if (changed === 'min') b = a; else a = b; }
+      if (minGap && b - a < minGap) { if (changed === 'min') b = a + minGap; else a = b - minGap; }
+      minEl.value = a; maxEl.value = b;
+      c[keyMin] = a; c[keyMax] = b;
+      updateLabels();
+      persist();
+    }
+    minEl.addEventListener('input', function () { clamp('min'); });
+    maxEl.addEventListener('input', function () { clamp('max'); });
+  }
+
+  function bindReply() {
+    bindRangePair(U.$('#setDelayMin'), U.$('#setDelayMax'), 'delayMin', 'delayMax', 'delay', 0.2);
+    bindRangePair(U.$('#setBubbleMin'), U.$('#setBubbleMax'), 'bubblesMin', 'bubblesMax', 'bubble', 1);
+    bindRangePair(U.$('#setCombineMin'), U.$('#setCombineMax'), 'combineMin', 'combineMax', 'combine', 1);
+
+    U.$('#setCombineChance').addEventListener('input', function (e) {
+      S.s.config.combineChance = Number(e.target.value) || 0;
+      updateLabels(); persist();
+    });
+    U.$('#setPatReply').addEventListener('input', function (e) {
+      S.s.config.patReplyChance = Number(e.target.value) || 0;
+      updateLabels(); persist();
+    });
+    U.$('#setPatChance').addEventListener('input', function (e) {
+      S.s.config.patChance = Number(e.target.value) || 0;
+      updateLabels(); persist();
+    });
+    U.$('#setPatPresets').addEventListener('change', function (e) {
+      S.s.config.patPresets = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); });
+      persist();
+    });
+  }
+
+  /* ---------------- 主动 ---------------- */
+  function bindActive() {
+    U.$('#setActiveMsg').addEventListener('input', function (e) {
+      S.s.config.activeMsgEvery = Number(e.target.value) || 0;
+      updateLabels(); persist();
+    });
+    U.$('#setActiveLetter').addEventListener('input', function (e) {
+      S.s.config.activeLetterEvery = Number(e.target.value) || 0;
+      updateLabels(); persist();
+    });
+    U.$('#setCallChance').addEventListener('input', function (e) {
+      S.s.config.callChance = Number(e.target.value) || 0;
+      updateLabels(); persist();
+    });
+  }
+
+  /* ---------------- 消息 ---------------- */
+  function bindMessage() {
+    U.$('#setStamp').addEventListener('change', function (e) {
+      S.s.config.stamp = e.target.checked;
+      applyBody(); persist();
+    });
+    U.$('#setReceipt').addEventListener('change', function (e) {
+      S.s.config.readReceipt = e.target.checked;
+      persist(); Z.chat.render();
+    });
+    U.$('#setQuote').addEventListener('change', function (e) {
+      S.s.config.quote = e.target.checked;
+      persist();
+    });
+    U.$$('#receiptStyle .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.s.config.readStyle = b.dataset.style;
+        U.$$('#receiptStyle .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        persist(); Z.chat.render();
+      });
+    });
+  }
+
+  /* ---------------- 美化 ---------------- */
+  function buildThemeGrid() {
     var grid = U.$('#themeGrid');
     grid.innerHTML = '';
     D.themes.forEach(function (t) {
@@ -111,14 +256,136 @@
       b.addEventListener('click', function () {
         S.s.theme = t.id;
         S.save();
-        applyLook();
         U.$$('.theme-swatch').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        applyBody();
+        if (Z.home) Z.home.applyLook();
       });
       grid.appendChild(b);
     });
   }
 
-  function applyLook() {
+  function buildAccentGrid() {
+    var grid = U.$('#accentGrid');
+    grid.innerHTML = '';
+    palette.forEach(function (hex) {
+      var b = U.el('button', 'accent-dot');
+      b.style.background = hex;
+      b.dataset.accent = hex;
+      b.title = hex;
+      b.addEventListener('click', function () { setAccent(hex); });
+      grid.appendChild(b);
+    });
+  }
+
+  function paintAccentActive() {
+    var cur = S.s.config.accent || '#c47a6e';
+    U.$$('.accent-dot').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.accent.toLowerCase() === cur.toLowerCase());
+    });
+  }
+
+  function setAccent(hex) {
+    S.s.config.accent = hex;
+    S.save();
+    U.$('#setAccentCustom').value = hex;
+    paintAccentActive();
+    updateLabels();
+    if (Z.home) Z.home.applyAccent();
+  }
+
+  function bindLook() {
+    U.$('#setAccentCustom').addEventListener('input', function (e) { setAccent(e.target.value); });
+
+    U.$$('[data-wall]').forEach(function (input) {
+      input.addEventListener('change', async function () {
+        var f = input.files && input.files[0];
+        if (!f) return;
+        var which = input.getAttribute('data-wall');
+        try {
+          var data = await U.readImageFit(f, 1280);
+          S.s.config[which === 'home' ? 'homeWall' : 'chatWall'] = data;
+          S.save();
+          paintWalls();
+          if (Z.home) Z.home.applyWalls();
+          U.toast('壁纸换好了');
+        } catch (e) {
+          U.toast('这张图读不了');
+        }
+        input.value = '';
+      });
+    });
+
+    U.$$('[data-wall-clear]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var which = b.getAttribute('data-wall-clear');
+        S.s.config[which === 'home' ? 'homeWall' : 'chatWall'] = '';
+        S.save();
+        paintWalls();
+        if (Z.home) Z.home.applyWalls();
+        U.toast('换回默认纸纹了');
+      });
+    });
+
+    U.$('#setWallDim').addEventListener('input', function (e) {
+      S.s.config.wallDim = Number(e.target.value) || 0;
+      updateLabels(); persist();
+      if (Z.home) Z.home.applyWalls();
+    });
+
+    var bubbleTimer = null;
+    U.$('#bubbleCss').addEventListener('input', function (e) {
+      S.s.config.bubbleCss = e.target.value;
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(function () {
+        persist();
+        if (Z.home) Z.home.applyBubbleCss();
+      }, 300);
+    });
+    U.$('#bubbleCssExample').addEventListener('click', function () {
+      var demo = '.msg.ta .bubble {\n  border-radius: 4px 18px 18px 18px;\n  background: rgba(255, 249, 238, .95);\n}\n.msg.me .bubble {\n  border-radius: 18px 4px 18px 18px;\n}\n.bubble-card {\n  box-shadow: 0 6px 20px -14px rgba(80, 50, 30, .9);\n}';
+      U.$('#bubbleCss').value = demo;
+      U.$('#bubbleCss').dispatchEvent(new Event('input'));
+    });
+    U.$('#bubbleCssReset').addEventListener('click', function () {
+      U.$('#bubbleCss').value = '';
+      U.$('#bubbleCss').dispatchEvent(new Event('input'));
+    });
+
+    U.$('#setSerif').addEventListener('change', function (e) {
+      S.s.serif = e.target.checked;
+      applyBody(); persist();
+    });
+    U.$('#setCalm').addEventListener('change', function (e) {
+      S.s.calm = e.target.checked;
+      applyBody(); persist();
+    });
+    U.$('#setReplaySplash').addEventListener('click', function () {
+      if (Z.app && Z.app.splash) Z.app.splash();
+    });
+  }
+
+  function paintWalls() {
+    var pairs = [
+      ['home', U.$('#wallHomeThumb')],
+      ['chat', U.$('#wallChatThumb')]
+    ];
+    pairs.forEach(function (p) {
+      var key = p[0] === 'home' ? 'homeWall' : 'chatWall';
+      var src = S.s.config[key];
+      var el = p[1];
+      if (!el) return;
+      if (src) {
+        el.style.backgroundImage = 'url("' + src + '")';
+        el.classList.add('has-img');
+      } else {
+        el.style.backgroundImage = '';
+        el.classList.remove('has-img');
+      }
+    });
+  }
+
+  /* ---------------- 外观应用 ---------------- */
+  function applyBody() {
     document.documentElement.setAttribute('data-theme', S.s.theme || 'cream');
     document.body.classList.toggle('no-serif', S.s.serif === false);
     document.body.classList.toggle('calm', !!S.s.calm);
@@ -130,121 +397,26 @@
     }
   }
 
-  function open(tab) {
-    var t = tab || 'general';
-    if (t === 'general') t = 'ta';
-    U.$('#setTaName').value = S.s.profile.ta.name || '';
-    U.$('#setTaSub').value = S.s.profile.ta.sub || '';
-    U.$('#setTaWorld').value = S.s.profile.ta.world || '';
-    U.$('#setMeName').value = S.s.profile.me.name || '';
-    U.$('#setSince').value = S.s.profile.since || S.dayKey();
-    U.$('#setSerif').checked = S.s.serif !== false;
-    U.$('#setCalm').checked = !!S.s.calm;
-
-    var c = S.s.config;
-    U.$('#setStamp').checked = c.stamp !== false;
-    U.$('#setReceipt').checked = c.readReceipt !== false;
-    U.$('#setQuote').checked = c.quote !== false;
-    U.$('#setActiveMsg').value = String(c.activeMsgEvery || 0);
-    U.$('#activeMsgOut').textContent = fmtHours(c.activeMsgEvery);
-    U.$('#setActiveLetter').value = String(c.activeLetterEvery || 0);
-    U.$('#activeLetterOut').textContent = fmtHours(c.activeLetterEvery);
-    U.$('#setCallChance').value = String(c.callChance || 0);
-    U.$('#callChanceOut').textContent = (c.callChance || 0) + '%';
-    U.$('#setPatReply').value = String(c.patReplyChance == null ? 10 : c.patReplyChance);
-    U.$('#patReplyOut').textContent = (c.patReplyChance == null ? 10 : c.patReplyChance) + '%';
-    U.$('#setPatChance').value = String(c.patChance || 0);
-    U.$('#patChanceOut').textContent = (c.patChance || 0) + '%';
-    U.$('#setPatPresets').value = (c.patPresets || []).join('\n');
-    U.$$('#receiptStyle .seg-btn').forEach(function (b) {
-      b.classList.toggle('is-active', b.dataset.style === (c.readStyle || 'check'));
+  /* ---------------- 数据 ---------------- */
+  function bindData() {
+    U.$('#setBackup').addEventListener('click', function () {
+      U.downloadJSON('字卡传讯-备份-' + S.dayKey() + '.json', S.exportAll());
+      U.toast('备份导出好了');
     });
-
-    U.$$('.mtab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.stab === t); });
-    U.$$('#modalSettings .stab').forEach(function (x) { x.classList.toggle('is-active', x.dataset.stab === t); });
-    buildThemes();
-    U.paintAvatars();
-    U.openModal('modalSettings');
-  }
-
-  function fmtHours(h) {
-    h = Number(h) || 0;
-    if (!h) return '关闭';
-    if (h < 1) return Math.round(h * 60) + ' 分钟';
-    return (h % 1 ? h.toFixed(1) : h) + ' 小时';
-  }
-
-  function bindSocial() {
-    var c = function () { return S.s.config; };
-    function persist() { S.save(); }
-
-    U.$('#setStamp').addEventListener('change', function (e) {
-      c().stamp = e.target.checked; applyLook(); persist();
+    U.$('#setRestore').addEventListener('click', function () { window.__zikaFileIntent = 'restore'; U.$('#filePick').click(); });
+    U.$('#setWipeChat').addEventListener('click', function () {
+      if (!confirm('只清空聊天记录？字卡和信件会留着。')) return;
+      S.clearChat();
+      Z.chat.render();
+      if (Z.home) Z.home.render();
+      U.toast('聊天清空了');
     });
-    U.$('#setReceipt').addEventListener('change', function (e) {
-      c().readReceipt = e.target.checked; persist(); Z.chat.render();
-    });
-    U.$('#setQuote').addEventListener('change', function (e) {
-      c().quote = e.target.checked; persist();
-    });
-    U.$('#setActiveMsg').addEventListener('input', function (e) {
-      c().activeMsgEvery = Number(e.target.value) || 0;
-      U.$('#activeMsgOut').textContent = fmtHours(c().activeMsgEvery);
-      persist();
-    });
-    U.$('#setActiveLetter').addEventListener('input', function (e) {
-      c().activeLetterEvery = Number(e.target.value) || 0;
-      U.$('#activeLetterOut').textContent = fmtHours(c().activeLetterEvery);
-      persist();
-    });
-    U.$('#setPatReply').addEventListener('input', function (e) {
-      c().patReplyChance = Number(e.target.value) || 0;
-      U.$('#patReplyOut').textContent = c().patReplyChance + '%';
-      persist();
-    });
-    U.$('#setCallChance').addEventListener('input', function (e) {
-      c().callChance = Number(e.target.value) || 0;
-      U.$('#callChanceOut').textContent = c().callChance + '%';
-      persist();
-    });
-    U.$('#setPatChance').addEventListener('input', function (e) {
-      c().patChance = Number(e.target.value) || 0;
-      U.$('#patChanceOut').textContent = c().patChance + '%';
-      persist();
-    });
-    U.$('#setPatPresets').addEventListener('change', function (e) {
-      c().patPresets = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); });
-      persist();
-    });
-    U.$$('#receiptStyle .seg-btn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        c().readStyle = b.dataset.style;
-        U.$$('#receiptStyle .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
-        persist();
-        Z.chat.render();
-      });
+    U.$('#setReset').addEventListener('click', function () {
+      if (!confirm('清空全部数据？这一步不能撤销。')) return;
+      S.resetAll();
+      window.dispatchEvent(new CustomEvent('zika:reset'));
     });
   }
 
-  function save() {
-    var taName = U.$('#setTaName').value.trim();
-    S.s.profile.ta.name = taName || '他';
-    S.s.profile.ta.sub = U.$('#setTaSub').value.trim();
-    S.s.profile.ta.world = U.$('#setTaWorld').value;
-    S.s.profile.me.name = U.$('#setMeName').value.trim() || '我';
-    S.s.profile.since = U.$('#setSince').value || S.s.profile.since;
-    S.s.config.patPresets = U.$('#setPatPresets').value.split(/\r?\n/).map(function (x) { return x.trim(); });
-    S.save(true);
-    U.closeModal('modalSettings');
-    U.paintNames();
-    U.paintAvatars();
-    Z.chat.refreshAvatars();
-    Z.chat.render();
-    Z.us.render();
-    Z.letters.render();
-    U.toast('存好了');
-    document.dispatchEvent(new CustomEvent('zika:profile'));
-  }
-
-  Z.settings = { init: init, open: open, applyLook: applyLook };
+  Z.settings = { init: init, render: render };
 })(window);

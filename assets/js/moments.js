@@ -154,6 +154,7 @@
       S.s.moments = S.s.moments.filter(function (x) { return x.id !== m.id; });
       S.save();
       render();
+      if (Z.home) Z.home.render();
       U.toast('删掉了');
     }
   }
@@ -167,6 +168,7 @@
     m.comments.push({ id: S.uid('cm'), role: 'me', text: text.slice(0, 120), ts: Date.now() });
     S.save();
     render();
+    if (Z.home) Z.home.renderBadges();
     U.toast('评论好了');
   }
 

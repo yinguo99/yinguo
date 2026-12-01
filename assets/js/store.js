@@ -24,6 +24,18 @@
       activeLetterEvery: 0,    // 小时（0 = 关）
       callChance: 0,           // 每小时来电话的概率 %
       patReplyChance: 10,      // 这一条回复只拍一拍的概率 %
+      delayMin: 0.6,           // 回复延迟（秒）
+      delayMax: 2.2,
+      bubblesMin: 1,           // 一次回几条气泡
+      bubblesMax: 2,
+      combineMin: 2,           // 字卡拼接张数
+      combineMax: 3,
+      combineChance: 25,       // 拼接概率 %
+      homeWall: '',            // 主页壁纸（dataURL）
+      chatWall: '',            // 聊天壁纸
+      wallDim: 35,             // 壁纸遮罩 %
+      accent: '#c47a6e',       // 主题色
+      bubbleCss: '',           // 自定义气泡 CSS
       lastCall: 0,
       lastActiveMsg: 0,
       lastActiveLetter: 0,
@@ -64,7 +76,8 @@
       recent: [],
       days: [],
       daily: {},
-      momentSeen: 0
+      momentSeen: 0,
+      chatUnread: 0
     };
   }
 
@@ -175,6 +188,32 @@
     var before = state.messages.length;
     state.messages = state.messages.filter(function (m) { return m.id !== id; });
     if (state.messages.length !== before) save();
+  }
+
+  /* 相处天数（可手动改：直接写第 N 天） */
+  function daysTogether() {
+    var since = new Date((state.profile.since || dayKey()) + 'T00:00:00');
+    var now = new Date();
+    var a = new Date(since.getFullYear(), since.getMonth(), since.getDate());
+    var b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(1, Math.round((b - a) / DAY) + 1);
+  }
+
+  function setDayN(n) {
+    n = Math.max(1, Math.floor(Number(n) || 1));
+    state.profile.since = dayKey(Date.now() - (n - 1) * DAY);
+    save();
+    return state.profile.since;
+  }
+
+  function bumpChatUnread(n) {
+    state.chatUnread = Math.max(0, (state.chatUnread || 0) + (n || 1));
+    save();
+  }
+  function clearChatUnread() {
+    if (!state.chatUnread) return;
+    state.chatUnread = 0;
+    save();
   }
 
   /* 已读：TA 看一眼，我发出去的消息全部标已读 */
@@ -348,6 +387,10 @@
     removeMessage: removeMessage,
     toggleFav: toggleFav,
     markMyRead: markMyRead,
+    daysTogether: daysTogether,
+    setDayN: setDayN,
+    bumpChatUnread: bumpChatUnread,
+    clearChatUnread: clearChatUnread,
     addSticker: addSticker,
     removeSticker: removeSticker,
     isFav: isFav,

@@ -65,6 +65,12 @@
     list.addEventListener('click', onStarterClick);
     U.$('#cqClose').addEventListener('click', function () { setQuote(null); });
 
+    U.$$('#modalTransfer [data-close]').forEach(function (b) {
+      b.addEventListener('click', function () { U.closeModal('modalTransfer'); });
+    });
+    U.$('#transferSend').addEventListener('click', sendTransfer);
+    buildTransferAmounts();
+
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { hidePanels(); setQuote(null); }
     });
@@ -342,11 +348,34 @@
         '<div class="card-body">' + quoteBlock(m.quote) +
         '<p class="bubble-text">' + U.esc(m.text) + '</p></div>' +
         '<div class="card-foot">' +
-        '<button class="mini-btn" data-act="fav" title="收藏">' + starIcon() + ' 收藏</button>' +
         (m.role === 'ta' ? '<button class="mini-btn" data-act="redraw" title="换一张">↻ 重抽</button>' : '') +
         '<button class="mini-btn" data-act="quote" title="引用">↩ 引用</button>' +
         '<button class="mini-btn" data-act="del" title="删掉">删掉</button>' +
         '</div>';
+    } else if (m.kind === 'transfer') {
+      bubble = U.el('div', 'bubble transfer-card');
+      var dir = m.direction === 'ta' ? 'ta' : 'me';
+      bubble.innerHTML =
+        '<div class="transfer-inner">' +
+        '<div class="transfer-top"><span class="transfer-ico">🧧</span>' +
+        '<span class="transfer-label">' + (dir === 'ta' ? 'TA 转给我' : '转给 TA') + '</span></div>' +
+        '<p class="transfer-amount"><small>¥</small>' + Number(m.amount).toFixed(2) + '</p>' +
+        (m.note ? '<p class="transfer-note">' + U.esc(m.note) + '</p>' : '') +
+        '<p class="transfer-state' + (m.state === 'done' ? ' done' : '') + '">' +
+        (m.state === 'done' ? '已收款' : '待收款') + '</p>' +
+        '</div>';
+    } else if (m.kind === 'combine') {
+      bubble = U.el('div', 'bubble bubble-card combine-card');
+      bubble.innerHTML =
+        '<div class="card-top"><span>字卡 · 拼接<span class="combine-count">×' + (m.texts || []).length + '</span></span>' +
+        '<span class="card-tag">' + U.esc(m.tag || '其他') + '</span></div>' +
+        '<div class="card-body">' + quoteBlock(m.quote) +
+        (m.texts || []).map(function (t) {
+          return '<p class="bubble-text">' + U.esc(t) + '</p>';
+        }).join('') +
+        '</div>' +
+        '<div class="card-foot"><button class="mini-btn" data-act="quote" title="引用">↩ 引用</button>' +
+        '<button class="mini-btn" data-act="del" title="删掉">删掉</button></div>';
     } else if (m.kind === 'decide') {
       bubble = U.el('div', 'bubble decide-bubble');
       var opts = (m.options || []).map(function (o) { return '<span>' + U.esc(o) + '</span>'; }).join('');
@@ -384,7 +413,6 @@
     list.appendChild(wrap);
     nodes[m.id] = wrap;
 
-    if (m.kind === 'card' && S.isFav('card:' + m.text)) markFav(wrap, true);
     applyRuns();
     return wrap;
   }
@@ -467,45 +495,123 @@
     if (!pool.length) { showPoolNote(); return; }
     busy = true;
     showTyping();
-    var wait = immediate ? 260 : 620 + Math.random() * 700;
+
+    var c = S.s.config;
+    var minD = Math.max(0.2, Number(c.delayMin) || 0.6);
+    var maxD = Math.max(minD, Number(c.delayMax) || 2.2);
+    var wait = immediate ? 260 : (minD + Math.random() * (maxD - minD)) * 1000;
+
     setTimeout(function () {
       hideTyping();
       S.markMyRead();
       S.s.config.lastActiveMsg = Date.now();
-      if (Z.us) Z.us.paintHead();
+      S.save();
 
-      // 这一条只拍一拍，不说话
-      var patOnly = Number(S.s.config.patReplyChance) || 0;
+      // 这一条只回一个拍一拍
+      var patOnly = Number(c.patReplyChance) || 0;
       if (patOnly > 0 && Math.random() * 100 < patOnly) {
         busy = false;
         pat('ta');
+        afterReply();
         return;
       }
 
-      // 偶尔让 TA 甩一张表情包
-      if ((S.s.stickers || []).length && Math.random() < 0.1) {
-        var st = S.s.stickers[Math.floor(Math.random() * S.s.stickers.length)];
-        var img = S.addMessage({ role: 'ta', kind: 'image', text: st.src, quote: maybeQuote() });
-        append(img);
-      } else {
-        var card = S.pick('ta');
-        if (!card) { busy = false; return; }
-        var msg = S.addMessage({
-          role: 'ta', kind: 'card', text: card.text, tag: card.tag, cardId: card.id,
-          quote: maybeQuote()
-        });
-        append(msg);
-      }
+      var lo = Math.max(1, Number(c.bubblesMin) || 1);
+      var hi = Math.max(lo, Number(c.bubblesMax) || 1);
+      var n = lo + Math.floor(Math.random() * (hi - lo + 1));
+      sendBubbles(n, 0);
+    }, wait);
+  }
+
+  function randInt(a, b) {
+    return a + Math.floor(Math.random() * (b - a + 1));
+  }
+
+  function sendBubbles(total, index) {
+    if (index >= total) {
+      busy = false;
+      afterReply();
+      return;
+    }
+    var msg = makeTaBubble();
+    if (msg) {
+      append(msg);
       scrollDown();
       refreshReceipts();
+      afterTaMessage();
+    }
+    if (index + 1 < total) {
+      setTimeout(function () { sendBubbles(total, index + 1); }, 240 + Math.random() * 380);
+    } else {
       busy = false;
+      afterReply();
+    }
+  }
 
-      // 随机拍一拍
-      var chance = Number(S.s.config.patChance) || 0;
-      if (chance > 0 && Math.random() * 100 < chance) {
-        setTimeout(function () { pat('ta'); }, 900);
+  function makeTaBubble() {
+    var c = S.s.config;
+    var stickers = S.s.stickers || [];
+
+    // TA 偶尔反过来转你一笔（写死的概率，不进设置）
+    if (Math.random() < 0.04) {
+      var amounts = [5.2, 13.14, 20, 52, 99.99, 131.4, 520];
+      return S.addMessage({
+        role: 'ta', kind: 'transfer',
+        amount: amounts[Math.floor(Math.random() * amounts.length)],
+        note: pickNote(),
+        direction: 'ta',
+        state: 'done'
+      });
+    }
+
+    // 字卡拼接
+    var chance = Number(c.combineChance) || 0;
+    if (chance > 0 && Math.random() * 100 < chance) {
+      var clo = Math.max(2, Number(c.combineMin) || 2);
+      var chi = Math.max(clo, Number(c.combineMax) || clo);
+      var k = randInt(clo, chi);
+      var cards = S.pickN('ta', k);
+      if (cards.length >= 2) {
+        return S.addMessage({
+          role: 'ta', kind: 'combine',
+          texts: cards.map(function (x) { return x.text; }),
+          tag: cards[0].tag,
+          quote: maybeQuote()
+        });
       }
-    }, wait);
+    }
+
+    // 偶尔甩一张表情包
+    if (stickers.length && Math.random() < 0.1) {
+      var st = stickers[Math.floor(Math.random() * stickers.length)];
+      return S.addMessage({ role: 'ta', kind: 'image', text: st.src, quote: maybeQuote() });
+    }
+
+    var card = S.pick('ta');
+    if (!card) return null;
+    return S.addMessage({
+      role: 'ta', kind: 'card', text: card.text, tag: card.tag, cardId: card.id,
+      quote: maybeQuote()
+    });
+  }
+
+  function pickNote() {
+    var notes = ['拿去花', '买点好吃的', '别省着', '看见就给你了', '收着'];
+    return notes[Math.floor(Math.random() * notes.length)];
+  }
+
+  function afterReply() {
+    var chance = Number(S.s.config.patChance) || 0;
+    if (chance > 0 && Math.random() * 100 < chance) {
+      setTimeout(function () { pat('ta'); }, 900);
+    }
+  }
+
+  function afterTaMessage() {
+    if (Z.app && Z.app.currentView && Z.app.currentView() !== 'chat') {
+      S.bumpChatUnread(1);
+    }
+    if (Z.home) Z.home.renderBadges();
   }
 
   function maybeQuote() {
@@ -574,6 +680,62 @@
     }, 1300);
   }
 
+  /* ---------------- 转账 ---------------- */
+  var transferAmt = 5.2;
+
+  function buildTransferAmounts() {
+    var box = U.$('#transferAmounts');
+    if (!box) return;
+    box.innerHTML = '';
+    [5.2, 13.14, 20, 52, 99.99, 131.4, 520].forEach(function (a) {
+      var active = a === transferAmt;
+      var b = U.el('button', 'chip' + (active ? ' is-active' : ''), '¥' + (a % 1 ? a.toFixed(2) : a));
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        transferAmt = a;
+        U.$('#transferCustom').value = '';
+        U.$$('#transferAmounts .chip').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function openTransfer() {
+    transferAmt = 5.2;
+    U.$('#transferCustom').value = '';
+    U.$('#transferNote').value = '';
+    buildTransferAmounts();
+    U.openModal('modalTransfer');
+  }
+
+  function sendTransfer() {
+    var custom = Number(U.$('#transferCustom').value);
+    var amt = custom > 0 ? custom : transferAmt;
+    if (!(amt > 0)) { U.toast('填个金额'); return; }
+    var note = U.$('#transferNote').value.trim();
+    var m = S.addMessage({
+      role: 'me', kind: 'transfer',
+      amount: Math.round(amt * 100) / 100,
+      note: note, direction: 'me', state: 'pending', read: false
+    });
+    append(m);
+    scrollDown();
+    scheduleRead(m);
+    U.closeModal('modalTransfer');
+    if (Z.app) Z.app.route('chat');
+
+    setTimeout(function () {
+      m.state = 'done';
+      S.save();
+      var node = nodes[m.id];
+      if (node) {
+        var st = node.querySelector('.transfer-state');
+        if (st) { st.textContent = '已收款'; st.classList.add('done'); }
+      }
+    }, 1600);
+    setTimeout(function () { drawReply(); }, 2100);
+  }
+
   /* ---------------- 拍一拍 ---------------- */
   function pat(actor) {
     var cfg = S.s.config;
@@ -586,6 +748,7 @@
     var m = S.addMessage({ role: actor, kind: 'pat', text: text, read: true });
     append(m);
     scrollDown();
+    if (actor === 'ta') afterTaMessage();
     if (Z.us) Z.us.paintHead();
     return m;
   }
@@ -740,6 +903,7 @@
     var msg = S.addMessage({ role: 'ta', kind: 'card', text: card.text, tag: card.tag, cardId: card.id });
     append(msg);
     if (scroller.offsetParent) scrollDown();
+    afterTaMessage();
     S.s.config.lastActiveMsg = Date.now();
     S.save();
     return true;
@@ -752,6 +916,7 @@
     openPickerForMe: openPickerForMe,
     pat: pat,
     sendDecision: sendDecision,
+    openTransfer: openTransfer,
     receiveProactive: receiveProactive,
     buildStickerGrid: buildStickerGrid,
     setQuote: setQuote,
