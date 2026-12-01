@@ -426,8 +426,8 @@
     msgs.forEach(function (m, i) {
       var node = nodes[m.id];
       if (!node || !node.classList.contains('msg')) return;
-      var next = msgs[i + 1];
-      var hide = next && next.role === m.role && next.kind !== 'pat';
+      var prev = msgs[i - 1];
+      var hide = prev && prev.role === m.role && prev.kind !== 'pat' && prev.kind !== 'sys';
       node.classList.toggle('no-avatar', !!hide);
     });
   }
@@ -582,7 +582,7 @@
       if (cards.length >= 2) {
         return S.addMessage({
           role: 'ta', kind: 'combine',
-          text: joinCards(cards.map(function (x) { return x.text; })),
+          text: U.joinCards(cards.map(function (x) { return x.text; })),
           texts: cards.map(function (x) { return x.text; }),
           tag: cards[0].tag,
           quote: maybeQuote()
@@ -602,21 +602,6 @@
       role: 'ta', kind: 'card', text: card.text, tag: card.tag, cardId: card.id,
       quote: maybeQuote()
     });
-  }
-
-  function joinCards(list) {
-    var seps = ['，', '，', '，', '。', ' ', ' '];
-    var out = '';
-    list.forEach(function (t, i) {
-      t = String(t).trim();
-      if (!t) return;
-      if (!out) { out = t; return; }
-      t = t.replace(/[。！？，；、…~～]+$/, '');
-      out = out.replace(/[。！？，；、…~～]+$/, '');
-      out += seps[Math.floor(Math.random() * seps.length)] + t;
-    });
-    if (out && !/[。！？…，；、,.!?~～"」』]$/.test(out)) out += '。';
-    return out;
   }
 
   function pickNote() {
@@ -717,7 +702,7 @@
       var hi = Math.max(lo, Number(c.combineMax) || lo);
       var cards = S.pickN('ta', randInt(lo, hi));
       if (cards.length < 2) return;
-      msg.text = joinCards(cards.map(function (x) { return x.text; }));
+      msg.text = U.joinCards(cards.map(function (x) { return x.text; }));
       msg.texts = cards.map(function (x) { return x.text; });
       msg.tag = cards[0].tag;
     } else {

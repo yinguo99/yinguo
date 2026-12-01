@@ -53,6 +53,12 @@
     U.$('#setCombineOn').checked = c.combineEnabled !== false;
     U.$('#combineOpts').hidden = c.combineEnabled === false;
     U.$('#setDailyLines').value = (c.dailyLines || []).join('\n');
+    U.$('#setLetterDelayMin').value = c.letterDelayMin;
+    U.$('#setLetterDelayMax').value = c.letterDelayMax;
+    U.$('#setLetterCardsMin').value = c.letterCardsMin;
+    U.$('#setLetterCardsMax').value = c.letterCardsMax;
+    U.$('#setMomentCardsMin').value = c.momentCardsMin;
+    U.$('#setMomentCardsMax').value = c.momentCardsMax;
     U.$('#setPatReply').value = c.patReplyChance;
     U.$('#setPatChance').value = c.patChance;
     U.$('#setPatPresets').value = (c.patPresets || []).join('\n');
@@ -99,6 +105,9 @@
     U.$('#combineChanceOut').textContent = c.combineChance + '%';
     U.$('#patReplyOut').textContent = c.patReplyChance + '%';
     U.$('#patChanceOut').textContent = c.patChance + '%';
+    U.$('#letterDelayOut').textContent = fmtMinutes(c.letterDelayMin) + '–' + fmtMinutes(c.letterDelayMax);
+    U.$('#letterCardsOut').textContent = c.letterCardsMin + '–' + c.letterCardsMax + ' 张';
+    U.$('#momentCardsOut').textContent = c.momentCardsMin + '–' + c.momentCardsMax + ' 张';
     U.$('#activeMsgOut').textContent = fmtHours(c.activeMsgEvery);
     U.$('#activeLetterOut').textContent = fmtHours(c.activeLetterEvery);
     U.$('#callChanceOut').textContent = (c.callChance || 0) + '%';
@@ -112,6 +121,11 @@
     if (v < 60) return v + ' 秒';
     var m = Math.floor(v / 60), s = Math.round(v % 60);
     return m + ' 分' + (s ? ' ' + s + ' 秒' : '钟');
+  }
+
+  function fmtMinutes(m) {
+    m = Number(m) || 0;
+    return m === 0 ? '立刻' : m + ' 分钟';
   }
 
   function fmtHours(h) {
@@ -254,6 +268,9 @@
     bindRangePair(U.$('#setDelayMin'), U.$('#setDelayMax'), 'delayMin', 'delayMax', 'delay', 0);
     bindRangePair(U.$('#setBubbleMin'), U.$('#setBubbleMax'), 'bubblesMin', 'bubblesMax', 'bubble', 1);
     bindRangePair(U.$('#setCombineMin'), U.$('#setCombineMax'), 'combineMin', 'combineMax', 'combine', 1);
+    bindRangePair(U.$('#setLetterDelayMin'), U.$('#setLetterDelayMax'), 'letterDelayMin', 'letterDelayMax', 'letterDelay', 0);
+    bindRangePair(U.$('#setLetterCardsMin'), U.$('#setLetterCardsMax'), 'letterCardsMin', 'letterCardsMax', 'letterCards', 0);
+    bindRangePair(U.$('#setMomentCardsMin'), U.$('#setMomentCardsMax'), 'momentCardsMin', 'momentCardsMax', 'momentCards', 0);
 
     U.$('#setCombineOn').addEventListener('change', function (e) {
       S.s.config.combineEnabled = e.target.checked;

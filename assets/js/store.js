@@ -24,6 +24,12 @@
       activeLetterEvery: 0,    // 小时（0 = 关）
       callChance: 0,           // 每小时来电话的概率 %
       callChat: false,         // 通话里能不能聊天（false=纯装饰）
+      letterCardsMin: 2,       // 回信 / 主动来信用几张卡
+      letterCardsMax: 3,
+      letterDelayMin: 1,       // 写信后多久回信（分钟）
+      letterDelayMax: 3,
+      momentCardsMin: 2,       // 朋友圈用几张卡拼
+      momentCardsMax: 4,
       patReplyChance: 10,      // 这一条回复只拍一拍的概率 %
       delayMin: 0.6,           // 回复延迟（秒）
       delayMax: 2.2,

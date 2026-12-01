@@ -40,6 +40,8 @@
     mood = D.moods[0];
 
     render();
+    catchUpReplies();
+    setInterval(catchUpReplies, 20000);
   }
 
   function render() {
@@ -58,7 +60,7 @@
         (l.read ? '' : '<span class="unread-dot"></span>') +
         '<span>' + U.esc(U.relTime(l.ts)) + '</span>' +
         (l.mood ? '<span>· ' + U.esc(l.mood) + '</span>' : '') +
-        '<span>· ' + (fromTa ? ((l.cards || []).length + ' 张卡') : ((l.reply ? l.reply.length : 0) + ' 张卡')) + '</span>' +
+        '<span>· ' + (fromTa ? ((l.cards || []).length + ' 张卡') : (l.pending ? '等回信' : ((l.reply ? l.reply.length : 0) + ' 张卡'))) + '</span>' +
         '</div>';
       node.addEventListener('click', function () { select(l.id); });
       listEl.appendChild(node);
@@ -121,6 +123,17 @@
     sign.innerHTML = '—— ' + U.esc(S.s.profile.me.name || '我') + ' <span class="sign-date">' + U.esc(U.dateShort(l.ts)) + '</span>';
 
     body.innerHTML = '<p>' + U.esc(l.body) + '</p>';
+
+    if (l.pending) {
+      var leftMs = Math.max(0, (l.replyDue || Date.now()) - Date.now());
+      var waitText = leftMs > 60000 ? '大概还要 ' + Math.ceil(leftMs / 60000) + ' 分钟。' : '快了。';
+      var wait = U.el('div', 'sheet-reply');
+      wait.innerHTML = '<p class="sheet-reply-label">' + U.esc(S.s.profile.ta.name || 'TA') + ' 正在回信…</p>' +
+        '<p class="panel-note">' + waitText + '</p>';
+      body.appendChild(wait);
+      return;
+    }
+
     if (l.reply && l.reply.length) {
       var wrap = U.el('div', 'sheet-reply');
       wrap.innerHTML = '<p class="sheet-reply-label">' + U.esc(S.s.profile.ta.name || 'TA') + ' 挑了几张卡</p>';
@@ -149,12 +162,16 @@
     if (!body) { U.toast('正文是空的'); return; }
     if (!S.poolFor('ta').length) { U.toast('TA 还没有字卡，先去字卡库写几张'); return; }
 
-    var n = 2 + (body.length > 120 ? 1 : 0);
-    var reply = S.pickN('ta', n).map(function (c) { return { text: c.text, tag: c.tag }; });
+    var cfg = S.s.config;
+    var dlo = Math.max(0, Number(cfg.letterDelayMin) || 0);
+    var dhi = Math.max(dlo, Number(cfg.letterDelayMax) || 0);
+    var ms = Math.max(1500, (dlo + Math.random() * (dhi - dlo)) * 60000);
+
     var letter = {
       id: S.uid('l'), ts: Date.now(),
       title: title || '今天想跟你说',
-      body: body, mood: mood, reply: reply, read: false
+      body: body, mood: mood,
+      reply: [], pending: true, replyDue: Date.now() + ms, read: false
     };
     S.s.letters.push(letter);
     S.save();
@@ -162,19 +179,42 @@
     U.closeModal('modalLetter');
     activeId = letter.id;
     render();
-    if (Z.us) Z.us.paintHead();
-    U.toast('寄出去了');
-    // 滚到回信
-    setTimeout(function () {
-      var el = U.$('.sheet-reply');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 260);
+    U.toast('寄出去了，等 TA 回信');
+    setTimeout(function () { fillLetterReply(letter.id); }, ms);
+  }
+
+  function cardCount() {
+    var c = S.s.config;
+    var lo = Math.max(1, Number(c.letterCardsMin) || 2);
+    var hi = Math.max(lo, Number(c.letterCardsMax) || 3);
+    return lo + Math.floor(Math.random() * (hi - lo + 1));
+  }
+
+  function fillLetterReply(id) {
+    var l = S.s.letters.find(function (x) { return x.id === id; });
+    if (!l || l.from === 'ta' || !l.pending) return false;
+    var cards = S.pickN('ta', cardCount());
+    l.reply = cards.map(function (c) { return { text: c.text, tag: c.tag }; });
+    l.pending = false;
+    delete l.replyDue;
+    S.save();
+    if (U.$('#view-letters').classList.contains('is-active')) render();
+    if (Z.home) Z.home.render();
+    U.toast((S.s.profile.ta.name || 'TA') + ' 回信了');
+    return true;
+  }
+
+  function catchUpReplies() {
+    var now = Date.now();
+    S.s.letters.forEach(function (l) {
+      if (l.pending && l.replyDue && l.replyDue <= now) fillLetterReply(l.id);
+    });
   }
 
   /* TA 主动写来的信 */
   function receiveFromTa() {
     if (!S.poolFor('ta').length) return false;
-    var cards = S.pickN('ta', 2 + Math.floor(Math.random() * 2));
+    var cards = S.pickN('ta', cardCount());
     if (!cards.length) return false;
     var l = {
       id: S.uid('l'), ts: Date.now(), from: 'ta',

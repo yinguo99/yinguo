@@ -47,11 +47,13 @@
     if (last && Date.now() - last < gap) return;
     var first = !taMoments.length;
 
-    var used = {};
-    S.s.moments.forEach(function (m) { if (m.role === 'ta') used[m.text] = 1; });
-    var pool = D.moments.filter(function (t) { return !used[t]; });
-    if (!pool.length) pool = D.moments;
-    var text = pool[Math.floor(Math.random() * pool.length)];
+    var c = S.s.config;
+    var lo = Math.max(1, Number(c.momentCardsMin) || 2);
+    var hi = Math.max(lo, Number(c.momentCardsMax) || 4);
+    var n = lo + Math.floor(Math.random() * (hi - lo + 1));
+    var cards = S.pickN('ta', n);
+    if (!cards.length) return;
+    var text = U.joinCards(cards.map(function (x) { return x.text; }));
 
     S.s.moments.push({
       id: S.uid('mo'), role: 'ta', text: text,

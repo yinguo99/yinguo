@@ -224,6 +224,21 @@
     });
   }
 
+  function joinCards(list) {
+    var seps = ['，', '，', '，', '。', ' ', ' '];
+    var out = '';
+    list.forEach(function (t) {
+      t = String(t).trim();
+      if (!t) return;
+      if (!out) { out = t; return; }
+      t = t.replace(/[。！？，；、…~～]+$/, '');
+      out = out.replace(/[。！？，；、…~～]+$/, '');
+      out += seps[Math.floor(Math.random() * seps.length)] + t;
+    });
+    if (out && !/[。！？…，；、,.!?~～"」』]$/.test(out)) out += '。';
+    return out;
+  }
+
   function debounce(fn, ms) {
     var t = null;
     return function () {
@@ -235,6 +250,7 @@
 
   Z.ui = {
     $: $, $$: $$, el: el, esc: esc,
+    joinCards: joinCards,
     toast: toast, openModal: openModal, closeModal: closeModal,
     paintAvatars: paintAvatars, paintNames: paintNames, avatarFor: avatarFor, defaultAvatar: defaultAvatar,
     hhmm: hhmm, dayLabel: dayLabel, fullDate: fullDate, dateShort: dateShort, relTime: relTime, dur: dur,
