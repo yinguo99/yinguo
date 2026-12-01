@@ -90,12 +90,18 @@
   function buildEmojiGrid() {
     var grid = U.$('#emojiGrid');
     grid.innerHTML = '';
-    D.stickers.forEach(function (s) {
+    var custom = S.s.cards.filter(function (c) {
+      return c.owner === 'ta' && (c.kind === 'emoji' || c.kind === 'kaomoji');
+    }).map(function (c) { return c.text; });
+    var all = custom.slice();
+    D.stickers.forEach(function (s) { if (all.indexOf(s) === -1) all.push(s); });
+    all.forEach(function (s) {
       var b = U.el('button', 'emoji-btn', U.esc(s));
       b.type = 'button';
       b.title = s;
       b.addEventListener('click', function () {
-        var msg = S.addMessage({ role: 'me', kind: 'sticker', text: s, read: false });
+        var kind = /[()（）]/.test(s) ? 'kaomoji' : 'emoji';
+        var msg = S.addMessage({ role: 'me', kind: kind, text: s, read: false });
         append(msg);
         scrollDown();
         scheduleRead(msg);
@@ -398,6 +404,9 @@
     } else if (m.kind === 'image') {
       bubble = U.el('div', 'bubble image-bubble');
       bubble.innerHTML = '<img src="' + U.esc(m.text) + '" alt="表情包" loading="lazy" />';
+    } else if (m.kind === 'emoji' || m.kind === 'kaomoji') {
+      bubble = U.el('div', 'bubble ' + (m.kind === 'emoji' ? 'emoji-bubble' : 'kaomoji-bubble'));
+      bubble.innerHTML = '<span class="bubble-text">' + U.esc(m.text) + '</span>';
     } else if (m.kind === 'sticker') {
       bubble = U.el('div', 'bubble');
       bubble.style.background = 'transparent';
@@ -556,6 +565,25 @@
     }
   }
 
+  function maybeSendMood() {
+    if (Math.random() > 0.2) return;
+    var pools = [
+      { kind: 'emoji', list: S.s.cards.filter(function (c) { return c.owner === 'ta' && c.kind === 'emoji'; }), text: true },
+      { kind: 'kaomoji', list: S.s.cards.filter(function (c) { return c.owner === 'ta' && c.kind === 'kaomoji'; }), text: true },
+      { kind: 'image', list: S.s.stickers || [], text: false }
+    ].filter(function (p) { return p.list.length; });
+    if (!pools.length) return;
+    var p = pools[Math.floor(Math.random() * pools.length)];
+    var item = p.list[Math.floor(Math.random() * p.list.length)];
+    var m = S.addMessage({
+      role: 'ta', kind: p.kind,
+      text: p.text ? item.text : item.src
+    });
+    append(m);
+    scrollDown();
+    afterTaMessage();
+  }
+
   function makeTaBubble() {
     var c = S.s.config;
     var stickers = S.s.stickers || [];
@@ -610,6 +638,7 @@
   }
 
   function afterReply() {
+    setTimeout(maybeSendMood, 900 + Math.random() * 700);
     var chance = Number(S.s.config.patChance) || 0;
     if (chance > 0 && Math.random() * 100 < chance) {
       setTimeout(function () { pat('ta'); }, 900);
@@ -1069,6 +1098,7 @@
     sendDecision: sendDecision,
     openTransfer: openTransfer,
     sendSurvey: sendSurvey,
+    refreshStickers: function () { if (U.$('#stickerGrid')) buildStickerGrid(); },
     receiveProactive: receiveProactive,
     buildStickerGrid: buildStickerGrid,
     setQuote: setQuote,

@@ -1,5 +1,5 @@
 /* ============================================================
-   library.js — 字卡库（字卡 / 状态 / 分组）
+   library.js — 字卡库（字卡 / 表情 / 颜文字 / 表情包 / 状态）
    ============================================================ */
 (function (global) {
   'use strict';
@@ -7,6 +7,8 @@
   var Z = global.Z, S = Z.store, U = Z.ui;
   var tab = 'cards', query = '', tag = '', editingId = null;
   var grid, empty, searchEl, tagsEl, modal, modalGroups;
+
+  var SYS = { '表情': 1, '颜文字': 1, '表情包': 1 };
 
   function init() {
     grid = U.$('#cardGrid');
@@ -53,7 +55,6 @@
       if (e.key === 'Enter') { e.preventDefault(); addGroupFromInput(); }
     });
 
-    // 状态面板
     U.$('#statusSave').addEventListener('click', function () {
       var list = U.$('#statusText').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
       S.s.config.statuses = list.length ? list : ['在线'];
@@ -64,7 +65,6 @@
       U.$('#statusText').value = ['在线', '在写东西', '想你了', '刚睡醒', '在忙', '有点困'].join('\n');
     });
 
-    // 编辑器
     U.$$('#modalCard [data-close]').forEach(function (b) { b.addEventListener('click', function () { U.closeModal('modalCard'); }); });
     U.$('#cardSave').addEventListener('click', saveCard);
     U.$('#cardDelete').addEventListener('click', function () {
@@ -81,7 +81,7 @@
     S.s.groups.forEach(function (g) { seen[g] = 1; });
     S.s.cards.forEach(function (c) {
       var t = c.tag || '其他';
-      if (!seen[t]) { S.s.groups.push(t); seen[t] = 1; }
+      if (!seen[t] && !SYS[t]) { S.s.groups.push(t); seen[t] = 1; }
     });
     S.save();
   }
@@ -106,22 +106,40 @@
     U.$('#statusText').value = (S.s.config.statuses || []).join('\n');
   }
 
+  function kindOf(c) {
+    return c.kind || 'text';
+  }
+
+  function allItems() {
+    var items = [];
+    S.s.cards.forEach(function (c) { if (c.owner === 'ta') items.push(c); });
+    (S.s.stickers || []).forEach(function (st) {
+      items.push({
+        id: 'st:' + st.id, kind: 'sticker', text: st.src,
+        tag: '表情包', stickerId: st.id, weight: 1
+      });
+    });
+    return items;
+  }
+
   function tagsOf() {
-    var list = S.s.groups.slice();
-    var seen = {};
+    var list = ['表情', '颜文字', '表情包'];
+    S.s.groups.forEach(function (g) { if (list.indexOf(g) === -1 && !SYS[g]) list.push(g); });
     S.s.cards.forEach(function (c) {
       var t = c.tag || '其他';
-      if (list.indexOf(t) === -1 && !seen[t]) { seen[t] = 1; list.push(t); }
+      if (list.indexOf(t) === -1 && !SYS[t]) list.push(t);
     });
     return list;
   }
 
   function filtered() {
     var q = query.toLowerCase();
-    return S.s.cards.filter(function (c) {
-      if (c.owner !== 'ta') return false;
+    return allItems().filter(function (c) {
       if (tag && (c.tag || '其他') !== tag) return false;
-      if (q && String(c.text).toLowerCase().indexOf(q) === -1) return false;
+      if (q) {
+        if (c.kind === 'sticker') return false;
+        if (String(c.text).toLowerCase().indexOf(q) === -1) return false;
+      }
       return true;
     });
   }
@@ -129,7 +147,7 @@
   function render() {
     if (tab !== 'cards') return;
     var list = filtered();
-    var all = S.s.cards.filter(function (c) { return c.owner === 'ta'; });
+    var all = allItems();
 
     tagsEl.innerHTML = '';
     var allChip = U.el('button', 'chip' + (tag ? '' : ' is-active'), '全部 ' + all.length);
@@ -147,10 +165,18 @@
     empty.hidden = list.length > 0;
     U.$('#view-cards').classList.toggle('is-empty', list.length === 0);
 
-    var presetLeft = countPresetLeft();
     var pb = U.$('#emptyPreset');
-    if (pb) pb.hidden = presetLeft === 0;
-    U.$('#cardCountHint').textContent = '· ' + all.length + ' 张 / ' + tagsOf().length + ' 组';
+    if (pb) pb.hidden = countPresetLeft() === 0 || !!SYS[tag];
+    var addBtn = U.$('#emptyAdd');
+    if (addBtn) addBtn.textContent = tag === '表情包' ? '＋ 添加表情包' : '＋ 写一条';
+
+    var addBtn2 = U.$('#btnAddCard');
+    if (addBtn2) {
+      addBtn2.textContent = tag === '表情包' ? '＋ 表情包' : tag === '表情' ? '＋ 表情' : tag === '颜文字' ? '＋ 颜文字' : '＋ 新字卡';
+    }
+
+    var textCount = S.s.cards.filter(function (c) { return c.owner === 'ta' && kindOf(c) === 'text'; }).length;
+    U.$('#cardCountHint').textContent = '· ' + textCount + ' 张文字卡 / ' + (S.s.stickers || []).length + ' 张表情包';
   }
 
   function countPresetLeft() {
@@ -163,15 +189,29 @@
   }
 
   function cardNode(c, i) {
-    var node = U.el('article', 'lib-card');
+    var node = U.el('article', 'lib-card kind-' + kindOf(c));
     node.style.setProperty('--i', i % 12);
+
+    if (kindOf(c) === 'sticker') {
+      node.innerHTML = '<div class="lib-actions"><button class="mini-btn" data-del title="删掉">✕</button></div>' +
+        '<img class="lib-thumb" src="' + U.esc(c.text) + '" alt="表情包" loading="lazy" />' +
+        '<div class="lib-meta"><span class="tag">表情包</span></div>';
+      node.querySelector('[data-del]').addEventListener('click', function () {
+        if (!confirm('删掉这张表情包？')) return;
+        S.removeSticker(c.stickerId);
+        render();
+        if (Z.chat) Z.chat.refreshStickers && Z.chat.refreshStickers();
+        U.toast('删掉了');
+      });
+      return node;
+    }
+
+    var emoji = kindOf(c) === 'emoji';
     node.innerHTML =
-      '<div class="lib-actions">' +
-      '<button class="mini-btn" data-edit title="编辑">✎</button>' +
-      '</div>' +
-      '<p class="lib-text">' + U.esc(c.text) + '</p>' +
+      '<div class="lib-actions"><button class="mini-btn" data-edit title="编辑">✎</button></div>' +
+      '<p class="lib-text' + (emoji ? ' lib-emoji' : '') + '">' + U.esc(c.text) + '</p>' +
       '<div class="lib-meta"><span class="tag">' + U.esc(c.tag || '其他') + '</span>' +
-      (Number(c.weight) > 1 ? '<span class="dot">·</span><span>权重 ' + Number(c.weight) + '</span>' : '') +
+      (Number(c.weight) > 1 && !emoji ? '<span class="dot">·</span><span>权重 ' + Number(c.weight) + '</span>' : '') +
       '</div>';
     node.querySelector('[data-edit]').addEventListener('click', function () { openEditor(c.id); });
     return node;
@@ -181,12 +221,17 @@
   function openEditor(id) {
     editingId = id || null;
     var c = id ? S.cardById(id) : null;
-    U.$('#cardTitle').textContent = id ? '改这张字卡' : '写一张字卡';
+    var targetTag = c ? (c.tag || '') : (tag || '');
+
+    if (!c && targetTag === '表情包') { pickSticker(); return; }
+
+    U.$('#cardTitle').textContent = id ? '改一张字卡' : (targetTag === '表情' ? '加一个表情' : targetTag === '颜文字' ? '加一个颜文字' : '写一张字卡');
     U.$('#cardText').value = c ? c.text : '';
-    U.$('#cardTag').value = c ? (c.tag || '') : (tag || '');
+    U.$('#cardTag').value = c ? (c.tag || '') : targetTag;
     U.$('#cardWeight').value = c ? (c.weight || 1) : 1;
     U.$('#cardDelete').hidden = !id;
-    renderGroupChips(c ? (c.tag || '其他') : (tag || ''));
+    U.$('#cardText').placeholder = targetTag === '表情' ? '贴一个表情，比如 🌙' : targetTag === '颜文字' ? '贴一个颜文字，比如 (´・ω・`)' : 'TA 会说的话…';
+    renderGroupChips(c ? (c.tag || '其他') : targetTag);
     U.openModal('modalCard');
     setTimeout(function () { U.$('#cardText').focus(); }, 220);
   }
@@ -212,12 +257,14 @@
     if (!text) { U.toast('还没写字呢'); return; }
     var tagv = (U.$('#cardTag').value.trim() || '其他').slice(0, 12);
     var weight = Math.min(9, Math.max(1, Number(U.$('#cardWeight').value) || 1));
-    if (S.s.groups.indexOf(tagv) === -1) S.s.groups.push(tagv);
+    var kind = tagv === '表情' ? 'emoji' : tagv === '颜文字' ? 'kaomoji' : 'text';
+    if (!SYS[tagv] && S.s.groups.indexOf(tagv) === -1) S.s.groups.push(tagv);
+
     if (editingId) {
       var c = S.cardById(editingId);
-      if (c) { c.text = text; c.tag = tagv; c.weight = weight; c.owner = 'ta'; }
+      if (c) { c.text = text; c.tag = tagv; c.weight = weight; c.kind = kind; c.owner = 'ta'; }
     } else {
-      S.s.cards.push({ id: S.uid('c'), owner: 'ta', tag: tagv, text: text, weight: weight });
+      S.s.cards.push({ id: S.uid('c'), owner: 'ta', tag: tagv, text: text, weight: weight, kind: kind });
     }
     S.save();
     U.closeModal('modalCard');
@@ -227,11 +274,38 @@
     editingId = null;
   }
 
+  function pickSticker() {
+    var inp = document.getElementById('libStickerPick');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.id = 'libStickerPick';
+      inp.hidden = true;
+      document.body.appendChild(inp);
+      inp.addEventListener('change', async function () {
+        var f = inp.files && inp.files[0];
+        inp.value = '';
+        if (!f) return;
+        try {
+          var src = await U.readImageFit(f, 600);
+          S.addSticker(src);
+          render();
+          if (Z.chat && Z.chat.refreshStickers) Z.chat.refreshStickers();
+          U.toast('表情包收好了');
+        } catch (e) {
+          U.toast('这张图读不了');
+        }
+      });
+    }
+    inp.click();
+  }
+
   /* ---------- 分组 ---------- */
   function renderGroupList() {
     var box = U.$('#groupList');
     box.innerHTML = '';
-    var groups = tagsOf();
+    var groups = tagsOf().filter(function (g) { return !SYS[g]; });
     if (!groups.length) {
       box.innerHTML = '<p class="panel-note">还没有分组，下面加一个。</p>';
       return;
@@ -242,9 +316,7 @@
       row.innerHTML = '<input maxlength="12" value="' + U.esc(g) + '" /><span class="gcount">' + count + ' 张</span>' +
         '<button class="mini-btn" data-del type="button">删掉</button>';
       var input = row.querySelector('input');
-      input.addEventListener('change', function () {
-        renameGroup(g, input.value.trim());
-      });
+      input.addEventListener('change', function () { renameGroup(g, input.value.trim()); });
       row.querySelector('[data-del]').addEventListener('click', function () {
         if (!confirm('删掉分组「' + g + '」？卡会退到「其他」。')) return;
         deleteGroup(g);
@@ -257,6 +329,7 @@
     var name = U.$('#groupNew').value.trim().slice(0, 12);
     if (!name) { U.toast('写个名字'); return; }
     if (S.s.groups.indexOf(name) !== -1) { U.toast('这个分组已经有了'); return; }
+    if (SYS[name]) { U.toast('这三个是内置分组'); return; }
     S.s.groups.push(name);
     S.save();
     U.$('#groupNew').value = '';
@@ -289,7 +362,7 @@
     U.toast('删掉了');
   }
 
-  /* ---------- 导入 ---------- */
+  /* ---------- 导入 / 导出 ---------- */
   function growImport() {
     var el = U.$('#importText');
     el.style.height = 'auto';
@@ -327,15 +400,14 @@
   function parseJSON(obj) {
     var out = [];
     var seen = {};
-    var push = function (text, tag) {
+    var push = function (text, tag, kind) {
       if (!text) return;
       var t = String(text).trim();
       if (!t || seen[t]) return;
       seen[t] = 1;
-      out.push({ text: t, tag: tag || '其他' });
+      out.push({ text: t, tag: tag || '其他', kind: kind });
     };
 
-    // Milk 导出格式：customReplyGroups + customReplies
     if (obj && Array.isArray(obj.customReplyGroups)) {
       obj.customReplyGroups.forEach(function (g) {
         if (!g || g.disabled) return;
@@ -346,34 +418,33 @@
       return out;
     }
 
-    // 通用格式：groups:[{name, cards:[...]}] / cards:[...]
-
     var arr = Array.isArray(obj) ? obj : (obj.cards || obj.list || []);
     if (obj && obj.groups && Array.isArray(obj.groups)) {
       obj.groups.forEach(function (g) {
         var name = g.name || g.title || g.group || '其他';
-        var cs = g.cards || g.list || [];
-        cs.forEach(function (c) { push(typeof c === 'string' ? c : (c.text || c.content), name); });
+        (g.cards || g.list || []).forEach(function (c) {
+          push(typeof c === 'string' ? c : (c.text || c.content), name, c && c.kind);
+        });
       });
     }
     arr.forEach(function (c) {
       if (typeof c === 'string') push(c);
-      else push(c.text || c.content || c.card, c.group || c.tag || c.category);
+      else push(c.text || c.content || c.card, c.group || c.tag || c.category, c.kind);
     });
     return out;
   }
 
-  function doImport() {
-    importFromText(U.$('#importText').value);
-  }
+  function doImport() { importFromText(U.$('#importText').value); }
 
   function importFromText(text) {
     var parsed = parsePaste(text);
     if (!parsed.list.length) { U.toast('没读到内容'); return; }
     var existing = {};
-    S.s.cards.forEach(function (c) { existing[c.owner + '|' + c.text] = 1; });
-    var fresh = parsed.list.filter(function (c) { return c.text && !existing['ta|' + c.text]; });
-    var added = S.addCards(fresh.map(function (c) { return { text: c.text, tag: c.tag, owner: 'ta' }; }), 'ta');
+    S.s.cards.forEach(function (c) { existing[c.text] = 1; });
+    var fresh = parsed.list.filter(function (c) { return c.text && !existing[c.text]; });
+    var added = S.addCards(fresh.map(function (c) {
+      return { text: c.text, tag: c.tag, owner: 'ta', kind: c.kind || (c.tag === '表情' ? 'emoji' : c.tag === '颜文字' ? 'kaomoji' : 'text') };
+    }), 'ta');
     syncGroupsFromCards();
     U.closeModal('modalImport');
     render();
