@@ -407,6 +407,7 @@
       bubble.innerHTML = quoteBlock(m.quote) + '<span class="bubble-text">' + U.esc(m.text) + '</span>';
     }
 
+    bubble.classList.add(m.role === 'me' ? 'message-sent' : 'message-received');
     stack.appendChild(bubble);
     stack.appendChild(metaNode(m));
     wrap.appendChild(stack);
@@ -497,9 +498,9 @@
     showTyping();
 
     var c = S.s.config;
-    var minD = Math.max(0.2, Number(c.delayMin) || 0.6);
-    var maxD = Math.max(minD, Number(c.delayMax) || 2.2);
-    var wait = immediate ? 260 : (minD + Math.random() * (maxD - minD)) * 1000;
+    var minD = Math.max(0, Number(c.delayMin) || 0);
+    var maxD = Math.max(minD, Number(c.delayMax) || 0);
+    var wait = immediate ? 260 : Math.max(80, (minD + Math.random() * (maxD - minD)) * 1000);
 
     setTimeout(function () {
       hideTyping();
@@ -849,7 +850,7 @@
     wrap.id = 'poolNote';
     wrap.appendChild(avatarNode('ta'));
     var stack = U.el('div', 'msg-stack');
-    var b = U.el('div', 'bubble pool-note');
+    var b = U.el('div', 'bubble pool-note message-received');
     b.innerHTML =
       '<p class="pool-title">我还没有字卡。</p>' +
       '<p class="pool-sub">去字卡库写几张，或者先载入预设卡包——我才说得出话。</p>' +

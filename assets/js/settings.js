@@ -93,7 +93,10 @@
 
   function fmtSec(v) {
     v = Number(v) || 0;
-    return (v % 1 ? v.toFixed(1) : v) + ' 秒';
+    if (v <= 0) return '立即';
+    if (v < 60) return v + ' 秒';
+    var m = Math.floor(v / 60), s = Math.round(v % 60);
+    return m + ' 分' + (s ? ' ' + s + ' 秒' : '钟');
   }
 
   function fmtHours(h) {
@@ -180,7 +183,7 @@
   }
 
   function bindReply() {
-    bindRangePair(U.$('#setDelayMin'), U.$('#setDelayMax'), 'delayMin', 'delayMax', 'delay', 0.2);
+    bindRangePair(U.$('#setDelayMin'), U.$('#setDelayMax'), 'delayMin', 'delayMax', 'delay', 0);
     bindRangePair(U.$('#setBubbleMin'), U.$('#setBubbleMax'), 'bubblesMin', 'bubblesMax', 'bubble', 1);
     bindRangePair(U.$('#setCombineMin'), U.$('#setCombineMax'), 'combineMin', 'combineMax', 'combine', 1);
 
@@ -341,6 +344,10 @@
         if (Z.home) Z.home.applyBubbleCss();
       }, 300);
     });
+    U.$('#bubbleCssMilk').addEventListener('click', function () {
+      U.$('#bubbleCss').value = MILK_CSS;
+      U.$('#bubbleCss').dispatchEvent(new Event('input'));
+    });
     U.$('#bubbleCssExample').addEventListener('click', function () {
       var demo = '.msg.ta .bubble {\n  border-radius: 4px 18px 18px 18px;\n  background: rgba(255, 249, 238, .95);\n}\n.msg.me .bubble {\n  border-radius: 18px 4px 18px 18px;\n}\n.bubble-card {\n  box-shadow: 0 6px 20px -14px rgba(80, 50, 30, .9);\n}';
       U.$('#bubbleCss').value = demo;
@@ -417,6 +424,66 @@
       window.dispatchEvent(new CustomEvent('zika:reset'));
     });
   }
+
+  var MILK_CSS = [
+    '/* 我的消息气泡 */',
+    '.message-sent {',
+    '  background: rgba(255,255,255,.75) !important;',
+    '  border-radius: 18px 18px 4px 18px !important;',
+    '  color: #666 !important;',
+    '  position: relative !important;',
+    '  padding: 7px 14px !important;',
+    '  border: .5px solid #fff !important;',
+    '  box-shadow: 0 2px 6px #ccc, inset 0 0 0 .5px #fff, 0 0 10px rgba(255,255,255,.9), 0 0 20px rgba(255,255,255,.6), 0 0 35px rgba(255,255,255,.4), 0 0 55px rgba(255,255,255,.2) !important;',
+    '  backdrop-filter: blur(17px) !important;',
+    '  -webkit-backdrop-filter: blur(17px) !important;',
+    '  overflow: visible !important;',
+    '}',
+    '.message-sent::before {',
+    '  content: "" !important; position: absolute !important;',
+    '  top: -15px !important; left: -5px !important;',
+    '  width: 32px !important; height: 32px !important;',
+    '  background: url("https://s1.imagehub.cc/images/2026/09/12/7d7e2e14d150fcfbd4be9ef06ab206e7.png") center/contain no-repeat !important;',
+    '  z-index: 9999 !important; pointer-events: none !important;',
+    '}',
+    '.message-sent::after {',
+    '  content: "" !important; position: absolute !important;',
+    '  bottom: -5px !important; right: -5px !important;',
+    '  width: 19px !important; height: 19px !important;',
+    '  background: url("https://s1.imagehub.cc/images/2026/09/12/88d4c34d51a5e68e3dca41df5af479ac.png") center/contain no-repeat !important;',
+    '  z-index: 9999 !important; pointer-events: none !important;',
+    '}',
+    '',
+    '/* TA 的消息气泡 */',
+    '.message-received {',
+    '  background: rgba(255,255,255,.75) !important;',
+    '  border-radius: 18px 18px 18px 4px !important;',
+    '  color: #666 !important;',
+    '  position: relative !important;',
+    '  padding: 7px 14px !important;',
+    '  border: .5px solid #fff !important;',
+    '  box-shadow: 0 2px 6px #ccc, inset 0 0 0 .5px #fff, 0 0 10px rgba(255,255,255,.9), 0 0 20px rgba(255,255,255,.6), 0 0 35px rgba(255,255,255,.4), 0 0 55px rgba(255,255,255,.2) !important;',
+    '  backdrop-filter: blur(17px) !important;',
+    '  -webkit-backdrop-filter: blur(17px) !important;',
+    '  overflow: visible !important;',
+    '}',
+    '.message-received::before {',
+    '  content: "" !important; position: absolute !important;',
+    '  top: -15px !important; right: -5px !important;',
+    '  width: 32px !important; height: 32px !important;',
+    '  background: url("https://s1.imagehub.cc/images/2026/09/12/33888748f761f6242ceb971cdbd3fdc0.png") center/contain no-repeat !important;',
+    '  transform: scaleX(-1) !important;',
+    '  z-index: 9999 !important; pointer-events: none !important;',
+    '}',
+    '.message-received::after {',
+    '  content: "" !important; position: absolute !important;',
+    '  bottom: -5px !important; left: -5px !important;',
+    '  width: 19px !important; height: 19px !important;',
+    '  background: url("https://s1.imagehub.cc/images/2026/09/12/88d4c34d51a5e68e3dca41df5af479ac.png") center/contain no-repeat !important;',
+    '  transform: scaleX(-1) !important;',
+    '  z-index: 9999 !important; pointer-events: none !important;',
+    '}'
+  ].join('\n');
 
   Z.settings = { init: init, render: render };
 })(window);

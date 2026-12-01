@@ -2343,3 +2343,43 @@ body.no-stamp .bubble-time { display: none; }
   .capsule-list { padding: 4px 16px 26px; }
   .capsule-del { opacity: .6; }
 }
+
+/* ============================================================
+   34. 主页分页 / 图标 / 自定义气泡
+   ============================================================ */
+.app-pager { margin-top: 24px; }
+.app-pages {
+  display: flex; overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.app-pages::-webkit-scrollbar { display: none; }
+.app-page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 20px 4px;
+  padding: 2px 0 4px;
+}
+.app-page .app-tile { width: calc(25% - 4px); }
+.app-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.app-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--paper-4);
+  transition: width .2s, background .2s;
+}
+.app-dot.is-active { width: 16px; border-radius: 4px; background: var(--accent); }
+
+.app-ico svg { width: 26px; height: 26px; stroke-width: 1.5; }
+.app-tile:hover .app-ico svg { color: var(--accent); }
+
+body.has-custom-bubbles .bubble-card { overflow: visible; }
+body.has-custom-bubbles .bubble-card::before,
+body.has-custom-bubbles .bubble-card::after { animation: none; }
+
+@media (max-width: 900px) {
+  .app-pager { margin-top: 18px; }
+  .app-page { gap: 16px 4px; }
+  .app-page .app-tile { width: calc(25% - 4px); }
+}

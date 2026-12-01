@@ -7,17 +7,31 @@
   var Z = global.Z, S, U, D;
   var clockTimer = null;
 
+  var ICON = {
+    chat: '<svg viewBox="0 0 24 24"><path d="M4 6.2h16v9.3H9.6L4.8 19.5v-4H4z"/></svg>',
+    letters: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4.5 7.5 7.5 5.6 7.5-5.6"/></svg>',
+    moments: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.2"/><circle cx="18.2" cy="6" r="1.6" fill="currentColor" stroke="none"/></svg>',
+    calls: '<svg viewBox="0 0 24 24"><path d="M6.6 3.8 9 6.2c.5.5.6 1.3.1 1.9L7.7 9.9a12 12 0 0 0 6.4 6.4l1.8-1.4c.6-.5 1.4-.4 1.9.1l2.4 2.4c.6.6.6 1.5 0 2.1l-1.3 1.3c-.9.9-2.2 1.2-3.4.8C10.3 19.9 4.1 13.7 2.6 6.5c-.3-1.2 0-2.4.9-3.3l1.3-1.3c.6-.6 1.5-.6 2.1 0z"/></svg>',
+    album: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.6" cy="10" r="1.4"/><path d="m4.8 18 5-5 3.8 3.8 2.8-2.8 3.8 3.8"/></svg>',
+    capsule: '<svg viewBox="0 0 24 24"><path d="M7.2 3.6h9.6M7.2 20.4h9.6"/><path d="M8.4 3.6v2.8L12 10l3.6-3.6V3.6"/><path d="M8.4 20.4v-2.8L12 14l3.6 3.6v2.8"/></svg>',
+    transfer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9 8.4 12 12.6l3-4.2M9 13.2h6M9 16.2h6"/></svg>',
+    decide: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6c0-1.4 1.1-2.2 2.4-2.2 1.4 0 2.4.8 2.4 2 0 1.6-2.4 1.7-2.4 3.6"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></svg>',
+    survey: '<svg viewBox="0 0 24 24"><rect x="5" y="4.6" width="14" height="15.6" rx="2"/><path d="M9 4.6V3.2h6v1.4M8.6 9h6.8M8.6 12.4h6.8M8.6 15.8h4"/></svg>'
+  };
+
   var APPS = [
-    { id: 'chat', name: '聊天', icon: '💬', type: 'view', target: 'chat', badge: 'chat' },
-    { id: 'letters', name: '信箱', icon: '✉️', type: 'view', target: 'letters', badge: 'letters' },
-    { id: 'moments', name: '朋友圈', icon: '🌙', type: 'view', target: 'moments', badge: 'moments' },
-    { id: 'calls', name: '通话', icon: '📞', type: 'view', target: 'calls' },
-    { id: 'album', name: '相册', icon: '🖼️', type: 'view', target: 'album' },
-    { id: 'capsule', name: '时间胶囊', icon: '⏳', type: 'view', target: 'capsule' },
-    { id: 'transfer', name: '转账', icon: '🧧', type: 'action', action: 'transfer' },
-    { id: 'decide', name: '做决定', icon: '🎲', type: 'action', action: 'decide' },
-    { id: 'survey', name: '问卷', icon: '📋', type: 'action', action: 'survey' }
+    { id: 'chat', name: '聊天', icon: ICON.chat, type: 'view', target: 'chat', badge: 'chat' },
+    { id: 'letters', name: '信箱', icon: ICON.letters, type: 'view', target: 'letters', badge: 'letters' },
+    { id: 'moments', name: '朋友圈', icon: ICON.moments, type: 'view', target: 'moments', badge: 'moments' },
+    { id: 'calls', name: '通话', icon: ICON.calls, type: 'view', target: 'calls' },
+    { id: 'album', name: '相册', icon: ICON.album, type: 'view', target: 'album' },
+    { id: 'capsule', name: '时间胶囊', icon: ICON.capsule, type: 'view', target: 'capsule' },
+    { id: 'transfer', name: '转账', icon: ICON.transfer, type: 'action', action: 'transfer' },
+    { id: 'decide', name: '做决定', icon: ICON.decide, type: 'action', action: 'decide' },
+    { id: 'survey', name: '问卷', icon: ICON.survey, type: 'action', action: 'survey' }
   ];
+
+  var PER_PAGE = 8;
 
   var PAPER = {
     cream: [247, 240, 226],
@@ -44,7 +58,13 @@
       U.$('#homeDaily').textContent = q;
       U.$('#dailyQuote').textContent = q;
     });
-    U.$('#appGrid').addEventListener('click', function (e) {
+    var pages = U.$('#appPages');
+    if (pages) pages.addEventListener('scroll', function () {
+      clearTimeout(pages.__t);
+      pages.__t = setTimeout(syncDots, 80);
+    }, { passive: true });
+
+    U.$('#appPages').addEventListener('click', function (e) {
       var tile = e.target.closest('[data-app]');
       if (!tile) return;
       var app = APPS.filter(function (a) { return a.id === tile.dataset.app; })[0];
@@ -95,15 +115,54 @@
   }
 
   function renderApps() {
-    var grid = U.$('#appGrid');
-    grid.innerHTML = '';
-    APPS.forEach(function (a) {
-      var b = U.el('button', 'app-tile');
-      b.dataset.app = a.id;
-      b.innerHTML =
-        '<span class="app-ico">' + a.icon + '<i class="app-badge" data-badge="' + (a.badge || '') + '"></i></span>' +
-        '<span class="app-name">' + a.name + '</span>';
-      grid.appendChild(b);
+    var box = U.$('#appPages');
+    if (!box) return;
+    box.innerHTML = '';
+    var pages = [];
+    for (var i = 0; i < APPS.length; i += PER_PAGE) pages.push(APPS.slice(i, i + PER_PAGE));
+
+    pages.forEach(function (list) {
+      var page = U.el('div', 'app-page');
+      list.forEach(function (a) {
+        var b = U.el('button', 'app-tile');
+        b.dataset.app = a.id;
+        b.innerHTML =
+          '<span class="app-ico">' + a.icon + '<i class="app-badge" data-badge="' + (a.badge || '') + '"></i></span>' +
+          '<span class="app-name">' + a.name + '</span>';
+        page.appendChild(b);
+      });
+      box.appendChild(page);
+    });
+
+    renderDots(pages.length);
+    requestAnimationFrame(syncDots);
+  }
+
+  function renderDots(n) {
+    var dots = U.$('#appDots');
+    if (!dots) return;
+    dots.innerHTML = '';
+    if (n < 2) { dots.hidden = true; return; }
+    dots.hidden = false;
+    for (var i = 0; i < n; i++) {
+      var d = U.el('button', 'app-dot');
+      d.dataset.page = i;
+      d.addEventListener('click', function () {
+        var idx = Number(this.dataset.page) || 0;
+        var box = U.$('#appPages');
+        box.scrollTo({ left: idx * box.clientWidth, behavior: 'smooth' });
+      });
+      dots.appendChild(d);
+    }
+  }
+
+  function syncDots() {
+    var box = U.$('#appPages');
+    var dots = U.$('#appDots');
+    if (!box || !dots) return;
+    var idx = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+    U.$$('.app-dot', dots).forEach(function (d, i) {
+      d.classList.toggle('is-active', i === idx);
     });
   }
 
@@ -202,6 +261,7 @@
     }
     var css = String(S.s.config.bubbleCss || '');
     style.textContent = css.replace(/<\/style/gi, '<\\/style');
+    document.body.classList.toggle('has-custom-bubbles', !!css.trim());
   }
 
   Z.home = {
