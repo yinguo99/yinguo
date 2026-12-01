@@ -2098,12 +2098,12 @@ body.no-stamp .bubble-time { display: none; }
 .home-daily .mini-btn { margin-top: 6px; font-size: 10.5px; }
 
 .app-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px 10px;
-  margin-top: 28px;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 18px 6px;
+  margin-top: 26px;
 }
 .app-tile {
+  width: calc(20% - 6px);
   display: flex; flex-direction: column; align-items: center; gap: 7px;
   padding: 4px 2px;
   border-radius: 14px;
@@ -2138,9 +2138,13 @@ body.no-stamp .bubble-time { display: none; }
 @media (max-width: 900px) {
   .app[data-view="home"] .topbar { display: none; }
   .back-btn { display: grid; }
-  .home-inner { padding: 26px 18px 24px; }
-  .home-clock time { font-size: 46px; }
-  .app-grid { grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+  .home-inner { padding: 20px 16px 22px; }
+  .home-clock { margin-bottom: 18px; }
+  .home-clock time { font-size: 44px; }
+  .home-card { padding: 18px 16px 14px; }
+  .home-daily { margin-top: 12px; padding: 10px 12px; }
+  .app-grid { margin-top: 20px; gap: 12px 4px; }
+  .app-tile { width: calc(25% - 4px); }
   .app-ico { width: 52px; height: 52px; border-radius: 15px; font-size: 22px; }
   .app-name { font-size: 10.5px; }
 }
@@ -2258,4 +2262,84 @@ body.no-stamp .bubble-time { display: none; }
   .set-block { padding: 15px; margin-top: 18px; }
   .field-pair { flex-direction: column; gap: 0; }
   .wall-thumb { width: 76px; height: 48px; }
+}
+
+/* ============================================================
+   33. 相册 / 时间胶囊
+   ============================================================ */
+.photo-grid {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: 4px 26px 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px; align-content: start;
+}
+.photo-cell {
+  padding: 0; aspect-ratio: 1;
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper-3);
+}
+.photo-cell img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .35s var(--ease);
+}
+.photo-cell:hover img { transform: scale(1.05); }
+
+.modal-photo { width: min(520px, 100%); }
+.photo-body { text-align: center; }
+#photoBig { max-width: 100%; max-height: 58vh; border-radius: 10px; display: block; margin: 0 auto; }
+.photo-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 12px; font-size: 11px; color: var(--ink-faint);
+}
+
+.capsule-list {
+  flex: 1; min-height: 0; overflow-y: auto;
+  width: 100%; max-width: 640px; margin: 0 auto;
+  padding: 4px 26px 40px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.capsule-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--paper-2);
+  border: 1px dashed var(--line);
+  text-align: left;
+  position: relative;
+  transition: transform .18s var(--ease), border-color .18s;
+}
+.capsule-card:hover { transform: translateY(-1px); }
+.capsule-card.is-unlocked { border-style: solid; border-color: rgba(196, 122, 110, .42); }
+.capsule-seal {
+  display: grid; place-items: center; flex: none;
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--paper-3); color: var(--ink-soft);
+  font-family: var(--serif); font-size: 17px;
+}
+.capsule-card.is-unlocked .capsule-seal { background: var(--accent); color: #fff8ee; }
+.capsule-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.capsule-main b { font-family: var(--serif); font-size: 14px; font-weight: 700; }
+.capsule-main em { font-style: normal; font-size: 10.5px; color: var(--ink-faint); }
+.capsule-del {
+  width: 24px; height: 24px; border-radius: 6px; flex: none;
+  font-size: 11px; color: var(--ink-faint); opacity: 0;
+  display: grid; place-items: center;
+}
+.capsule-card:hover .capsule-del { opacity: 1; }
+.capsule-del:hover { background: var(--paper-3); color: var(--danger); }
+
+.capsule-locked { text-align: center; padding: 10px 6px 6px; }
+.capsule-seal.big { width: 64px; height: 64px; font-size: 28px; margin: 0 auto 16px; background: var(--paper-3); }
+.capsule-locked h4 { font-family: var(--serif); font-size: 19px; margin-bottom: 8px; }
+.capsule-locked p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.9; }
+.capsule-locked .dim { color: var(--ink-faint); font-size: 11px; }
+.capsule-open h4 { font-family: var(--serif); font-size: 21px; margin: 4px 0 14px; }
+.capsule-text { font-family: var(--card-font); font-size: 15px; line-height: 2; white-space: pre-wrap; }
+
+@media (max-width: 900px) {
+  .photo-grid { padding: 4px 16px 30px; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .capsule-list { padding: 4px 16px 26px; }
+  .capsule-del { opacity: .6; }
 }

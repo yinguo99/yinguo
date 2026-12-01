@@ -11,7 +11,7 @@
   var ticker = null;
   var incomingTimer = null;
 
-  var BACKABLE = ['chat', 'letters', 'moments', 'calls'];
+  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule'];
 
   function route(name, push) {
     if (!name) name = 'home';
@@ -39,6 +39,8 @@
     if (name === 'cards') Z.library.render();
     if (name === 'letters') Z.letters.render();
     if (name === 'moments') Z.moments.enter();
+    if (name === 'album') Z.album.render();
+    if (name === 'capsule') Z.capsule.render();
     if (name === 'calls') Z.calls.render();
     if (name === 'settings') Z.settings.render();
 
@@ -242,6 +244,8 @@
     Z.calls.init();
     Z.tools.init();
     Z.moments.init();
+    Z.album.init();
+    Z.capsule.init();
 
     U.paintAvatars();
     U.paintNames();

@@ -12,6 +12,8 @@
     { id: 'letters', name: '信箱', icon: '✉️', type: 'view', target: 'letters', badge: 'letters' },
     { id: 'moments', name: '朋友圈', icon: '🌙', type: 'view', target: 'moments', badge: 'moments' },
     { id: 'calls', name: '通话', icon: '📞', type: 'view', target: 'calls' },
+    { id: 'album', name: '相册', icon: '🖼️', type: 'view', target: 'album' },
+    { id: 'capsule', name: '时间胶囊', icon: '⏳', type: 'view', target: 'capsule' },
     { id: 'transfer', name: '转账', icon: '🧧', type: 'action', action: 'transfer' },
     { id: 'decide', name: '做决定', icon: '🎲', type: 'action', action: 'decide' },
     { id: 'survey', name: '问卷', icon: '📋', type: 'action', action: 'survey' }

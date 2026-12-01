@@ -72,6 +72,8 @@
       stickers: [],
       surveys: [],
       moments: [],
+      photos: [],
+      capsules: [],
       decisions: [],
       recent: [],
       days: [],
@@ -89,7 +91,7 @@
     out.profile = Object.assign({ ta: base.profile.ta, me: base.profile.me, since: base.profile.since }, s.profile || {});
     out.profile.ta = Object.assign({ name: '他', sub: '在线 · 想你了', avatar: '', world: '' }, out.profile.ta);
     out.profile.me = Object.assign({ name: '我', avatar: '' }, out.profile.me);
-    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments'].forEach(function (k) {
+    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments', 'photos', 'capsules'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = base[k];
     });
     var oldCfg = s.config || {};
