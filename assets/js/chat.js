@@ -9,6 +9,7 @@
   var nodes = {};
   var typingNode = null;
   var busy = false;
+  var pendingDue = 0;
   var lastDay = '';
   var quote = null;
   var pressTimer = null;
@@ -232,6 +233,7 @@
     }
     msgs.forEach(function (m) { append(m, false); });
     applyRuns();
+    if (busy) showTyping();
     scrollDown(true);
   }
 
@@ -309,15 +311,17 @@
       lastDay = k;
     }
 
-    var wrap = U.el('div', m.kind === 'pat' ? 'pat-row' : 'msg ' + (m.role === 'me' ? 'me' : 'ta'));
+    var isSysRow = m.kind === 'pat' || m.kind === 'sys';
+    var wrap = U.el('div', isSysRow ? 'pat-row' : 'msg ' + (m.role === 'me' ? 'me' : 'ta'));
     if (animate === false) wrap.style.animation = 'none';
     wrap.dataset.id = m.id;
     wrap.dataset.role = m.role;
     wrap.dataset.kind = m.kind || 'text';
     wrap.dataset.day = S.dayKey(m.ts);
 
-    if (m.kind === 'pat') {
-      wrap.innerHTML = '<span class="pat-line"><span class="pat-hand">👋</span>' + U.esc(m.text) + '</span>';
+    if (m.kind === 'pat' || m.kind === 'sys') {
+      var ico = m.kind === 'pat' ? '👋' : '✓';
+      wrap.innerHTML = '<span class="pat-line"><span class="pat-hand">' + ico + '</span>' + U.esc(m.text) + '</span>';
       list.appendChild(wrap);
       nodes[m.id] = wrap;
       applyRuns();
@@ -332,18 +336,39 @@
       bubble = U.el('div', 'bubble');
       bubble.innerHTML = quoteBlock(m.quote) +
         '<span class="bubble-text">' + U.esc(m.text) + '</span>';
+    } else if (m.kind === 'survey' || m.kind === 'survey-answer') {
+      bubble = U.el('div', 'bubble bubble-card survey-card');
+      var qs = m.questions || [];
+      var isAns = m.kind === 'survey-answer';
+      bubble.innerHTML =
+        '<div class="card-top"><span>' + (isAns ? 'TA 填好的问卷' : '问卷') + '</span>' +
+        '<span class="card-tag">' + (isAns ? '已填写' : '等 TA 填') + '</span></div>' +
+        '<div class="card-body survey-body">' +
+        '<p class="survey-title">' + U.esc(m.title || '问卷') + '</p>' +
+        qs.map(function (q, i) {
+          if (isAns) {
+            return '<div class="survey-qa"><p class="sq-q">' + (i + 1) + '. ' + U.esc(q.q) + '</p>' +
+              '<p class="sq-a">' + U.esc((m.answers || [])[i] || '—') + '</p></div>';
+          }
+          return '<p class="sq-q">' + (i + 1) + '. ' + U.esc(q.q) + '</p>';
+        }).join('') +
+        '</div>';
     } else if (m.kind === 'transfer') {
-      bubble = U.el('div', 'bubble transfer-card');
+      bubble = U.el('div', 'transfer-card' + (m.state === 'done' ? ' is-done' : ''));
       var dir = m.direction === 'ta' ? 'ta' : 'me';
       bubble.innerHTML =
         '<div class="transfer-inner">' +
-        '<div class="transfer-top"><span class="transfer-ico">🧧</span>' +
-        '<span class="transfer-label">' + (dir === 'ta' ? 'TA 转给我' : '转给 TA') + '</span></div>' +
+        '<div class="transfer-top"><span class="transfer-ico">¥</span>' +
+        '<span class="transfer-label">' + (dir === 'ta' ? '转给我' : '转账给 TA') + '</span></div>' +
         '<p class="transfer-amount"><small>¥</small>' + Number(m.amount).toFixed(2) + '</p>' +
         (m.note ? '<p class="transfer-note">' + U.esc(m.note) + '</p>' : '') +
         '<p class="transfer-state' + (m.state === 'done' ? ' done' : '') + '">' +
-        (m.state === 'done' ? '已收款' : '待收款') + '</p>' +
+        (m.state === 'done' ? '已收款' : (dir === 'ta' ? '待你确认收款' : '等 TA 收款')) + '</p>' +
+        (dir === 'ta' && m.state !== 'done' ? '<button class="transfer-accept" data-accept type="button">确认收款</button>' : '') +
         '</div>';
+      bubble.querySelector('[data-accept]') && bubble.querySelector('[data-accept]').addEventListener('click', function () {
+        acceptTransfer(m, bubble);
+      });
     } else if (m.kind === 'combine') {
       bubble = U.el('div', 'bubble bubble-card combine-card');
       bubble.innerHTML =
@@ -378,9 +403,8 @@
       bubble.style.background = 'transparent';
       bubble.style.border = '0';
       bubble.style.boxShadow = 'none';
-      bubble.style.fontSize = '24px';
-      bubble.style.padding = '2px 4px';
-      bubble.innerHTML = '<span class="bubble-text" style="font-size:26px">' + U.esc(m.text) + '</span>';
+      bubble.style.padding = '1px 4px';
+      bubble.innerHTML = '<span class="bubble-text sticker-text">' + U.esc(m.text) + '</span>';
     } else {
       bubble = U.el('div', 'bubble');
       bubble.innerHTML = quoteBlock(m.quote) + '<span class="bubble-text">' + U.esc(m.text) + '</span>';
@@ -452,7 +476,7 @@
         S.save();
         refreshReceipts();
       }
-    }, 900 + Math.random() * 1500);
+    }, 1800 + Math.random() * 1800);
   }
 
   function refreshReceipts() {
@@ -480,6 +504,7 @@
     var minD = Math.max(0, Number(c.delayMin) || 0);
     var maxD = Math.max(minD, Number(c.delayMax) || 0);
     var wait = immediate ? 260 : Math.max(80, (minD + Math.random() * (maxD - minD)) * 1000);
+    pendingDue = Date.now() + wait;
 
     setTimeout(function () {
       hideTyping();
@@ -491,6 +516,7 @@
       var patOnly = Number(c.patReplyChance) || 0;
       if (patOnly > 0 && Math.random() * 100 < patOnly) {
         busy = false;
+        pendingDue = 0;
         pat('ta');
         afterReply();
         return;
@@ -510,6 +536,7 @@
   function sendBubbles(total, index) {
     if (index >= total) {
       busy = false;
+      pendingDue = 0;
       afterReply();
       return;
     }
@@ -524,6 +551,7 @@
       setTimeout(function () { sendBubbles(total, index + 1); }, 240 + Math.random() * 380);
     } else {
       busy = false;
+      pendingDue = 0;
       afterReply();
     }
   }
@@ -577,7 +605,7 @@
   }
 
   function joinCards(list) {
-    var seps = ['，', '。', ' ', '；', '——', '……'];
+    var seps = ['，', '，', '，', '。', ' ', ' '];
     var out = '';
     list.forEach(function (t, i) {
       t = String(t).trim();
@@ -747,6 +775,80 @@
     }, 1300);
   }
 
+  function sysMessage(text) {
+    var m = S.addMessage({ role: 'sys', kind: 'sys', text: text });
+    append(m);
+    scrollDown();
+    return m;
+  }
+
+  function markTransferNode(node, m) {
+    if (!node) return;
+    node.classList.toggle('is-done', m.state === 'done');
+    var st = node.querySelector('.transfer-state');
+    if (st) {
+      st.textContent = m.state === 'done' ? '已收款' : (m.direction === 'ta' ? '待你确认收款' : '等 TA 收款');
+      st.classList.toggle('done', m.state === 'done');
+    }
+    var btn = node.querySelector('[data-accept]');
+    if (btn && m.state === 'done') btn.remove();
+  }
+
+  function acceptTransfer(m, node) {
+    if (m.state === 'done') return;
+    m.state = 'done';
+    S.save();
+    markTransferNode(node, m);
+    sysMessage((S.s.profile.me.name || '我') + ' 已收款');
+    setTimeout(function () { if (!busy) drawReply(); }, 1400);
+  }
+
+  /* ---------------- 问卷 ---------------- */
+  function sendSurvey(sv) {
+    if (!sv || !sv.questions || !sv.questions.length) return;
+    var qs = sv.questions.map(function (q) { return { q: q.q }; });
+    var m = S.addMessage({
+      role: 'me', kind: 'survey', title: sv.title,
+      questions: qs, surveyId: sv.id, read: false
+    });
+    append(m);
+    scrollDown();
+    scheduleRead(m);
+
+    busy = true;
+    pendingDue = Date.now() + 1500;
+    showTyping();
+    setTimeout(function () {
+      hideTyping();
+      S.markMyRead();
+      var answers = sv.questions.map(function (q) {
+        var pool = (q.a && q.a.length) ? q.a : ['…'];
+        return pool[Math.floor(Math.random() * pool.length)];
+      });
+      var r = S.addMessage({
+        role: 'ta', kind: 'survey-answer', title: sv.title,
+        questions: qs, answers: answers, surveyId: sv.id
+      });
+      append(r);
+      scrollDown();
+      refreshReceipts();
+      busy = false;
+      pendingDue = 0;
+
+      var target = S.s.surveys.find(function (x) { return x.id === sv.id; });
+      if (target) {
+        target.responses = target.responses || [];
+        target.responses.unshift({
+          id: S.uid('r'), ts: Date.now(),
+          answers: answers.map(function (a, i) { return { q: qs[i].q, a: a }; })
+        });
+      }
+      S.save();
+      afterTaMessage();
+      if (Z.tools && Z.tools.refreshList) Z.tools.refreshList();
+    }, 1500);
+  }
+
   /* ---------------- 转账 ---------------- */
   var transferAmt = 5.2;
 
@@ -794,13 +896,10 @@
     setTimeout(function () {
       m.state = 'done';
       S.save();
-      var node = nodes[m.id];
-      if (node) {
-        var st = node.querySelector('.transfer-state');
-        if (st) { st.textContent = '已收款'; st.classList.add('done'); }
-      }
-    }, 1600);
-    setTimeout(function () { drawReply(); }, 2100);
+      markTransferNode(nodes[m.id], m);
+      sysMessage((S.s.profile.ta.name || 'TA') + ' 已收款');
+    }, 2400);
+    setTimeout(function () { drawReply(); }, 2800);
   }
 
   /* ---------------- 拍一拍 ---------------- */
@@ -984,6 +1083,7 @@
     pat: pat,
     sendDecision: sendDecision,
     openTransfer: openTransfer,
+    sendSurvey: sendSurvey,
     receiveProactive: receiveProactive,
     buildStickerGrid: buildStickerGrid,
     setQuote: setQuote,

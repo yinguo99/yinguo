@@ -241,7 +241,7 @@
     var fit = c.wallFit === 'cover' ? 'cover' : 'contain';
     var size = fit + ' center no-repeat';
 
-    [['#view-home', c.homeWall], ['#chatScroll', c.chatWall]].forEach(function (pair) {
+    [['#view-home', c.homeWall], ['#view-cards', c.homeWall], ['#view-settings', c.homeWall], ['#chatScroll', c.chatWall]].forEach(function (pair) {
       var el = U.$(pair[0]);
       if (!el) return;
       if (pair[1]) {

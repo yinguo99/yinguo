@@ -119,11 +119,15 @@
         '<div class="si-main"><h5>' + U.esc(sv.title || '无题问卷') + '</h5>' +
         '<p>' + n + ' 题 · 填过 ' + m + ' 次' + (m ? ' · 最近 ' + U.relTime(sv.responses[0].ts) : '') + '</p></div>' +
         '<div class="s-actions">' +
-        '<button class="mini-btn" data-fill>填写</button>' +
+        '<button class="mini-btn" data-fill>发到聊天</button>' +
         '<button class="mini-btn" data-edit>编辑</button>' +
         '<button class="mini-btn" data-del>删掉</button>' +
         '</div>';
-      node.querySelector('[data-fill]').addEventListener('click', function () { fillSurvey(sv); });
+      node.querySelector('[data-fill]').addEventListener('click', function () {
+        U.closeModal('modalTools');
+        if (Z.app) Z.app.route('chat');
+        Z.chat.sendSurvey(sv);
+      });
       node.querySelector('[data-edit]').addEventListener('click', function () { openEditor(sv.id); });
       node.querySelector('[data-del]').addEventListener('click', function () {
         if (!confirm('删掉「' + (sv.title || '无题问卷') + '」？填过的记录也会一起消失。')) return;
@@ -233,5 +237,5 @@
     renderSurveyList();
   }
 
-  Z.tools = { init: init, open: open, refreshHistory: renderDecideHistory };
+  Z.tools = { init: init, open: open, refreshHistory: renderDecideHistory, refreshList: renderSurveyList };
 })(window);

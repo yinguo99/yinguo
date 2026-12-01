@@ -28,6 +28,7 @@
       if (Z.app) Z.app.route('calls');
     });
     U.$('#cmHangup').addEventListener('click', hangup);
+    makeDraggable();
 
     // 波形
     for (var i = 0; i < 15; i++) waveEl.appendChild(U.el('i'));
@@ -65,6 +66,32 @@
     var label = U.dur(Math.floor((Date.now() - active.startedAt) / 1000));
     stateEl.textContent = '通话中 · ' + label;
     if (cmTimer) cmTimer.textContent = label;
+  }
+
+  function makeDraggable() {
+    if (!mini) return;
+    var drag = null;
+    mini.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      var r = mini.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+      mini.style.left = r.left + 'px';
+      mini.style.top = r.top + 'px';
+      mini.style.right = 'auto';
+      mini.style.bottom = 'auto';
+      mini.setPointerCapture(e.pointerId);
+    });
+    mini.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      drag.moved = true;
+      var w = mini.offsetWidth, h = mini.offsetHeight;
+      var x = Math.max(6, Math.min(window.innerWidth - w - 6, e.clientX - drag.dx));
+      var y = Math.max(6, Math.min(window.innerHeight - h - 6, e.clientY - drag.dy));
+      mini.style.left = x + 'px';
+      mini.style.top = y + 'px';
+    });
+    mini.addEventListener('pointerup', function () { drag = null; });
+    mini.addEventListener('pointercancel', function () { drag = null; });
   }
 
   function minimize() {
