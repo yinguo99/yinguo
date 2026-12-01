@@ -62,6 +62,13 @@
       S.save();
     });
 
+    var replay = U.$('#setReplaySplash');
+    if (replay) {
+      replay.addEventListener('click', function () {
+        if (Z.app && Z.app.splash) Z.app.splash();
+      });
+    }
+
     // 数据页按钮
     U.$('#setBackup').addEventListener('click', function () {
       U.downloadJSON('字卡传讯-备份-' + S.dayKey() + '.json', S.exportAll());

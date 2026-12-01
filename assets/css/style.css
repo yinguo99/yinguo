@@ -1326,3 +1326,168 @@ body.calm *, body.calm *::before, body.calm *::after {
   }
   .toast { max-width: 100%; text-align: center; line-height: 1.6; }
 }
+
+/* ---------- 20. 开屏动画 ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 300;
+  display: grid; place-items: center;
+  background: var(--paper);
+  overflow: hidden;
+  --sd1: .02s; --sd2: .16s; --sd3: .50s; --sd4: .66s;
+}
+.splash.is-fast { --sd1: .01s; --sd2: .08s; --sd3: .18s; --sd4: .26s; }
+.splash.is-leaving {
+  animation: splashOut .68s cubic-bezier(.66, 0, .34, 1) forwards;
+  box-shadow: 0 40px 70px rgba(60, 40, 20, .18);
+}
+
+.splash-glow {
+  position: absolute; inset: -12%; pointer-events: none;
+  background:
+    radial-gradient(45% 40% at 50% 44%, rgba(196, 122, 110, .14), transparent 70%),
+    radial-gradient(40% 35% at 80% 90%, rgba(176, 131, 85, .12), transparent 70%);
+}
+.splash-grain {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: .30; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+[data-theme="night"] .splash-grain { opacity: .16; mix-blend-mode: screen; }
+[data-theme="night"] .splash { box-shadow: none; }
+
+.splash-inner {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+
+.splash-ring {
+  display: grid; place-items: center;
+  width: 158px; height: 158px; border-radius: 50%;
+  border: 1px dashed rgba(196, 122, 110, .55);
+  animation: splashRing .62s var(--sd1) var(--ease) both;
+}
+[data-theme="night"] .splash-ring { border-color: rgba(217, 154, 134, .45); }
+
+.splash-seal {
+  display: grid; place-items: center;
+  width: 78px; height: 78px; border-radius: 17px;
+  background: var(--accent); color: #fff8ee;
+  font-family: var(--serif); font-size: 37px; font-weight: 700;
+  box-shadow: 0 12px 26px -12px rgba(140, 70, 60, .9), 0 2px 0 rgba(0, 0, 0, .12);
+  animation: splashStamp .55s var(--sd2) cubic-bezier(.2, 1.5, .4, 1) both;
+}
+
+.splash-rule {
+  width: 0; height: 1px; margin-top: 30px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px);
+  animation: splashRule .6s var(--sd3) var(--ease) both;
+}
+
+.splash-title {
+  display: flex; gap: .26em; margin-top: 22px;
+  font-family: var(--serif); font-size: 30px; font-weight: 700;
+  letter-spacing: .02em; color: var(--ink);
+}
+.splash-title span { display: inline-block; animation: splashChar .52s var(--ease) both; }
+.splash-title span:nth-child(1) { animation-delay: calc(var(--sd3) + .05s); }
+.splash-title span:nth-child(2) { animation-delay: calc(var(--sd3) + .12s); }
+.splash-title span:nth-child(3) { animation-delay: calc(var(--sd3) + .19s); }
+.splash-title span:nth-child(4) { animation-delay: calc(var(--sd3) + .26s); }
+
+.splash-sub {
+  margin-top: 14px;
+  font-size: 10.5px; letter-spacing: .44em; text-indent: .44em;
+  color: var(--ink-faint);
+  animation: splashFade .6s var(--sd4) var(--ease) both;
+}
+
+.splash-tag {
+  margin-top: 26px;
+  font-family: var(--serif); font-size: 13px; letter-spacing: .1em;
+  color: var(--ink-soft); opacity: .82;
+  animation: splashFade .7s calc(var(--sd4) + .1s) var(--ease) both;
+}
+
+.splash-skip {
+  position: absolute; right: 22px; bottom: calc(20px + env(safe-area-inset-bottom));
+  padding: 6px 10px; border-radius: 8px;
+  font-size: 11px; letter-spacing: .18em; color: var(--ink-faint);
+  opacity: 0;
+  animation: splashFade .5s .9s var(--ease) both;
+  transition: color .2s, background .2s;
+}
+.splash-skip:hover { color: var(--ink); background: rgba(0, 0, 0, .04); }
+
+html.splashing, html.splashing body { overflow: hidden; }
+body.splash-done .app { animation: appReveal .55s var(--ease) both; }
+
+@keyframes splashRing {
+  from { opacity: 0; transform: scale(.86) rotate(-10deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes splashStamp {
+  0%   { opacity: 0; transform: scale(2.1) rotate(-14deg); }
+  55%  { opacity: 1; }
+  80%  { transform: scale(.95) rotate(-2.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+@keyframes splashRule {
+  from { width: 0; opacity: 0; }
+  to   { width: 240px; opacity: 1; }
+}
+@keyframes splashChar {
+  from { opacity: 0; transform: translateY(11px) rotate(3deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes splashFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes splashOut {
+  to { transform: translateY(-103%) rotate(-1.1deg); }
+}
+@keyframes splashInnerOut {
+  to { opacity: 0; transform: translateY(-16px) scale(.975); }
+}
+@keyframes appReveal {
+  from { opacity: .45; transform: scale(1.012); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 480px) {
+  .splash-ring { width: 150px; height: 150px; }
+  .splash-seal { width: 74px; height: 74px; font-size: 35px; }
+  .splash-title { font-size: 27px; }
+  .splash-tag { font-size: 12.5px; }
+  @keyframes splashRule { from { width: 0; opacity: 0; } to { width: 200px; opacity: 1; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash { display: none !important; }
+}
+
+/* ---------- 21. 空卡盒 / 引导 ---------- */
+html.no-splash .splash { display: none; }
+
+#view-cards.is-empty .card-grid { display: none; }
+#view-cards.is-empty .empty { margin: auto; }
+
+.empty-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  margin-top: 16px;
+}
+
+/* TA 还没有字卡时，聊天里的提示气泡 */
+.pool-note {
+  border-style: dashed !important;
+  border-color: rgba(196, 122, 110, .45) !important;
+  background: linear-gradient(180deg, var(--paper-2), var(--paper)) !important;
+  max-width: 320px;
+}
+.pool-note .pool-title { font-family: var(--serif); font-size: 15px; margin-bottom: 4px; }
+.pool-note .pool-sub { font-size: 12px; line-height: 1.7; color: var(--ink-faint); }
+.pool-note .pool-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pool-note .mini-btn {
+  border: 1px solid var(--line); background: var(--paper-2);
+  padding: 5px 10px; font-size: 12px; color: var(--ink-soft);
+}
+.pool-note .mini-btn:hover { border-color: var(--accent); color: var(--ink); }

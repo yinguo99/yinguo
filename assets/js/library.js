@@ -30,6 +30,13 @@
     }, 140));
 
     U.$('#btnAddCard').addEventListener('click', function () { openEditor(null, owner); });
+    U.$('#emptyAdd').addEventListener('click', function () { openEditor(null, owner); });
+    U.$('#emptyPreset').addEventListener('click', function () {
+      var n = S.loadPresetPack(owner);
+      render();
+      U.toast(n ? '载入了 ' + n + ' 张预设卡' : '预设卡包已经在了');
+    });
+    U.$('#emptyImport').addEventListener('click', openImport);
     U.$('#btnImport').addEventListener('click', openImport);
     U.$('#btnExport').addEventListener('click', function () {
       U.downloadJSON('字卡-' + owner + '-' + S.dayKey() + '.json', S.exportCards(owner));
@@ -52,6 +59,17 @@
     });
 
     render();
+  }
+
+  function presetRemaining(who) {
+    var src = who === 'me' ? Z.DATA.me : Z.DATA.ta;
+    var have = {};
+    S.s.cards.forEach(function (c) { have[c.owner + '|' + c.text] = 1; });
+    var n = 0;
+    Object.keys(src).forEach(function (t) {
+      src[t].forEach(function (x) { if (!have[who + '|' + x]) n++; });
+    });
+    return n;
   }
 
   function tagsOf(list) {
@@ -91,6 +109,9 @@
       grid.appendChild(cardNode(c, i));
     });
     empty.hidden = list.length > 0;
+    U.$('#view-cards').classList.toggle('is-empty', list.length === 0);
+    var presetBtn = U.$('#emptyPreset');
+    if (presetBtn) presetBtn.hidden = presetRemaining(owner) === 0;
 
     U.$('#cardCountHint').textContent = '· TA ' + S.s.cards.filter(function (c) { return c.owner === 'ta'; }).length +
       ' / 我 ' + S.s.cards.filter(function (c) { return c.owner === 'me'; }).length;
@@ -222,6 +243,14 @@
       });
     });
     U.$('#importSave').addEventListener('click', doImport);
+    var ip = U.$('#importPreset');
+    if (ip) {
+      ip.addEventListener('click', function () {
+        var n = S.loadPresetPack(importOwner);
+        U.toast(n ? '载入了 ' + n + ' 张预设卡' : '预设卡包已经在了');
+        if (n) render();
+      });
+    }
   }
 
   S.subscribe && S.subscribe(function () { /* 外部改动由调用方 render */ });

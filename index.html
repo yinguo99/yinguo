@@ -8,9 +8,36 @@
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="manifest" href="manifest.webmanifest" />
+<script>
+  /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
+  (function () {
+    var hide = false;
+    try { hide = sessionStorage.getItem('zika.splash') === '1'; } catch (e) {}
+    try {
+      var st = JSON.parse(localStorage.getItem('zika.state.v1') || 'null');
+      if (st && st.calm) hide = true;
+    } catch (e) {}
+    try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) hide = true; } catch (e) {}
+    document.documentElement.className += hide ? ' no-splash' : ' splashing';
+  })();
+</script>
 <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
+
+<!-- ============ 开屏动画 ============ -->
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-glow"></div>
+  <div class="splash-inner">
+    <div class="splash-ring"><span class="splash-seal">字</span></div>
+    <div class="splash-rule"></div>
+    <h1 class="splash-title"><span>字</span><span>卡</span><span>传</span><span>讯</span></h1>
+    <p class="splash-sub">与 TA 的字卡</p>
+    <p class="splash-tag">有些话，折成卡才说得出口。</p>
+  </div>
+  <button class="splash-skip" id="splashSkip" type="button">点击跳过</button>
+  <div class="splash-grain"></div>
+</div>
 
 <!-- 纸张颗粒 & 柔光 -->
 <div class="paper-grain" aria-hidden="true"></div>
@@ -163,7 +190,12 @@
       <div class="card-grid" id="cardGrid"></div>
       <div class="empty" id="cardsEmpty" hidden>
         <span class="empty-seal">空</span>
-        <p>这里还没有字卡。点右上角「＋ 新字卡」，或者「导入」一次贴一堆。</p>
+        <p>这里还没有字卡。TA 说的话，全部来自这里。</p>
+        <div class="empty-actions">
+          <button class="btn solid sm" id="emptyAdd">＋ 写第一张</button>
+          <button class="btn ghost sm" id="emptyPreset">载入预设卡包</button>
+          <button class="btn ghost sm" id="emptyImport">批量导入</button>
+        </div>
       </div>
     </section>
 
@@ -340,6 +372,7 @@
         <div class="theme-grid" id="themeGrid"></div>
         <label class="switch-row"><span>字体用衬线（更像纸张）</span><input type="checkbox" id="setSerif" /></label>
         <label class="switch-row"><span>关闭动效（省电 / 更安静）</span><input type="checkbox" id="setCalm" /></label>
+        <button class="btn ghost sm" id="setReplaySplash" style="margin-top:14px">重播开屏动画</button>
       </div>
       <div class="stab" data-stab="data">
         <p class="panel-note">字卡、聊天、信件、通话全部保存在本机浏览器。清理浏览器数据会一起消失，记得备份。</p>
@@ -407,6 +440,7 @@
         </div>
       </div>
       <p class="panel-note tiny">也可以直接贴 JSON（本工具导出的格式），会自动识别。</p>
+      <button class="btn ghost sm" id="importPreset" style="margin-top:10px">或一键载入内置预设卡包</button>
     </div>
     <footer class="modal-foot">
       <button class="btn ghost" data-close>取消</button>

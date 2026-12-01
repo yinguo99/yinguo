@@ -26,7 +26,7 @@
 
   function start() {
     if (active) return;
-    if (!S.poolFor('ta').length) { U.toast('TA 的字卡池是空的'); return; }
+    if (!S.poolFor('ta').length) { U.toast('TA 还没有字卡，先去字卡库写几张'); return; }
     stage.hidden = false;
     saidEl.innerHTML = '';
     waveEl.classList.add('is-idle');

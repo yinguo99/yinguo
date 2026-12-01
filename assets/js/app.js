@@ -7,6 +7,8 @@
   var Z = global.Z, S, U;
   var current = 'chat';
   var rendered = {};
+  var splashHTML = '';
+  var splashTimer = null;
 
   function route(name, push) {
     if (!name) name = 'chat';
@@ -31,6 +33,44 @@
       history.replaceState(null, '', '#' + name);
     }
     document.querySelector('.main').scrollTop = 0;
+  }
+
+  /* ---------- 开屏动画 ---------- */
+  function leaveSplash(sp) {
+    if (!sp || sp.classList.contains('is-leaving')) return;
+    sp.classList.add('is-leaving');
+    setTimeout(function () {
+      sp.remove();
+      document.documentElement.classList.remove('splashing');
+      document.body.classList.add('splash-done');
+      try { sessionStorage.setItem('zika.splash', '1'); } catch (e) {}
+    }, 720);
+  }
+
+  function initSplash() {
+    var sp = document.getElementById('splash');
+    if (!sp) return;
+    splashHTML = sp.outerHTML;
+    if (document.documentElement.classList.contains('no-splash')) { sp.remove(); return; }
+    clearTimeout(splashTimer);
+    splashTimer = setTimeout(function () { leaveSplash(sp); }, 1550);
+    sp.addEventListener('click', function () {
+      clearTimeout(splashTimer);
+      leaveSplash(sp);
+    });
+  }
+
+  function replaySplash() {
+    var old = document.getElementById('splash');
+    if (old) old.remove();
+    if (!splashHTML) return;
+    var box = document.createElement('div');
+    box.innerHTML = splashHTML;
+    var node = box.firstElementChild;
+    document.documentElement.classList.add('splashing');
+    document.documentElement.classList.remove('no-splash');
+    document.body.appendChild(node);
+    initSplash();
   }
 
   /* ---------- 收藏夹 ---------- */
@@ -148,6 +188,7 @@
     S.touchDay();
     Z.us.render();
     bindGlobal();
+    initSplash();
 
     if (window.innerWidth < 900) {
       U.$('#composerInput').setAttribute('placeholder', '和 TA 说点什么…');
@@ -165,6 +206,8 @@
       }, 1400);
     }
   }
+
+  Z.app = { route: route, splash: replaySplash, replay: replaySplash };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

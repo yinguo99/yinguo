@@ -131,7 +131,7 @@
     var title = U.$('#letterSubject').value.trim();
     var body = U.$('#letterBody').value.trim();
     if (!body) { U.toast('正文是空的'); return; }
-    if (!S.poolFor('ta').length) { U.toast('TA 的字卡池是空的，先去加几张'); return; }
+    if (!S.poolFor('ta').length) { U.toast('TA 还没有字卡，先去字卡库写几张'); return; }
 
     var n = 2 + (body.length > 120 ? 1 : 0);
     var reply = S.pickN('ta', n).map(function (c) { return { text: c.text, tag: c.tag }; });

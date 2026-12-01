@@ -137,7 +137,7 @@
     var b1 = U.$('#badgeLetters');
     if (b1) b1.textContent = unread ? String(unread) : '';
     var b2 = U.$('#badgeCards');
-    if (b2) b2.textContent = String(S.s.cards.filter(function (c) { return c.owner === 'ta'; }).length);
+    if (b2) { var tc = S.s.cards.filter(function (c) { return c.owner === 'ta'; }).length; b2.textContent = tc ? String(tc) : ''; }
     var base = (S.s.profile.ta.name || 'TA') + ' · 字卡传讯';
     document.title = unread ? '(' + unread + ') ' + base : base;
   }

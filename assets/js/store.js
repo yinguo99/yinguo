@@ -21,17 +21,6 @@
 
   function seed() {
     var cards = [];
-    var D = Z.DATA;
-    Object.keys(D.ta).forEach(function (tag) {
-      D.ta[tag].forEach(function (text) {
-        cards.push({ id: uid('c'), owner: 'ta', tag: tag, text: text, weight: 1, preset: true });
-      });
-    });
-    Object.keys(D.me).forEach(function (tag) {
-      D.me[tag].forEach(function (text) {
-        cards.push({ id: uid('c'), owner: 'me', tag: tag, text: text, weight: 1, preset: true });
-      });
-    });
     return {
       v: 1,
       createdAt: Date.now(),
@@ -240,6 +229,23 @@
     return true;
   }
 
+  /* 一键载入内置卡包（默认不预置，想要的时候再装） */
+  function loadPresetPack(owner) {
+    var src = owner === 'me' ? Z.DATA.me : Z.DATA.ta;
+    var have = {};
+    state.cards.forEach(function (c) { have[c.owner + '|' + c.text] = 1; });
+    var n = 0;
+    Object.keys(src).forEach(function (tag) {
+      src[tag].forEach(function (text) {
+        if (have[owner + '|' + text]) return;
+        state.cards.push({ id: uid('c'), owner: owner, tag: tag, text: text, weight: 1, preset: true });
+        n++;
+      });
+    });
+    if (n) save();
+    return n;
+  }
+
   function addCards(list, owner) {
     var added = 0;
     list.forEach(function (c) {
@@ -291,6 +297,7 @@
     exportCards: exportCards,
     importAll: importAll,
     addCards: addCards,
+    loadPresetPack: loadPresetPack,
     resetAll: resetAll,
     clearChat: clearChat,
     cardById: function (id) { return state.cards.find(function (c) { return c.id === id; }); }

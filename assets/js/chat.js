@@ -112,14 +112,55 @@
 
   function emptyState() {
     var wrap = U.el('div', 'chat-empty');
+    var hasCards = S.poolFor('ta').length > 0;
     wrap.innerHTML =
       '<span class="seal">字</span>' +
       '<h2>' + U.esc(S.s.profile.ta.name) + ' 在这里</h2>' +
-      '<p>说一句话，' + U.esc(S.s.profile.ta.name) + ' 会从你的字卡池里抽一张回你。<br />没有 AI，没有联网——所有的话都留在这台设备里。</p>' +
+      '<p>' + (hasCards
+        ? '说一句话，' + U.esc(S.s.profile.ta.name) + '会从你的字卡池里抽一张回你。<br />没有 AI，没有联网——所有的话都留在这台设备里。'
+        : '先给' + U.esc(S.s.profile.ta.name) + '准备几句话吧。<br />字卡库现在是空的，TA 还没有能说的句子。') + '</p>' +
       '<div class="starter">' + D.starters.map(function (s) {
         return '<button class="chip-btn" data-starter="' + U.esc(s) + '">' + U.esc(s) + '</button>';
-      }).join('') + '</div>';
+      }).join('') + (hasCards ? '' : '<button class="chip-btn" data-go-cards>＋ 去写字卡</button>') + '</div>';
+
+    var go = wrap.querySelector('[data-go-cards]');
+    if (go) go.addEventListener('click', function () { Z.app.route('cards'); Z.library.openEditor(null, 'ta'); });
     return wrap;
+  }
+
+  /* TA 字卡池为空时的提示气泡 */
+  function showPoolNote() {
+    var old = document.getElementById('poolNote');
+    if (old) old.remove();
+    var wrap = U.el('div', 'msg ta');
+    wrap.id = 'poolNote';
+    wrap.appendChild(avatarNode('ta'));
+    var stack = U.el('div', 'msg-stack');
+    var b = U.el('div', 'bubble pool-note');
+    b.innerHTML =
+      '<p class="pool-title">我还没有字卡。</p>' +
+      '<p class="pool-sub">去字卡库写几张，或者先载入预设卡包——我才说得出话。</p>' +
+      '<div class="pool-actions">' +
+      '<button class="mini-btn" data-goto-cards>去字卡库</button>' +
+      '<button class="mini-btn" data-load-preset>载入预设卡包</button>' +
+      '</div>';
+    stack.appendChild(b);
+    wrap.appendChild(stack);
+    list.appendChild(wrap);
+    scrollDown();
+
+    b.querySelector('[data-goto-cards]').addEventListener('click', function () {
+      Z.app.route('cards');
+      Z.library.openEditor(null, 'ta');
+    });
+    b.querySelector('[data-load-preset]').addEventListener('click', function () {
+      var n = S.loadPresetPack('ta');
+      if (!n) { U.toast('预设卡包已经在里面了'); return; }
+      wrap.remove();
+      Z.library.render();
+      U.toast('载入了 ' + n + ' 张预设卡');
+      drawReply(true);
+    });
   }
 
   function daySep(ts) {
@@ -238,7 +279,7 @@
     if (busy) return;
     var pool = S.poolFor('ta');
     if (!pool.length) {
-      U.toast('TA 的字卡池是空的，先去字卡库加几张');
+      showPoolNote();
       return;
     }
     busy = true;
