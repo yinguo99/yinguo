@@ -80,8 +80,10 @@
     U.$('#setCalm').checked = !!S.s.calm;
     U.$('#setWallDim').value = c.wallDim == null ? 35 : c.wallDim;
     U.$('#setCardBg').value = c.cardBg || '#fffaf1';
-    U.$('#setFontScale').value = Math.round((c.fontScale || 1) * 100);
-    U.$('#fontScaleOut').textContent = Math.round((c.fontScale || 1) * 100) + '%';
+    U.$('#setFontChat').value = Math.round((c.fontChat || 0.8) * 100);
+    U.$('#fontChatOut').textContent = Math.round((c.fontChat || 0.8) * 100) + '%';
+    U.$('#setFontUi').value = Math.round((c.fontUi || 1) * 100);
+    U.$('#fontUiOut').textContent = Math.round((c.fontUi || 1) * 100) + '%';
     U.$$('#wallFitSeg .seg-btn').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.fit === (c.wallFit || 'contain'));
     });
@@ -125,7 +127,12 @@
 
   function fmtMinutes(m) {
     m = Number(m) || 0;
-    return m === 0 ? '立刻' : m + ' 分钟';
+    if (m === 0) return '立刻';
+    if (m >= 60) {
+      var h = m / 60;
+      return (h % 1 ? h.toFixed(1) : h) + ' 小时';
+    }
+    return m + ' 分钟';
   }
 
   function fmtHours(h) {
@@ -394,6 +401,12 @@
     if (Z.home) Z.home.applyAccent();
   }
 
+  function applyFonts() {
+    var c = S.s.config;
+    document.documentElement.style.fontSize = (16 * (c.fontUi || 1)) + 'px';
+    document.documentElement.style.setProperty('--chat-fs', (16 * (c.fontChat || 0.8)) + 'px');
+  }
+
   function bindLook() {
     U.$('#setAccentCustom').addEventListener('input', function (e) { setAccent(e.target.value); });
 
@@ -445,11 +458,18 @@
       });
     });
 
-    U.$('#setFontScale').addEventListener('input', function (e) {
-      var v = Math.max(80, Math.min(130, Number(e.target.value) || 100));
-      S.s.config.fontScale = v / 100;
-      U.$('#fontScaleOut').textContent = v + '%';
-      document.documentElement.style.setProperty('--fs', String(v / 100));
+    U.$('#setFontChat').addEventListener('input', function (e) {
+      var v = Math.max(60, Math.min(130, Number(e.target.value) || 80));
+      S.s.config.fontChat = v / 100;
+      U.$('#fontChatOut').textContent = v + '%';
+      applyFonts();
+      S.save();
+    });
+    U.$('#setFontUi').addEventListener('input', function (e) {
+      var v = Math.max(70, Math.min(130, Number(e.target.value) || 100));
+      S.s.config.fontUi = v / 100;
+      U.$('#fontUiOut').textContent = v + '%';
+      applyFonts();
       S.save();
     });
 
@@ -533,7 +553,7 @@
     document.body.classList.toggle('no-serif', S.s.serif === false);
     document.body.classList.toggle('calm', !!S.s.calm);
     document.body.classList.toggle('no-stamp', S.s.config.stamp === false);
-    document.documentElement.style.setProperty('--fs', String(S.s.config.fontScale || 1));
+    applyFonts();
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var map = { cream: '#f7f0e2', rose: '#f9efe9', night: '#221d19' };

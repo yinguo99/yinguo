@@ -26,8 +26,8 @@
       callChat: false,         // 通话里能不能聊天（false=纯装饰）
       letterCardsMin: 2,       // 回信 / 主动来信用几张卡
       letterCardsMax: 3,
-      letterDelayMin: 1,       // 写信后多久回信（分钟）
-      letterDelayMax: 3,
+      letterDelayMin: 5,       // 写信后多久回信（分钟）
+      letterDelayMax: 30,
       momentCardsMin: 2,       // 朋友圈用几张卡拼
       momentCardsMax: 4,
       patReplyChance: 10,      // 这一条回复只拍一拍的概率 %
@@ -44,7 +44,8 @@
       dailyLines: [],          // 自定义今日一句
       wallFit: 'contain',      // cover | contain
       material: 'paper',       // paper | frost | glass
-      fontScale: 0.92,         // 页面字号倍数
+      fontChat: 0.8,           // 聊天文字倍数
+      fontUi: 1,               // 其他页面文字倍数
       cardBg: '',              // 首页关系卡底色
       momentCover: '',         // 朋友圈封面
       homeWall: '',            // 主页壁纸（dataURL）
@@ -55,7 +56,7 @@
       lastCall: 0,
       lastActiveMsg: 0,
       lastActiveLetter: 0,
-      _v: 3
+      _v: 4
     };
   }
 
@@ -117,9 +118,11 @@
     if (oldCfg._v !== 2 && oldCfg._v !== 3) {
       out.config.activeMsgEvery = Math.round(((Number(oldCfg.activeMsgEvery) || 0) / 60) * 2) / 2;
     }
-    if (oldCfg._v !== 3) {
-      if (oldCfg.fontScale == null || oldCfg.fontScale === 1) out.config.fontScale = 0.92;
-      out.config._v = 3;
+    if (oldCfg._v !== 4) {
+      var oldFs = Number(oldCfg.fontScale) || 0.8;
+      out.config.fontChat = Math.min(1.3, Math.max(0.6, oldFs));
+      out.config.fontUi = 1;
+      out.config._v = 4;
     }
     if (!Array.isArray(out.config.patPresets) || !out.config.patPresets.length) {
       out.config.patPresets = defaultConfig().patPresets;
