@@ -35,6 +35,10 @@
       statuses: ['在线', '在写东西', '想你了', '刚睡醒', '在忙', '有点困'],
       statusEvery: 0,          // 0=每次进入刷新，>0 分钟，-1 关闭
       dailyLines: [],          // 自定义今日一句
+      wallFit: 'contain',      // cover | contain
+      material: 'paper',       // paper | frost | glass
+      cardBg: '',              // 首页关系卡底色
+      momentCover: '',         // 朋友圈封面
       homeWall: '',            // 主页壁纸（dataURL）
       chatWall: '',            // 聊天壁纸
       wallDim: 35,             // 壁纸遮罩 %

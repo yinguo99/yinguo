@@ -175,6 +175,7 @@
     if (act === 'decide') { hidePanels(); Z.tools.open('decide'); }
     if (act === 'survey') { hidePanels(); Z.tools.open('survey'); }
     if (act === 'mycards') { hidePanels(); openPickerForMe(); }
+    if (act === 'transfer') { hidePanels(); openTransfer(); }
   }
 
   function onPickerClick(e) {

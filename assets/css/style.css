@@ -2648,3 +2648,69 @@ body.has-custom-bubbles .bubble-card::after { animation: none; }
   font-size: 14px; letter-spacing: .02em;
   text-shadow: 0 1px 6px rgba(60, 40, 25, .55);
 }
+
+/* ============================================================
+   38. 壁纸显示 / 界面材质 / 朋友圈封面
+   ============================================================ */
+.moments-cover { cursor: pointer; }
+.cover-hint {
+  position: absolute; right: 14px; top: 12px; z-index: 3;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 10px; letter-spacing: .06em;
+  color: #fffaf1; background: rgba(40, 30, 20, .35);
+  opacity: 0; transition: opacity .2s;
+}
+.moments-cover:hover .cover-hint { opacity: 1; }
+@media (hover: none) { .cover-hint { opacity: .75; } }
+
+/* 磨砂 */
+body.material-frost .topbar,
+body.material-frost .composer,
+body.material-frost .tabbar,
+body.material-frost .home-daily,
+body.material-frost .set-block {
+  background: rgba(255, 250, 241, .58) !important;
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border-color: rgba(255, 255, 255, .7);
+}
+body.material-frost[data-theme="night"] .topbar,
+body.material-frost[data-theme="night"] .composer,
+body.material-frost[data-theme="night"] .tabbar,
+body.material-frost[data-theme="night"] .home-daily,
+body.material-frost[data-theme="night"] .set-block {
+  background: rgba(44, 37, 33, .55) !important;
+  border-color: rgba(255, 255, 255, .1);
+}
+
+/* 水玻璃 */
+body.material-glass .topbar,
+body.material-glass .composer,
+body.material-glass .tabbar,
+body.material-glass .home-daily,
+body.material-glass .set-block {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 250, 241, .28)) !important;
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .4) inset, 0 12px 30px -20px rgba(80, 60, 35, .7);
+}
+body.material-glass[data-theme="night"] .topbar,
+body.material-glass[data-theme="night"] .composer,
+body.material-glass[data-theme="night"] .tabbar,
+body.material-glass[data-theme="night"] .home-daily,
+body.material-glass[data-theme="night"] .set-block {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)) !important;
+  border-color: rgba(255, 255, 255, .13);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .06) inset, 0 12px 30px -18px rgba(0, 0, 0, .9);
+}
+
+/* 分组很多时横向滚动 */
+#cardTags {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; justify-content: flex-start;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+#cardTags::-webkit-scrollbar { display: none; }
+#cardTags .chip { flex: none; }

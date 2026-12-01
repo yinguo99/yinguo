@@ -326,9 +326,28 @@
 
   function parseJSON(obj) {
     var out = [];
+    var seen = {};
     var push = function (text, tag) {
-      if (text) out.push({ text: String(text), tag: tag || '其他' });
+      if (!text) return;
+      var t = String(text).trim();
+      if (!t || seen[t]) return;
+      seen[t] = 1;
+      out.push({ text: t, tag: tag || '其他' });
     };
+
+    // Milk 导出格式：customReplyGroups + customReplies
+    if (obj && Array.isArray(obj.customReplyGroups)) {
+      obj.customReplyGroups.forEach(function (g) {
+        if (!g || g.disabled) return;
+        var name = String(g.name || '其他').slice(0, 12);
+        (g.items || []).forEach(function (t) { push(t, name); });
+      });
+      (obj.customReplies || []).forEach(function (t) { push(t, '其他'); });
+      return out;
+    }
+
+    // 通用格式：groups:[{name, cards:[...]}] / cards:[...]
+
     var arr = Array.isArray(obj) ? obj : (obj.cards || obj.list || []);
     if (obj && obj.groups && Array.isArray(obj.groups)) {
       obj.groups.forEach(function (g) {

@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest?v=1.7.0" />
+<link rel="manifest" href="manifest.webmanifest?v=1.8.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=1.7.0" />
+<link rel="stylesheet" href="assets/css/style.css?v=1.8.0" />
 </head>
 <body>
 
@@ -190,6 +190,7 @@
               <button class="attach-tile" data-act="emoji"><span class="tile-ico">☺</span><span>表情</span></button>
               <button class="attach-tile" data-act="pat"><span class="tile-ico">👋</span><span>拍一拍</span></button>
               <button class="attach-tile" data-act="call"><span class="tile-ico">☎</span><span>打电话</span></button>
+              <button class="attach-tile" data-act="transfer"><span class="tile-ico">🧧</span><span>转账</span></button>
               <button class="attach-tile" data-act="decide"><span class="tile-ico">🎲</span><span>做决定</span></button>
               <button class="attach-tile" data-act="survey"><span class="tile-ico">📋</span><span>问卷</span></button>
             </div>
@@ -340,6 +341,7 @@
     <section class="view" id="view-moments" data-view="moments">
       <div class="moments-scroll">
         <div class="moments-cover" id="momentsCover">
+          <span class="cover-hint">点击更换封面</span>
           <div class="moments-me">
             <span class="mom-name" data-name="me">我</span>
             <span class="avatar avatar-md" data-avatar="me"></span>
@@ -531,6 +533,25 @@
               <span class="field-tip">遮罩越重，字越清楚；越轻，壁纸越明显。</span>
             </label>
 
+            <p class="field-label">壁纸显示</p>
+            <div class="seg sm" id="wallFitSeg">
+              <button class="seg-btn" data-fit="contain">完整显示</button>
+              <button class="seg-btn" data-fit="cover">铺满裁剪</button>
+            </div>
+
+            <p class="field-label">界面材质</p>
+            <div class="seg sm" id="materialSeg">
+              <button class="seg-btn" data-mat="paper">纸张</button>
+              <button class="seg-btn" data-mat="frost">磨砂</button>
+              <button class="seg-btn" data-mat="glass">水玻璃</button>
+            </div>
+
+            <p class="field-label">首页卡片底色</p>
+            <div class="accent-custom">
+              <input type="color" id="setCardBg" value="#fffaf1" />
+              <button class="mini-btn" id="cardBgReset" type="button">恢复默认</button>
+            </div>
+
             <p class="field-label">纸张</p>
             <div class="theme-grid" id="themeGrid"></div>
 
@@ -571,7 +592,7 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v1.7.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v1.8.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -657,7 +678,7 @@
     <div class="modal-body">
       <p class="panel-note">一行一张卡。可以顺便带上分类，格式：<code>分类 | 内容</code>（不带竖线就归到「其他」）。</p>
       <textarea id="importText" rows="1" placeholder="心动 | 你今天穿这件，我看了好几次。&#10;晚安 | 梦到我。&#10;只是随口一句也行。"></textarea>
-      <p class="panel-note tiny">也可以直接贴 JSON（本工具导出的格式），会自动识别。</p>
+      <p class="panel-note tiny">也可以直接贴 JSON——本工具导出的、或者 Milk 导出的（customReplyGroups / customReplies）都能认，分组会一并还原。</p>
       <button class="btn ghost sm" id="importPreset" style="margin-top:10px">或一键载入内置预设卡包</button>
     </div>
     <footer class="modal-foot">
@@ -870,19 +891,19 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=1.7.0"></script>
-<script src="assets/js/store.js?v=1.7.0"></script>
-<script src="assets/js/ui.js?v=1.7.0"></script>
-<script src="assets/js/chat.js?v=1.7.0"></script>
-<script src="assets/js/library.js?v=1.7.0"></script>
-<script src="assets/js/letters.js?v=1.7.0"></script>
-<script src="assets/js/calls.js?v=1.7.0"></script>
-<script src="assets/js/home.js?v=1.7.0"></script>
-<script src="assets/js/album.js?v=1.7.0"></script>
-<script src="assets/js/capsule.js?v=1.7.0"></script>
-<script src="assets/js/settings.js?v=1.7.0"></script>
-<script src="assets/js/tools.js?v=1.7.0"></script>
-<script src="assets/js/moments.js?v=1.7.0"></script>
-<script src="assets/js/app.js?v=1.7.0"></script>
+<script src="assets/js/data.js?v=1.8.0"></script>
+<script src="assets/js/store.js?v=1.8.0"></script>
+<script src="assets/js/ui.js?v=1.8.0"></script>
+<script src="assets/js/chat.js?v=1.8.0"></script>
+<script src="assets/js/library.js?v=1.8.0"></script>
+<script src="assets/js/letters.js?v=1.8.0"></script>
+<script src="assets/js/calls.js?v=1.8.0"></script>
+<script src="assets/js/home.js?v=1.8.0"></script>
+<script src="assets/js/album.js?v=1.8.0"></script>
+<script src="assets/js/capsule.js?v=1.8.0"></script>
+<script src="assets/js/settings.js?v=1.8.0"></script>
+<script src="assets/js/tools.js?v=1.8.0"></script>
+<script src="assets/js/moments.js?v=1.8.0"></script>
+<script src="assets/js/app.js?v=1.8.0"></script>
 </body>
 </html>

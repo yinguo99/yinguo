@@ -12,6 +12,7 @@
     empty = U.$('#momentsEmpty');
 
     U.$('#btnPost').addEventListener('click', openPost);
+    U.$('#momentsCover').addEventListener('click', pickCover);
     U.$$('#modalPost [data-close]').forEach(function (b) {
       b.addEventListener('click', function () { U.closeModal('modalPost'); });
     });
@@ -65,6 +66,32 @@
     return role === 'me' ? (S.s.profile.me.name || '我') : (S.s.profile.ta.name || 'TA');
   }
 
+  function pickCover() {
+    var inp = document.getElementById('coverPick');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.id = 'coverPick';
+      inp.hidden = true;
+      document.body.appendChild(inp);
+      inp.addEventListener('change', async function () {
+        var f = inp.files && inp.files[0];
+        inp.value = '';
+        if (!f) return;
+        try {
+          S.s.config.momentCover = await U.readImageFit(f, 1200);
+          S.save();
+          render();
+          U.toast('封面换好了');
+        } catch (e) {
+          U.toast('这张图读不了');
+        }
+      });
+    }
+    inp.click();
+  }
+
   function render() {
     if (!feed) return;
     var list = (S.s.moments || []).slice().sort(function (a, b) { return b.ts - a.ts; });
@@ -74,8 +101,10 @@
 
     var cover = U.$('#momentsCover');
     if (cover) {
-      var wall = S.s.config.homeWall;
-      cover.style.backgroundImage = wall ? 'url("' + wall + '")' : '';
+      var img = S.s.config.momentCover;
+      cover.style.backgroundImage = img ? 'url("' + img + '")' : '';
+      cover.style.backgroundSize = 'cover';
+      cover.style.backgroundPosition = 'center';
     }
     paintBadge();
   }

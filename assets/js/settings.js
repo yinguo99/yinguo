@@ -72,6 +72,13 @@
     U.$('#setSerif').checked = S.s.serif !== false;
     U.$('#setCalm').checked = !!S.s.calm;
     U.$('#setWallDim').value = c.wallDim == null ? 35 : c.wallDim;
+    U.$('#setCardBg').value = c.cardBg || '#fffaf1';
+    U.$$('#wallFitSeg .seg-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.fit === (c.wallFit || 'contain'));
+    });
+    U.$$('#materialSeg .seg-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.mat === (c.material || 'paper'));
+    });
     U.$('#bubbleCss').value = c.bubbleCss || '';
     U.$('#setAccentCustom').value = c.accent || '#c47a6e';
 
@@ -394,6 +401,36 @@
         if (Z.home) Z.home.applyWalls();
         U.toast('换回默认纸纹了');
       });
+    });
+
+    U.$$('#wallFitSeg .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.s.config.wallFit = b.dataset.fit;
+        U.$$('#wallFitSeg .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        S.save();
+        if (Z.home) Z.home.applyWalls();
+      });
+    });
+
+    U.$$('#materialSeg .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.s.config.material = b.dataset.mat;
+        U.$$('#materialSeg .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        S.save();
+        if (Z.home) Z.home.applyMaterial();
+      });
+    });
+
+    U.$('#setCardBg').addEventListener('input', function (e) {
+      S.s.config.cardBg = e.target.value;
+      S.save();
+      if (Z.home) Z.home.applyWalls();
+    });
+    U.$('#cardBgReset').addEventListener('click', function () {
+      S.s.config.cardBg = '';
+      S.save();
+      U.$('#setCardBg').value = '#fffaf1';
+      if (Z.home) Z.home.applyWalls();
     });
 
     U.$('#setWallDim').addEventListener('input', function (e) {

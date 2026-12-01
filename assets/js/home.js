@@ -26,7 +26,6 @@
     { id: 'calls', name: '通话', icon: ICON.calls, type: 'view', target: 'calls' },
     { id: 'album', name: '相册', icon: ICON.album, type: 'view', target: 'album' },
     { id: 'capsule', name: '时间胶囊', icon: ICON.capsule, type: 'view', target: 'capsule' },
-    { id: 'transfer', name: '转账', icon: ICON.transfer, type: 'action', action: 'transfer' },
     { id: 'decide', name: '做决定', icon: ICON.decide, type: 'action', action: 'decide' },
     { id: 'survey', name: '问卷', icon: ICON.survey, type: 'action', action: 'survey' }
   ];
@@ -221,6 +220,7 @@
   function applyLook() {
     applyAccent();
     applyWalls();
+    applyMaterial();
     applyBubbleCss();
   }
 
@@ -238,19 +238,33 @@
     var paper = PAPER[S.s.theme] || PAPER.cream;
     var a = Math.max(0, Math.min(80, Number(c.wallDim) || 0)) / 100;
     var veil = rgbCss(paper, a);
+    var fit = c.wallFit === 'cover' ? 'cover' : 'contain';
+    var size = fit + ' center no-repeat';
 
-    var home = U.$('#view-home');
-    if (home) {
-      home.style.backgroundImage = c.homeWall
-        ? 'linear-gradient(' + veil + ',' + veil + '), url("' + c.homeWall + '")'
-        : '';
-    }
-    var chat = U.$('#chatScroll');
-    if (chat) {
-      chat.style.backgroundImage = c.chatWall
-        ? 'linear-gradient(' + veil + ',' + veil + '), url("' + c.chatWall + '")'
-        : '';
-    }
+    [['#view-home', c.homeWall], ['#chatScroll', c.chatWall]].forEach(function (pair) {
+      var el = U.$(pair[0]);
+      if (!el) return;
+      if (pair[1]) {
+        el.style.backgroundImage = 'linear-gradient(' + veil + ',' + veil + '), url("' + pair[1] + '")';
+        el.style.backgroundSize = '100% 100%, ' + fit;
+        el.style.backgroundRepeat = 'no-repeat';
+        el.style.backgroundPosition = 'center';
+        el.style.backgroundColor = rgbCss(paper);
+      } else {
+        el.style.backgroundImage = '';
+        el.style.backgroundSize = '';
+        el.style.backgroundColor = '';
+      }
+    });
+
+    var card = U.$('.home-card');
+    if (card) card.style.background = c.cardBg || '';
+  }
+
+  function applyMaterial() {
+    var m = S.s.config.material || 'paper';
+    document.body.classList.toggle('material-frost', m === 'frost');
+    document.body.classList.toggle('material-glass', m === 'glass');
   }
 
   function applyBubbleCss() {
@@ -272,6 +286,7 @@
     applyLook: applyLook,
     applyAccent: applyAccent,
     applyWalls: applyWalls,
+    applyMaterial: applyMaterial,
     applyBubbleCss: applyBubbleCss,
     PAPER: PAPER,
     refreshStatus: function () {
