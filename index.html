@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cream">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7f0e2" />
+<title>与 TA 的字卡</title>
+<meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<!-- 纸张颗粒 & 柔光 -->
+<div class="paper-grain" aria-hidden="true"></div>
+<div class="paper-glow" aria-hidden="true"></div>
+
+<div class="app" id="app">
+
+  <!-- ============ 左侧栏 ============ -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <span class="brand-seal">字</span>
+      <span class="brand-title">字卡传讯</span>
+    </div>
+
+    <div class="who">
+      <button class="who-card ta" data-open-settings="ta" title="设置 TA">
+        <span class="avatar avatar-md" data-avatar="ta"></span>
+        <span class="who-meta">
+          <span class="who-name" data-name="ta">TA</span>
+          <span class="who-sub" id="taSub">在线 · 想你了</span>
+        </span>
+        <span class="pencil" aria-hidden="true">✎</span>
+      </button>
+      <button class="who-card me" data-open-settings="me" title="设置我">
+        <span class="avatar avatar-sm" data-avatar="me"></span>
+        <span class="who-meta">
+          <span class="who-name" data-name="me">我</span>
+          <span class="who-sub" id="meSub">第 1 天</span>
+        </span>
+        <span class="pencil" aria-hidden="true">✎</span>
+      </button>
+    </div>
+
+    <nav class="rail-nav" aria-label="主导航">
+      <button class="nav-btn is-active" data-view="chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"/></svg>
+        <span>聊天</span>
+      </button>
+      <button class="nav-btn" data-view="cards">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="12" height="14" rx="2"/><path d="M7.5 6.5V4.6a1.6 1.6 0 0 1 1.6-1.6h9.3a1.6 1.6 0 0 1 1.6 1.6v10.9a1.6 1.6 0 0 1-1.6 1.6H15"/></svg>
+        <span>字卡库</span><em class="nav-badge" id="badgeCards">0</em>
+      </button>
+      <button class="nav-btn" data-view="letters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+        <span>信箱</span><em class="nav-badge" id="badgeLetters">0</em>
+      </button>
+      <button class="nav-btn" data-view="calls">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 6.2c.5.5.6 1.3.1 1.9L7.7 9.9a12 12 0 0 0 6.4 6.4l1.8-1.4c.6-.5 1.4-.4 1.9.1l2.4 2.4c.6.6.6 1.5 0 2.1l-1.3 1.3c-.9.9-2.2 1.2-3.4.8C10.3 19.9 4.1 13.7 2.6 6.5c-.3-1.2 0-2.4.9-3.3l1.3-1.3c.6-.6 1.5-.6 2.1 0z"/></svg>
+        <span>通话</span>
+      </button>
+      <button class="nav-btn" data-view="us">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3C19.5 15.6 12 20 12 20z"/></svg>
+        <span>我们</span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="mini-card" id="railDaily">
+        <span class="mini-label">今日一句</span>
+        <p class="mini-text" id="dailyQuote">…</p>
+      </div>
+      <button class="rail-settings" data-open-settings="general">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+        <span>设置</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ 主区域 ============ -->
+  <main class="main">
+
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="topbar-who">
+        <button class="avatar avatar-md ta" data-avatar="ta" data-open-settings="ta" aria-label="TA 头像"></button>
+        <div class="topbar-text">
+          <h1 class="topbar-name" data-name="ta">TA</h1>
+          <p class="topbar-sub" id="topbarSub">今天也在等你说话</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="intimacy" title="亲密度">
+          <span class="intimacy-heart">♥</span>
+          <span class="intimacy-bar"><i id="intimacyFill" style="width:0%"></i></span>
+          <span class="intimacy-num" id="intimacyNum">0</span>
+        </div>
+        <button class="icon-btn" id="btnFavorites" title="收藏夹" aria-label="收藏夹">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6 14.7 9l6 .9-4.3 4.2 1 5.9L12 17.2 6.6 20l1-5.9L3.3 9.9l6-.9z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnQuickSettings" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ---------- 聊天 ---------- -->
+    <section class="view is-active" id="view-chat" data-view="chat">
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-inner" id="chatList"></div>
+      </div>
+
+      <div class="composer">
+        <div class="sticker-tray" id="stickerTray" hidden></div>
+        <div class="card-picker" id="cardPicker" hidden></div>
+        <div class="composer-row">
+          <button class="tool-btn" id="btnTray" title="颜文字 / 表情" aria-label="颜文字">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 14.2a4.2 4.2 0 0 0 6.8 0"/><circle cx="9.4" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="tool-btn" id="btnPick" title="发一张我的字卡" aria-label="我的字卡">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="12" height="15" rx="2"/><path d="M16 20.5H6.5A2.5 2.5 0 0 1 4 18V7"/></svg>
+          </button>
+          <textarea id="composerInput" rows="1" placeholder="和 TA 说点什么…（Enter 发送，Shift+Enter 换行）" maxlength="500"></textarea>
+          <button class="tool-btn" id="btnDraw" title="让 TA 抽一张字卡" aria-label="抽一张字卡">
+            <span class="tool-emoji">🎴</span>
+          </button>
+          <button class="send-btn" id="btnSend" aria-label="发送">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.6 20 4l-7.3 16-1.9-6.2z"/></svg>
+          </button>
+        </div>
+        <p class="composer-hint">回复全部来自你自己的字卡池 · 没有 AI · 没有联网</p>
+      </div>
+    </section>
+
+    <!-- ---------- 字卡库 ---------- -->
+    <section class="view" id="view-cards" data-view="cards">
+      <div class="view-head">
+        <div>
+          <h2>字卡库</h2>
+          <p class="view-sub">TA 的每一句都从这里抽出 <span id="cardCountHint"></span></p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" id="btnImport">导入</button>
+          <button class="btn ghost" id="btnExport">导出</button>
+          <button class="btn solid" id="btnAddCard">＋ 新字卡</button>
+        </div>
+      </div>
+
+      <div class="library-toolbar">
+        <div class="seg" role="tablist" aria-label="字卡归属">
+          <button class="seg-btn is-active" data-owner="ta">TA 的字卡</button>
+          <button class="seg-btn" data-owner="me">我的字卡</button>
+        </div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="cardSearch" type="search" placeholder="搜字卡…" />
+        </div>
+        <div class="chips" id="cardTags"></div>
+      </div>
+
+      <div class="card-grid" id="cardGrid"></div>
+      <div class="empty" id="cardsEmpty" hidden>
+        <span class="empty-seal">空</span>
+        <p>这里还没有字卡。点右上角「＋ 新字卡」，或者「导入」一次贴一堆。</p>
+      </div>
+    </section>
+
+    <!-- ---------- 信箱 ---------- -->
+    <section class="view" id="view-letters" data-view="letters">
+      <div class="view-head">
+        <div>
+          <h2>信箱</h2>
+          <p class="view-sub">写下长一点的话，TA 会挑几张卡回你。</p>
+        </div>
+        <button class="btn solid" id="btnCompose">✎ 写一封信</button>
+      </div>
+
+      <div class="letter-layout">
+        <div class="letter-list" id="letterList"></div>
+        <article class="letter-sheet" id="letterSheet">
+          <div class="sheet-frame">
+            <div class="sheet-pin" aria-hidden="true"></div>
+            <header class="sheet-head">
+              <p class="sheet-from" id="sheetFrom">写给我的 TA</p>
+              <h3 id="sheetTitle">还没有信</h3>
+              <p class="sheet-date" id="sheetDate">—</p>
+            </header>
+            <div class="sheet-body" id="sheetBody">
+              <p class="sheet-placeholder">左边选一封信，或者写一封新的。<br />信只存在你自己的浏览器里，谁也看不到。</p>
+            </div>
+            <footer class="sheet-foot">
+              <span id="sheetSign">落款</span>
+              <button class="btn ghost sm" id="btnDeleteLetter" hidden>撕掉</button>
+            </footer>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- 通话 ---------- -->
+    <section class="view" id="view-calls" data-view="calls">
+      <div class="view-head">
+        <div>
+          <h2>通话</h2>
+          <p class="view-sub">拨过去，TA 会挑几张卡说给你听。</p>
+        </div>
+        <button class="btn solid" id="btnCall">☏ 打给 TA</button>
+      </div>
+      <div class="call-stage" id="callStage" hidden>
+        <div class="call-card">
+          <span class="avatar avatar-xl" data-avatar="ta"></span>
+          <p class="call-name" data-name="ta">TA</p>
+          <p class="call-state" id="callState">正在接通…</p>
+          <div class="wave" id="callWave" aria-hidden="true"></div>
+          <div class="call-said" id="callSaid"></div>
+          <button class="btn danger" id="btnHangup">挂断</button>
+        </div>
+      </div>
+      <h3 class="section-title">通话记录</h3>
+      <div class="call-list" id="callList"></div>
+      <div class="empty" id="callsEmpty" hidden>
+        <span class="empty-seal">静</span>
+        <p>还没有通话记录。第一通会留在这里。</p>
+      </div>
+    </section>
+
+    <!-- ---------- 我们 ---------- -->
+    <section class="view" id="view-us" data-view="us">
+      <div class="us-grid">
+        <div class="us-hero">
+          <div class="us-avatars">
+            <span class="avatar avatar-lg" data-avatar="me"></span>
+            <span class="us-link" aria-hidden="true"></span>
+            <span class="avatar avatar-lg" data-avatar="ta"></span>
+          </div>
+          <p class="us-since" id="usSince">相遇于 —</p>
+          <h2 class="us-title" id="usTitle">和 TA 的第一天</h2>
+          <p class="us-level" id="usLevel">初识</p>
+          <div class="us-bar"><i id="usBar" style="width:0%"></i></div>
+          <p class="us-note" id="usNote">多说几句话，亲密度会慢慢涨。</p>
+          <div class="us-stats" id="usStats"></div>
+        </div>
+
+        <div class="us-side">
+          <div class="panel">
+            <h3 class="panel-title">今日一句</h3>
+            <p class="daily-quote" id="usDaily">…</p>
+            <div class="daily-foot">
+              <span id="usDailyDate"></span>
+              <button class="btn ghost sm" id="btnRerollDaily">换一句</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 class="panel-title">时间线</h3>
+            <ul class="timeline" id="usTimeline"></ul>
+          </div>
+          <div class="panel">
+            <h3 class="panel-title">最近抽到的卡</h3>
+            <div class="recent-cards" id="usRecent"></div>
+          </div>
+          <div class="panel">
+            <h3 class="panel-title">备份</h3>
+            <p class="panel-note">所有东西都存在这台设备的浏览器里。换手机 / 清缓存前记得导出。</p>
+            <div class="panel-actions">
+              <button class="btn ghost sm" id="btnBackup">导出备份</button>
+              <button class="btn ghost sm" id="btnRestore">导入备份</button>
+              <button class="btn ghost sm" id="btnReset">清空重来</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ 手机底部标签栏 ============ -->
+  <nav class="tabbar" aria-label="底部导航">
+    <button class="tab is-active" data-view="chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"/></svg><span>聊天</span>
+    </button>
+    <button class="tab" data-view="cards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="12" height="14" rx="2"/><path d="M7.5 6.5V4.6a1.6 1.6 0 0 1 1.6-1.6h9.3a1.6 1.6 0 0 1 1.6 1.6v10.9a1.6 1.6 0 0 1-1.6 1.6H15"/></svg><span>字卡</span>
+    </button>
+    <button class="tab" data-view="letters">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>信箱</span>
+    </button>
+    <button class="tab" data-view="calls">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 6.2c.5.5.6 1.3.1 1.9L7.7 9.9a12 12 0 0 0 6.4 6.4l1.8-1.4c.6-.5 1.4-.4 1.9.1l2.4 2.4c.6.6.6 1.5 0 2.1l-1.3 1.3c-.9.9-2.2 1.2-3.4.8C10.3 19.9 4.1 13.7 2.6 6.5c-.3-1.2 0-2.4.9-3.3l1.3-1.3c.6-.6 1.5-.6 2.1 0z"/></svg><span>通话</span>
+    </button>
+    <button class="tab" data-view="us">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3C19.5 15.6 12 20 12 20z"/></svg><span>我们</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ============ 弹层 ============ -->
+
+<!-- 设置 -->
+<div class="modal" id="modalSettings" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="modal-head">
+      <h3 id="settingsTitle">设置</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-tabs">
+      <button class="mtab is-active" data-stab="ta">TA</button>
+      <button class="mtab" data-stab="me">我</button>
+      <button class="mtab" data-stab="look">外观</button>
+      <button class="mtab" data-stab="data">数据</button>
+    </div>
+    <div class="modal-body">
+      <div class="stab is-active" data-stab="ta">
+        <div class="field-row">
+          <span class="avatar avatar-xl ta" data-avatar="ta" id="setTaAvatar"></span>
+          <div class="field-upload">
+            <label class="btn ghost sm">换头像<input type="file" accept="image/*" data-upload="ta" hidden /></label>
+            <button class="btn ghost sm" data-clear-avatar="ta">用默认</button>
+          </div>
+        </div>
+        <label class="field"><span>TA 的名字</span><input id="setTaName" maxlength="16" placeholder="比如：他 / 某某" /></label>
+        <label class="field"><span>签名 / 状态</span><input id="setTaSub" maxlength="24" placeholder="在线 · 想你了" /></label>
+        <label class="field"><span>人设与世界观（写给自己的，不会发给任何人）</span><textarea id="setTaWorld" rows="5" maxlength="2000" placeholder="他是谁、你们怎么认识的、说话习惯…"></textarea></label>
+      </div>
+      <div class="stab" data-stab="me">
+        <div class="field-row">
+          <span class="avatar avatar-xl" data-avatar="me" id="setMeAvatar"></span>
+          <div class="field-upload">
+            <label class="btn ghost sm">换头像<input type="file" accept="image/*" data-upload="me" hidden /></label>
+            <button class="btn ghost sm" data-clear-avatar="me">用默认</button>
+          </div>
+        </div>
+        <label class="field"><span>我的名字</span><input id="setMeName" maxlength="16" placeholder="我" /></label>
+        <label class="field"><span>相遇那天</span><input id="setSince" type="date" /></label>
+      </div>
+      <div class="stab" data-stab="look">
+        <p class="field-label">主题</p>
+        <div class="theme-grid" id="themeGrid"></div>
+        <label class="switch-row"><span>字体用衬线（更像纸张）</span><input type="checkbox" id="setSerif" /></label>
+        <label class="switch-row"><span>关闭动效（省电 / 更安静）</span><input type="checkbox" id="setCalm" /></label>
+      </div>
+      <div class="stab" data-stab="data">
+        <p class="panel-note">字卡、聊天、信件、通话全部保存在本机浏览器。清理浏览器数据会一起消失，记得备份。</p>
+        <div class="panel-actions col">
+          <button class="btn ghost sm" id="setBackup">导出全部备份（JSON）</button>
+          <button class="btn ghost sm" id="setRestore">从备份恢复</button>
+          <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
+          <button class="btn danger sm" id="setReset">清空全部数据</button>
+        </div>
+        <p class="panel-note tiny">版本 v1.0 · 纯静态 · 无后端 · 不联网</p>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" data-close>关闭</button>
+      <button class="btn solid" id="settingsSave">存好</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 字卡编辑 -->
+<div class="modal" id="modalCard" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-card-edit" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <header class="modal-head">
+      <h3 id="cardTitle">写一张字卡</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body">
+      <label class="field"><span>卡面内容</span><textarea id="cardText" rows="3" maxlength="120" placeholder="一句话就好，短一点更像卡。"></textarea></label>
+      <div class="field-row">
+        <label class="field grow"><span>分类</span><input id="cardTag" list="tagList" maxlength="10" placeholder="心动 / 晚安 / 吃醋…" /><datalist id="tagList"></datalist></label>
+        <label class="field shrink"><span>权重</span><input id="cardWeight" type="number" min="1" max="9" value="1" /></label>
+      </div>
+      <p class="field-label">谁的字卡</p>
+      <div class="seg sm" id="cardOwnerSeg">
+        <button class="seg-btn is-active" data-owner="ta">TA 说</button>
+        <button class="seg-btn" data-owner="me">我说</button>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn danger sm" id="cardDelete" hidden>删掉</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn solid" id="cardSave">收进卡盒</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 批量导入 -->
+<div class="modal" id="modalImport" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <header class="modal-head">
+      <h3 id="importTitle">导入字卡</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body">
+      <p class="panel-note">一行一张卡。可以顺便带上分类，格式：<code>分类 | 内容</code>（不带竖线就归到「其他」）。</p>
+      <textarea id="importText" rows="10" placeholder="心动 | 你今天穿这件，我看了好几次。&#10;晚安 | 梦到我。&#10;只是随口一句也行。"></textarea>
+      <div class="field-row">
+        <p class="field-label">放给谁</p>
+        <div class="seg sm" id="importOwnerSeg">
+          <button class="seg-btn is-active" data-owner="ta">TA 说</button>
+          <button class="seg-btn" data-owner="me">我说</button>
+        </div>
+      </div>
+      <p class="panel-note tiny">也可以直接贴 JSON（本工具导出的格式），会自动识别。</p>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn solid" id="importSave">导入</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 写信 -->
+<div class="modal" id="modalLetter" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <header class="modal-head">
+      <h3 id="letterTitle">写一封信</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body">
+      <label class="field"><span>标题</span><input id="letterSubject" maxlength="30" placeholder="今天想跟你说" /></label>
+      <label class="field"><span>正文</span><textarea id="letterBody" rows="9" maxlength="3000" placeholder="慢慢写，TA 会认真读完的。"></textarea></label>
+      <p class="field-label">寄出时的心情</p>
+      <div class="chips" id="letterMood"></div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" data-close>先不寄</button>
+      <button class="btn solid" id="letterSend">折好寄出</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 收藏夹 -->
+<div class="modal" id="modalFav" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="favTitle">
+    <header class="modal-head">
+      <h3 id="favTitle">收藏夹</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body" id="favBody"></div>
+  </div>
+</div>
+
+<input type="file" id="filePick" accept="application/json" hidden />
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/chat.js"></script>
+<script src="assets/js/library.js"></script>
+<script src="assets/js/letters.js"></script>
+<script src="assets/js/calls.js"></script>
+<script src="assets/js/us.js"></script>
+<script src="assets/js/settings.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

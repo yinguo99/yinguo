@@ -1,0 +1,174 @@
+/* ============================================================
+   app.js — 路由 / 全局事件 / 启动
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var Z = global.Z, S, U;
+  var current = 'chat';
+  var rendered = {};
+
+  function route(name, push) {
+    if (!name) name = 'chat';
+    if (!document.getElementById('view-' + name)) name = 'chat';
+    current = name;
+
+    U.$$('.view').forEach(function (v) { v.classList.toggle('is-active', v.dataset.view === name); });
+    U.$$('.nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
+    U.$$('.tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
+
+    if (name === 'chat') {
+      Z.chat.render();
+      Z.chat.scrollDown(true);
+    }
+    if (name === 'cards' && (!rendered.cards || true)) Z.library.render();
+    if (name === 'letters') Z.letters.render();
+    if (name === 'calls') Z.calls.render();
+    if (name === 'us') Z.us.render();
+
+    rendered[name] = true;
+    if (push !== false && global.location.hash !== '#' + name) {
+      history.replaceState(null, '', '#' + name);
+    }
+    document.querySelector('.main').scrollTop = 0;
+  }
+
+  /* ---------- 收藏夹 ---------- */
+  function renderFav() {
+    var body = U.$('#favBody');
+    var favs = S.s.favorites;
+    if (!favs.length) {
+      body.innerHTML = '<div class="empty" style="margin:16px 0"><span class="empty-seal">★</span><p>还没有收藏。<br />在聊天或字卡库里点一下星星，就会收进来。</p></div>';
+      return;
+    }
+    body.innerHTML = favs.map(function (f) {
+      return '<div class="fav-item" data-key="' + U.esc(f.key) + '">' +
+        '<p>' + U.esc(f.text) + '<br /><span style="font-size:10.5px;color:var(--ink-faint);font-family:var(--sans)">' +
+        (f.tag ? U.esc(f.tag) + ' · ' : '') + U.relTime(f.ts) + '</span></p>' +
+        '<button class="mini-btn" data-unfav>移除</button></div>';
+    }).join('');
+    U.$$('#favBody [data-unfav]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.closest('.fav-item').getAttribute('data-key');
+        S.s.favorites = S.s.favorites.filter(function (f) { return f.key !== key; });
+        S.save();
+        renderFav();
+        Z.library.render();
+        U.toast('移出收藏了');
+      });
+    });
+  }
+
+  /* ---------- 文件导入 ---------- */
+  async function onFile(e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    var text;
+    try { text = await U.readText(f); } catch (err) { U.toast('读不了这个文件'); return; }
+    var obj;
+    try { obj = JSON.parse(text); } catch (err) { U.toast('这不是有效的 JSON'); return; }
+
+    if (obj && obj.app === 'zika' && obj.state) {
+      if (!confirm('用这个备份覆盖现在的所有数据？')) return;
+      S.importAll(obj);
+      U.toast('恢复好了');
+      setTimeout(function () { location.reload(); }, 600);
+      return;
+    }
+    var arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.cards) ? obj.cards : null);
+    if (arr) {
+      var n = S.addCards(arr, 'ta');
+      Z.library.render();
+      U.toast('导入了 ' + n + ' 张字卡');
+      return;
+    }
+    U.toast('认不出这个文件的格式');
+  }
+
+  /* ---------- 全局事件 ---------- */
+  function bindGlobal() {
+    U.$$('.nav-btn, .tab').forEach(function (b) {
+      b.addEventListener('click', function () { route(b.dataset.view); });
+    });
+
+    document.addEventListener('click', function (e) {
+      var close = e.target.closest('[data-close]');
+      if (close) {
+        var m = close.closest('.modal');
+        if (m) U.closeModal(m.id);
+        return;
+      }
+      var open = e.target.closest('[data-open-settings]');
+      if (open) {
+        Z.settings.open(open.getAttribute('data-open-settings'));
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (U.openStack.length) { U.closeTop(); return; }
+        U.$('#stickerTray').hidden = true;
+        U.$('#cardPicker').hidden = true;
+      }
+    });
+
+    U.$('#btnFavorites').addEventListener('click', function () { renderFav(); U.openModal('modalFav'); });
+    U.$('#btnQuickSettings').addEventListener('click', function () { Z.settings.open('ta'); });
+    U.$('#filePick').addEventListener('change', onFile);
+
+    window.addEventListener('hashchange', function () {
+      route((location.hash || '#chat').slice(1), false);
+    });
+
+    window.addEventListener('zika:reset', function () { location.reload(); });
+    document.addEventListener('zika:profile', function () { Z.us.render(); });
+  }
+
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol === 'file:') return;
+    navigator.serviceWorker.register('sw.js').catch(function () { /* 忽略 */ });
+  }
+
+  function boot() {
+    S = Z.store;
+    U = Z.ui;
+
+    Z.settings.init();
+    Z.chat.init();
+    Z.library.init();
+    Z.library.bindImport();
+    Z.letters.init();
+    Z.calls.init();
+    Z.us.init();
+
+    U.paintAvatars();
+    U.paintNames();
+    S.touchDay();
+    Z.us.render();
+    bindGlobal();
+
+    if (window.innerWidth < 900) {
+      U.$('#composerInput').setAttribute('placeholder', '和 TA 说点什么…');
+    }
+
+    route((location.hash || '#chat').replace('#', ''), false);
+    registerSW();
+
+    // 手机端长按头像换名字的小提示
+    if (window.innerWidth < 900) {
+      setTimeout(function () {
+        if (!S.s.messages.length && S.s.cards.length && !U.openStack.length) {
+          U.toast('点右上角的齿轮，可以改名字和头像');
+        }
+      }, 1400);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})(window);
