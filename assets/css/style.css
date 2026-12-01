@@ -1491,3 +1491,6 @@ html.no-splash .splash { display: none; }
   padding: 5px 10px; font-size: 12px; color: var(--ink-soft);
 }
 .pool-note .mini-btn:hover { border-color: var(--accent); color: var(--ink); }
+
+/* 空卡盒时不需要分类筛选 */
+#view-cards.is-empty #cardTags { display: none; }

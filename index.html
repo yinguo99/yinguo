@@ -19,6 +19,14 @@
     } catch (e) {}
     try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) hide = true; } catch (e) {}
     document.documentElement.className += hide ? ' no-splash' : ' splashing';
+    /* 兜底：脚本没跑起来时，别把开屏永远留在屏幕上 */
+    setTimeout(function () {
+      var sp = document.getElementById('splash');
+      if (sp && !sp.classList.contains('is-leaving')) {
+        sp.remove();
+        document.documentElement.classList.remove('splashing');
+      }
+    }, 6000);
   })();
 </script>
 <link rel="stylesheet" href="assets/css/style.css" />
