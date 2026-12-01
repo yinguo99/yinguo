@@ -16,7 +16,8 @@
     capsule: '<svg viewBox="0 0 24 24"><path d="M7.2 3.6h9.6M7.2 20.4h9.6"/><path d="M8.4 3.6v2.8L12 10l3.6-3.6V3.6"/><path d="M8.4 20.4v-2.8L12 14l3.6 3.6v2.8"/></svg>',
     transfer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9 8.4 12 12.6l3-4.2M9 13.2h6M9 16.2h6"/></svg>',
     decide: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6c0-1.4 1.1-2.2 2.4-2.2 1.4 0 2.4.8 2.4 2 0 1.6-2.4 1.7-2.4 3.6"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></svg>',
-    survey: '<svg viewBox="0 0 24 24"><rect x="5" y="4.6" width="14" height="15.6" rx="2"/><path d="M9 4.6V3.2h6v1.4M8.6 9h6.8M8.6 12.4h6.8M8.6 15.8h4"/></svg>'
+    survey: '<svg viewBox="0 0 24 24"><rect x="5" y="4.6" width="14" height="15.6" rx="2"/><path d="M9 4.6V3.2h6v1.4M8.6 9h6.8M8.6 12.4h6.8M8.6 15.8h4"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.2"/><path d="M3.6 9.8h16.8M8 3.6v3.4M16 3.6v3.4"/><circle cx="8.6" cy="13.6" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="13.6" r=".9" fill="currentColor" stroke="none"/><circle cx="15.4" cy="17" r=".9" fill="currentColor" stroke="none"/></svg>'
   };
 
   var APPS = [
@@ -26,6 +27,7 @@
     { id: 'calls', name: '通话', icon: ICON.calls, type: 'view', target: 'calls' },
     { id: 'album', name: '相册', icon: ICON.album, type: 'view', target: 'album' },
     { id: 'capsule', name: '时间胶囊', icon: ICON.capsule, type: 'view', target: 'capsule' },
+    { id: 'calendar', name: '日历', icon: ICON.calendar, type: 'view', target: 'calendar' },
     { id: 'decide', name: '做决定', icon: ICON.decide, type: 'action', action: 'decide' },
     { id: 'survey', name: '问卷', icon: ICON.survey, type: 'action', action: 'survey' }
   ];

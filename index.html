@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest?v=2.6.0" />
+<link rel="manifest" href="manifest.webmanifest?v=2.7.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=2.6.0" />
+<link rel="stylesheet" href="assets/css/style.css?v=2.7.0" />
 </head>
 <body>
 
@@ -401,6 +401,65 @@
       </div>
     </section>
 
+    <!-- ---------- 日历 ---------- -->
+    <section class="view" id="view-calendar" data-view="calendar">
+      <div class="cal-scroll">
+        <div class="view-head cal-head">
+          <div>
+            <h2>日历</h2>
+            <p class="view-sub">纪念日和经期，都记在这里</p>
+          </div>
+        </div>
+
+        <div class="cal-monthbar">
+          <button class="cal-arrow" id="calPrev" type="button" aria-label="上个月">‹</button>
+          <span id="calMonth">—</span>
+          <button class="cal-arrow" id="calNext" type="button" aria-label="下个月">›</button>
+        </div>
+        <div class="cal-week">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i class="dot-event"></i>纪念日</span>
+          <span><i class="dot-period"></i>经期</span>
+          <span><i class="dot-predict"></i>预计</span>
+        </div>
+
+        <div class="seg cal-seg" id="calSeg">
+          <button class="seg-btn is-active" data-cal="events">纪念日</button>
+          <button class="seg-btn" data-cal="period">经期</button>
+        </div>
+
+        <div id="calEvents">
+          <div class="set-block cal-block">
+            <div class="cal-form">
+              <input id="calEventTitle" maxlength="16" placeholder="名字，比如：在一起" />
+              <input id="calEventDate" type="date" />
+              <label class="cal-check"><input type="checkbox" id="calEventYearly" checked /> 每年</label>
+              <button class="btn solid sm" id="calEventAdd" type="button">添加</button>
+            </div>
+            <div id="calEventList"></div>
+          </div>
+        </div>
+
+        <div id="calPeriod" hidden>
+          <div class="set-block cal-block">
+            <div class="cal-form">
+              <input type="date" id="calPeriodDate" />
+              <button class="btn solid sm" id="calPeriodAdd" type="button">记一次开始</button>
+            </div>
+            <div class="cal-cycle">
+              <label>周期 <input type="number" id="calCycle" min="18" max="60" step="1" /> 天</label>
+              <label>经期 <input type="number" id="calPeriodLen" min="2" max="10" step="1" /> 天</label>
+            </div>
+            <p class="cal-predict" id="calPredict"></p>
+            <div id="calPeriodList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ---------- 设置 ---------- -->
     <section class="view" id="view-settings" data-view="settings">
       <div class="settings-tabs" id="settingsTabs">
@@ -651,7 +710,7 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v2.6.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v2.7.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -965,19 +1024,20 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=2.6.0"></script>
-<script src="assets/js/store.js?v=2.6.0"></script>
-<script src="assets/js/ui.js?v=2.6.0"></script>
-<script src="assets/js/chat.js?v=2.6.0"></script>
-<script src="assets/js/library.js?v=2.6.0"></script>
-<script src="assets/js/letters.js?v=2.6.0"></script>
-<script src="assets/js/calls.js?v=2.6.0"></script>
-<script src="assets/js/home.js?v=2.6.0"></script>
-<script src="assets/js/album.js?v=2.6.0"></script>
-<script src="assets/js/capsule.js?v=2.6.0"></script>
-<script src="assets/js/settings.js?v=2.6.0"></script>
-<script src="assets/js/tools.js?v=2.6.0"></script>
-<script src="assets/js/moments.js?v=2.6.0"></script>
-<script src="assets/js/app.js?v=2.6.0"></script>
+<script src="assets/js/data.js?v=2.7.0"></script>
+<script src="assets/js/store.js?v=2.7.0"></script>
+<script src="assets/js/ui.js?v=2.7.0"></script>
+<script src="assets/js/chat.js?v=2.7.0"></script>
+<script src="assets/js/library.js?v=2.7.0"></script>
+<script src="assets/js/letters.js?v=2.7.0"></script>
+<script src="assets/js/calls.js?v=2.7.0"></script>
+<script src="assets/js/home.js?v=2.7.0"></script>
+<script src="assets/js/album.js?v=2.7.0"></script>
+<script src="assets/js/capsule.js?v=2.7.0"></script>
+<script src="assets/js/calendar.js?v=2.7.0"></script>
+<script src="assets/js/settings.js?v=2.7.0"></script>
+<script src="assets/js/tools.js?v=2.7.0"></script>
+<script src="assets/js/moments.js?v=2.7.0"></script>
+<script src="assets/js/app.js?v=2.7.0"></script>
 </body>
 </html>

@@ -92,6 +92,7 @@
       calls: [],
       favorites: [],
       stickers: [],
+      calendar: { events: [], periods: [], cycle: 28, periodLen: 5 },
       surveys: [],
       moments: [],
       photos: [],
@@ -113,7 +114,7 @@
     out.profile = Object.assign({ ta: base.profile.ta, me: base.profile.me, since: base.profile.since }, s.profile || {});
     out.profile.ta = Object.assign({ name: '他', sub: '在线 · 想你了', avatar: '', world: '' }, out.profile.ta);
     out.profile.me = Object.assign({ name: '我', avatar: '' }, out.profile.me);
-    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments', 'photos', 'capsules', 'groups'].forEach(function (k) {
+    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments', 'photos', 'capsules', 'groups', 'calendar'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = base[k];
     });
     var oldCfg = s.config || {};
@@ -136,6 +137,9 @@
     }
     if (!Array.isArray(out.config.statuses) || !out.config.statuses.length) {
       out.config.statuses = defaultConfig().statuses;
+    }
+    if (!out.calendar || typeof out.calendar !== 'object') {
+      out.calendar = { events: [], periods: [], cycle: 28, periodLen: 5 };
     }
     // 分组兜底：从已有字卡的 tag 里推导
     if (!out.groups.length) {
