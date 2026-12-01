@@ -364,7 +364,11 @@
   }
 
   function doImport() {
-    var parsed = parsePaste(U.$('#importText').value);
+    importFromText(U.$('#importText').value);
+  }
+
+  function importFromText(text) {
+    var parsed = parsePaste(text);
     if (!parsed.list.length) { U.toast('没读到内容'); return; }
     var existing = {};
     S.s.cards.forEach(function (c) { existing[c.owner + '|' + c.text] = 1; });
@@ -378,6 +382,33 @@
 
   function bindImport() {
     U.$('#importSave').addEventListener('click', doImport);
+    var fileBtn = U.$('#importFile');
+    if (fileBtn) {
+      fileBtn.addEventListener('click', function () {
+        var inp = document.getElementById('importFilePick');
+        if (!inp) {
+          inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = '.json,application/json,text/plain';
+          inp.id = 'importFilePick';
+          inp.hidden = true;
+          document.body.appendChild(inp);
+          inp.addEventListener('change', async function () {
+            var f = inp.files && inp.files[0];
+            inp.value = '';
+            if (!f) return;
+            try {
+              var txt = await U.readText(f);
+              U.closeModal('modalImport');
+              importFromText(txt);
+            } catch (e) {
+              U.toast('读不了这个文件');
+            }
+          });
+        }
+        inp.click();
+      });
+    }
     U.$('#importText').addEventListener('input', growImport);
     var ip = U.$('#importPreset');
     if (ip) {
