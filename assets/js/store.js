@@ -23,6 +23,7 @@
       activeMsgEvery: 0,       // 小时（0 = 关）
       activeLetterEvery: 0,    // 小时（0 = 关）
       callChance: 0,           // 每小时来电话的概率 %
+      callChat: false,         // 通话里能不能聊天（false=纯装饰）
       patReplyChance: 10,      // 这一条回复只拍一拍的概率 %
       delayMin: 0.6,           // 回复延迟（秒）
       delayMax: 2.2,
@@ -37,7 +38,7 @@
       dailyLines: [],          // 自定义今日一句
       wallFit: 'contain',      // cover | contain
       material: 'paper',       // paper | frost | glass
-      fontScale: 1,            // 页面字号倍数
+      fontScale: 0.92,         // 页面字号倍数
       cardBg: '',              // 首页关系卡底色
       momentCover: '',         // 朋友圈封面
       homeWall: '',            // 主页壁纸（dataURL）
@@ -48,7 +49,7 @@
       lastCall: 0,
       lastActiveMsg: 0,
       lastActiveLetter: 0,
-      _v: 2
+      _v: 3
     };
   }
 
@@ -107,9 +108,12 @@
     var oldCfg = s.config || {};
     out.config = Object.assign(defaultConfig(), oldCfg);
     // v1 的主动消息间隔是「分钟」，v2 改成「小时」
-    if (oldCfg._v !== 2) {
+    if (oldCfg._v !== 2 && oldCfg._v !== 3) {
       out.config.activeMsgEvery = Math.round(((Number(oldCfg.activeMsgEvery) || 0) / 60) * 2) / 2;
-      out.config._v = 2;
+    }
+    if (oldCfg._v !== 3) {
+      if (oldCfg.fontScale == null || oldCfg.fontScale === 1) out.config.fontScale = 0.92;
+      out.config._v = 3;
     }
     if (!Array.isArray(out.config.patPresets) || !out.config.patPresets.length) {
       out.config.patPresets = defaultConfig().patPresets;

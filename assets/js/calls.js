@@ -1,22 +1,26 @@
 /* ============================================================
-   calls.js — 通话
+   calls.js — 通话（装饰 / 可聊天）
    ============================================================ */
 (function (global) {
   'use strict';
 
   var Z = global.Z, S = Z.store, U = Z.ui;
-  var stage, stateEl, waveEl, saidEl, listEl, emptyEl, mini, cmTimer;
-  var active = null; // {startedAt, timer, talkTimer, cards}
+  var idle, live, hero, stateEl, waveEl, chatEl, composer, input,
+    listEl, emptyEl, mini, cmTimer;
+  var active = null;
   var minimized = false;
 
   function init() {
-    stage = U.$('#callStage');
+    idle = U.$('#callIdle');
+    live = U.$('#callLive');
+    hero = U.$('#callHero');
     stateEl = U.$('#callState');
     waveEl = U.$('#callWave');
-    saidEl = U.$('#callSaid');
+    chatEl = U.$('#callChat');
+    composer = U.$('#callComposer');
+    input = U.$('#callInput');
     listEl = U.$('#callList');
     emptyEl = U.$('#callsEmpty');
-
     mini = U.$('#callMini');
     cmTimer = U.$('#cmTimer');
 
@@ -28,11 +32,18 @@
       if (Z.app) Z.app.route('calls');
     });
     U.$('#cmHangup').addEventListener('click', hangup);
-    makeDraggable();
+    U.$('#callSend').addEventListener('click', sendCallMessage);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); sendCallMessage(); }
+    });
 
-    // 波形
+    makeDraggable();
     for (var i = 0; i < 15; i++) waveEl.appendChild(U.el('i'));
     render();
+  }
+
+  function callChatEnabled() {
+    return S.s.config.callChat === true;
   }
 
   function start() {
@@ -40,13 +51,22 @@
     if (!S.poolFor('ta').length) { U.toast('TA 还没有字卡，先去字卡库写几张'); return; }
     minimized = false;
     if (mini) mini.hidden = true;
-    stage.hidden = false;
-    saidEl.innerHTML = '';
+
+    document.body.classList.add('in-call');
+    idle.hidden = true;
+    live.hidden = false;
+    chatEl.innerHTML = '';
+    input.value = '';
+    var chat = callChatEnabled();
+    live.classList.toggle('is-chat', chat);
+    composer.hidden = !chat;
+    hero.classList.toggle('is-chat', chat);
+
     waveEl.classList.add('is-idle');
     stateEl.textContent = '正在接通…';
     stateEl.classList.remove('live');
 
-    active = { startedAt: 0, timer: null, talkTimer: null, cards: [] };
+    active = { startedAt: 0, timer: null, cards: [], chat: chat };
 
     setTimeout(function () {
       if (!active) return;
@@ -56,9 +76,8 @@
       waveEl.classList.remove('is-idle');
       active.timer = setInterval(tick, 1000);
       tick();
-      saySoon(1400);
-      active.talkTimer = setInterval(function () { saySoon(0); }, 11000);
-    }, 1400);
+      if (chat) { input.focus(); }
+    }, 1200);
   }
 
   function tick() {
@@ -68,68 +87,45 @@
     if (cmTimer) cmTimer.textContent = label;
   }
 
-  function makeDraggable() {
-    if (!mini) return;
-    var drag = null;
-    mini.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('button')) return;
-      var r = mini.getBoundingClientRect();
-      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
-      mini.style.left = r.left + 'px';
-      mini.style.top = r.top + 'px';
-      mini.style.right = 'auto';
-      mini.style.bottom = 'auto';
-      mini.setPointerCapture(e.pointerId);
-    });
-    mini.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      drag.moved = true;
-      var w = mini.offsetWidth, h = mini.offsetHeight;
-      var x = Math.max(6, Math.min(window.innerWidth - w - 6, e.clientX - drag.dx));
-      var y = Math.max(6, Math.min(window.innerHeight - h - 6, e.clientY - drag.dy));
-      mini.style.left = x + 'px';
-      mini.style.top = y + 'px';
-    });
-    mini.addEventListener('pointerup', function () { drag = null; });
-    mini.addEventListener('pointercancel', function () { drag = null; });
-  }
-
-  function minimize() {
-    if (!active) return;
-    minimized = true;
-    stage.hidden = true;
-    if (mini) mini.hidden = false;
-  }
-
-  function restore() {
-    if (!active) return;
-    minimized = false;
-    if (mini) mini.hidden = true;
-    stage.hidden = false;
-  }
-
-  function saySoon(delay) {
-    if (!active) return;
+  function sendCallMessage() {
+    if (!active || !active.chat) return;
+    var text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    appendBubble('me', text);
     setTimeout(function () {
       if (!active) return;
-      var c = S.pick('ta');
-      if (!c) return;
-      active.cards.push({ text: c.text, tag: c.tag });
-      var p = U.el('p', '', U.esc(c.text));
-      saidEl.appendChild(p);
-      saidEl.scrollTop = saidEl.scrollHeight;
-    }, delay || 0);
+      var card = S.pick('ta');
+      if (!card) return;
+      active.cards.push({ text: card.text, tag: card.tag });
+      appendBubble('ta', card.text, card.tag);
+    }, 700 + Math.random() * 700);
+  }
+
+  function appendBubble(role, text, tag) {
+    var row = U.el('div', 'call-row-msg ' + (role === 'me' ? 'me' : 'ta'));
+    var av = U.el('span', 'avatar');
+    av.setAttribute('data-avatar', role === 'me' ? 'me' : 'ta');
+    av.style.backgroundImage = 'url("' + U.avatarFor(role === 'me' ? 'me' : 'ta') + '")';
+    var b = U.el('div', 'bubble');
+    b.innerHTML = '<span class="bubble-text">' + U.esc(text) + '</span>';
+    if (tag) b.style.borderColor = 'var(--line)';
+    row.appendChild(av);
+    row.appendChild(b);
+    chatEl.appendChild(row);
+    chatEl.scrollTop = chatEl.scrollHeight;
   }
 
   function hangup() {
     if (!active) return;
     var secs = active.startedAt ? Math.max(1, Math.floor((Date.now() - active.startedAt) / 1000)) : 0;
     clearInterval(active.timer);
-    clearInterval(active.talkTimer);
     var cards = active.cards.slice();
     active = null;
     minimized = false;
-    stage.hidden = true;
+    document.body.classList.remove('in-call');
+    live.hidden = true;
+    idle.hidden = false;
     if (mini) mini.hidden = true;
     waveEl.classList.add('is-idle');
 
@@ -143,6 +139,48 @@
     } else {
       U.toast('还没接通就挂了');
     }
+  }
+
+  function minimize() {
+    if (!active) return;
+    minimized = true;
+    document.body.classList.remove('in-call');
+    live.hidden = true;
+    if (mini) mini.hidden = false;
+  }
+
+  function restore() {
+    if (!active) return;
+    minimized = false;
+    document.body.classList.add('in-call');
+    if (mini) mini.hidden = true;
+    live.hidden = false;
+    idle.hidden = true;
+  }
+
+  function makeDraggable() {
+    if (!mini) return;
+    var drag = null;
+    mini.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      var r = mini.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      mini.style.left = r.left + 'px';
+      mini.style.top = r.top + 'px';
+      mini.style.right = 'auto';
+      mini.style.bottom = 'auto';
+      mini.setPointerCapture(e.pointerId);
+    });
+    mini.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var w = mini.offsetWidth, h = mini.offsetHeight;
+      var x = Math.max(6, Math.min(window.innerWidth - w - 6, e.clientX - drag.dx));
+      var y = Math.max(6, Math.min(window.innerHeight - h - 6, e.clientY - drag.dy));
+      mini.style.left = x + 'px';
+      mini.style.top = y + 'px';
+    });
+    mini.addEventListener('pointerup', function () { drag = null; });
+    mini.addEventListener('pointercancel', function () { drag = null; });
   }
 
   function render() {

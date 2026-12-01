@@ -568,7 +568,7 @@
         amount: amounts[Math.floor(Math.random() * amounts.length)],
         note: pickNote(),
         direction: 'ta',
-        state: 'done'
+        state: 'pending'
       });
     }
 

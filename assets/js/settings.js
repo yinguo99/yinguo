@@ -65,6 +65,7 @@
     U.$('#setStamp').checked = c.stamp !== false;
     U.$('#setReceipt').checked = c.readReceipt !== false;
     U.$('#setQuote').checked = c.quote !== false;
+    U.$('#setCallChat').checked = c.callChat === true;
     U.$$('#receiptStyle .seg-btn').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.style === (c.readStyle || 'check'));
     });
@@ -306,6 +307,10 @@
     U.$('#setReceipt').addEventListener('change', function (e) {
       S.s.config.readReceipt = e.target.checked;
       persist(); Z.chat.render();
+    });
+    U.$('#setCallChat').addEventListener('change', function (e) {
+      S.s.config.callChat = e.target.checked;
+      S.save();
     });
     U.$('#setQuote').addEventListener('change', function (e) {
       S.s.config.quote = e.target.checked;

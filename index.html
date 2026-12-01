@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest?v=2.0.0" />
+<link rel="manifest" href="manifest.webmanifest?v=2.1.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=2.0.0" />
+<link rel="stylesheet" href="assets/css/style.css?v=2.1.0" />
 </head>
 <body>
 
@@ -360,31 +360,41 @@
 
     <!-- ---------- 通话 ---------- -->
     <section class="view" id="view-calls" data-view="calls">
-      <div class="view-head">
-        <div>
-          <h2>通话</h2>
-          <p class="view-sub">拨过去，TA 会挑几张卡说给你听。</p>
+      <div class="call-idle" id="callIdle">
+        <div class="call-dial">
+          <span class="avatar avatar-xl" data-avatar="ta"></span>
+          <p class="call-dial-name" data-name="ta">TA</p>
+          <button class="btn solid" id="btnCall" type="button">☏ 拨给 TA</button>
         </div>
-        <button class="btn solid" id="btnCall">☏ 打给 TA</button>
+        <h3 class="section-title">通话记录</h3>
+        <div class="call-list" id="callList"></div>
+        <div class="empty" id="callsEmpty" hidden>
+          <span class="empty-seal">静</span>
+          <p>还没有通话记录。第一通会留在这里。</p>
+        </div>
       </div>
-      <div class="call-stage" id="callStage" hidden>
-        <div class="call-card">
+
+      <div class="call-live" id="callLive" hidden>
+        <div class="call-topbar">
+          <span class="call-top-title">视频通话</span>
+          <div class="call-top-actions">
+            <button class="call-top-btn" id="btnMinimize" title="缩到角落">⤡</button>
+            <button class="call-top-btn danger" id="btnHangup" title="挂断">✕</button>
+          </div>
+        </div>
+        <div class="call-hero" id="callHero">
           <span class="avatar avatar-xl" data-avatar="ta"></span>
           <p class="call-name" data-name="ta">TA</p>
           <p class="call-state" id="callState">正在接通…</p>
           <div class="wave" id="callWave" aria-hidden="true"></div>
-          <div class="call-said" id="callSaid"></div>
-          <div class="call-actions">
-            <button class="btn ghost sm" id="btnMinimize">⤡ 缩到角落</button>
-            <button class="btn danger" id="btnHangup">挂断</button>
-          </div>
         </div>
-      </div>
-      <h3 class="section-title">通话记录</h3>
-      <div class="call-list" id="callList"></div>
-      <div class="empty" id="callsEmpty" hidden>
-        <span class="empty-seal">静</span>
-        <p>还没有通话记录。第一通会留在这里。</p>
+        <div class="call-chat" id="callChat"></div>
+        <div class="call-composer" id="callComposer" hidden>
+          <input id="callInput" maxlength="200" placeholder="说点什么…" />
+          <button class="call-send" id="callSend" type="button" aria-label="发送">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.6 20 4l-7.3 16-1.9-6.2z"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -500,6 +510,7 @@
             <label class="switch-row"><span>显示时间戳</span><input type="checkbox" id="setStamp" /></label>
             <label class="switch-row"><span>已读回执</span><input type="checkbox" id="setReceipt" /></label>
             <label class="switch-row"><span>允许引用回复（双击 / 长按消息）</span><input type="checkbox" id="setQuote" /></label>
+            <label class="switch-row"><span>通话里可以聊天（关掉 = 纯装饰）</span><input type="checkbox" id="setCallChat" /></label>
             <p class="field-label">已读样式</p>
             <div class="seg sm" id="receiptStyle">
               <button class="seg-btn" data-style="check">双对号 ✓✓</button>
@@ -595,7 +606,7 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v2.0.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v2.1.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -909,19 +920,19 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=2.0.0"></script>
-<script src="assets/js/store.js?v=2.0.0"></script>
-<script src="assets/js/ui.js?v=2.0.0"></script>
-<script src="assets/js/chat.js?v=2.0.0"></script>
-<script src="assets/js/library.js?v=2.0.0"></script>
-<script src="assets/js/letters.js?v=2.0.0"></script>
-<script src="assets/js/calls.js?v=2.0.0"></script>
-<script src="assets/js/home.js?v=2.0.0"></script>
-<script src="assets/js/album.js?v=2.0.0"></script>
-<script src="assets/js/capsule.js?v=2.0.0"></script>
-<script src="assets/js/settings.js?v=2.0.0"></script>
-<script src="assets/js/tools.js?v=2.0.0"></script>
-<script src="assets/js/moments.js?v=2.0.0"></script>
-<script src="assets/js/app.js?v=2.0.0"></script>
+<script src="assets/js/data.js?v=2.1.0"></script>
+<script src="assets/js/store.js?v=2.1.0"></script>
+<script src="assets/js/ui.js?v=2.1.0"></script>
+<script src="assets/js/chat.js?v=2.1.0"></script>
+<script src="assets/js/library.js?v=2.1.0"></script>
+<script src="assets/js/letters.js?v=2.1.0"></script>
+<script src="assets/js/calls.js?v=2.1.0"></script>
+<script src="assets/js/home.js?v=2.1.0"></script>
+<script src="assets/js/album.js?v=2.1.0"></script>
+<script src="assets/js/capsule.js?v=2.1.0"></script>
+<script src="assets/js/settings.js?v=2.1.0"></script>
+<script src="assets/js/tools.js?v=2.1.0"></script>
+<script src="assets/js/moments.js?v=2.1.0"></script>
+<script src="assets/js/app.js?v=2.1.0"></script>
 </body>
 </html>
