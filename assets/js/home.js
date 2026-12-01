@@ -53,7 +53,7 @@
   }
 
   function bind() {
-    U.$('#btnRerollDaily').addEventListener('click', function () {
+    U.$('#homeDailyBtn').addEventListener('click', function () {
       var q = S.dailyQuote(true);
       U.$('#homeDaily').textContent = q;
       U.$('#dailyQuote').textContent = q;
@@ -93,6 +93,7 @@
 
     U.$('#homeSince').textContent = '相遇于 ' + String(S.s.profile.since || '').replace(/-/g, '.');
     U.$('#homeTitle').textContent = '和 ' + ta + ' 的第 ' + days + ' 天';
+    U.$('#homeStatus').textContent = S.s.profile.ta.sub || '在线';
     U.$('#homeStats').innerHTML =
       stat(S.s.messages.length, '消息') +
       stat(S.s.letters.length, '信件') +
@@ -272,6 +273,11 @@
     applyAccent: applyAccent,
     applyWalls: applyWalls,
     applyBubbleCss: applyBubbleCss,
-    PAPER: PAPER
+    PAPER: PAPER,
+    refreshStatus: function () {
+      if (Number(S.s.config.statusEvery) < 0) return;
+      S.randomStatus();
+      render();
+    }
   };
 })(window);

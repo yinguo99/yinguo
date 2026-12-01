@@ -2383,3 +2383,268 @@ body.has-custom-bubbles .bubble-card::after { animation: none; }
   .app-page { gap: 16px 4px; }
   .app-page .app-tile { width: calc(25% - 4px); }
 }
+
+/* ============================================================
+   35. 主页压缩（手机一屏放下）
+   ============================================================ */
+.home-card { padding: 16px 18px 12px; }
+.home-card-top .avatar { width: 46px; height: 46px; }
+.home-since { margin-top: 10px; font-size: 10px; }
+.home-title { font-size: 19px; margin-top: 2px; }
+.home-status {
+  display: inline-block; margin-top: 6px;
+  padding: 2px 9px; border-radius: 20px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 10.5px; letter-spacing: .08em;
+}
+.home-stats { margin-top: 12px; padding-top: 10px; }
+.home-stat strong { font-size: 16px; }
+.home-stat span { font-size: 9px; }
+
+.home-daily {
+  display: block; width: 100%;
+  margin-top: 10px; padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 250, 241, .62);
+  border: 1px dashed var(--line);
+  text-align: center; cursor: pointer;
+  transition: background .18s, border-color .18s;
+}
+[data-theme="night"] .home-daily { background: rgba(255, 255, 255, .03); }
+.home-daily:hover { border-color: var(--accent); background: rgba(255, 250, 241, .9); }
+.home-daily p {
+  font-family: var(--card-font); font-size: 12.5px; line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .home-inner { padding: 14px 16px 14px; }
+  .home-clock { margin-bottom: 12px; }
+  .home-clock time { font-size: 40px; }
+  .home-clock p { margin-top: 2px; font-size: 11px; }
+  .home-card { padding: 13px 16px 10px; }
+  .home-card-top .avatar { width: 42px; height: 42px; }
+  .home-since { margin-top: 8px; font-size: 9.5px; }
+  .home-title { font-size: 17.5px; }
+  .home-status { margin-top: 5px; font-size: 9.5px; }
+  .home-stats { margin-top: 10px; padding-top: 8px; }
+  .home-stat strong { font-size: 15px; }
+  .home-daily { margin-top: 8px; padding: 8px 10px; }
+  .home-daily p { font-size: 12px; }
+  .app-pager { margin-top: 14px; }
+  .app-page { gap: 12px 4px; }
+  .app-ico { width: 46px; height: 46px; border-radius: 13px; }
+  .app-ico svg { width: 22px; height: 22px; }
+  .app-name { font-size: 10px; }
+  .app-dots { margin-top: 10px; }
+}
+
+/* ============================================================
+   36. 设置：顶部导航 + 左右分页
+   ============================================================ */
+.settings-tabs {
+  display: flex; gap: 5px; flex: none;
+  padding: 10px 16px;
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px dashed var(--line);
+  background: linear-gradient(180deg, var(--bar-hi), var(--bar-lo));
+  backdrop-filter: blur(8px);
+  z-index: 4;
+}
+.settings-tabs::-webkit-scrollbar { display: none; }
+.set-tab {
+  flex: none; padding: 7px 15px; border-radius: 20px;
+  font-size: 13px; color: var(--ink-soft);
+  border: 1px solid transparent;
+  transition: .16s var(--ease);
+}
+.set-tab:hover { color: var(--ink); background: rgba(255, 250, 241, .6); }
+[data-theme="night"] .set-tab:hover { background: rgba(255, 255, 255, .05); }
+.set-tab.is-active {
+  background: var(--paper-2); border-color: var(--line);
+  color: var(--ink); font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.settings-pager {
+  flex: 1; min-height: 0;
+  display: flex; overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.settings-pager::-webkit-scrollbar { display: none; }
+.settings-page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  overflow-y: auto;
+  min-height: 0;
+}
+.settings-page .settings-inner {
+  width: 100%; max-width: 660px; margin: 0 auto;
+  padding: 18px 26px calc(30px + env(safe-area-inset-bottom));
+}
+.settings-page .set-block { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .settings-tabs { padding: 8px 12px; gap: 4px; }
+  .set-tab { padding: 6px 12px; font-size: 12px; }
+  .settings-page .settings-inner { padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); }
+}
+
+/* 字卡库：状态面板 / 分组 */
+.status-panel {
+  flex: 1; min-height: 0; overflow-y: auto;
+  width: 100%; max-width: 560px; margin: 0 auto;
+  padding: 6px 26px 30px;
+}
+.status-panel textarea {
+  width: 100%; min-height: 220px; padding: 12px;
+  border-radius: 11px; border: 1px solid var(--line);
+  background: var(--paper-2); resize: vertical;
+  font-size: 13.5px; line-height: 1.9;
+}
+.group-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0; border-bottom: 1px dashed var(--line-soft);
+}
+.group-row input {
+  flex: 1; min-width: 0; height: 34px; padding: 0 10px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
+}
+.group-row .gcount { flex: none; font-size: 10.5px; color: var(--ink-faint); width: 46px; text-align: right; }
+.group-add { display: flex; gap: 8px; margin-top: 14px; }
+.group-add input { flex: 1; height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper); }
+@media (max-width: 900px) {
+  .status-panel { padding: 4px 16px 24px; }
+}
+
+/* ============================================================
+   37. 朋友圈（微信式）
+   ============================================================ */
+.moments-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.moments-cover {
+  position: relative;
+  height: 190px;
+  background: linear-gradient(135deg, #e9d3c2 0%, #d9b79f 55%, #c99f86 100%);
+  background-size: cover; background-position: center;
+}
+.moments-cover::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(60,40,25,.18));
+}
+.moments-me {
+  position: absolute; right: 18px; bottom: -24px; z-index: 2;
+  display: flex; align-items: center; gap: 10px;
+}
+.moments-me .avatar {
+  width: 62px; height: 62px;
+  border: 3px solid var(--paper);
+  box-shadow: 0 4px 12px -6px rgba(60,40,25,.6);
+}
+.mom-name {
+  font-family: var(--serif); font-size: 15px; font-weight: 700;
+  color: #fffaf1; text-shadow: 0 1px 4px rgba(60,40,25,.5);
+  margin-top: 28px;
+}
+.moment-feed {
+  max-width: 620px; margin: 0 auto;
+  padding: 46px 18px 110px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.moment { display: flex; gap: 10px; animation: fadeUp .4s var(--ease) both; }
+.moment > .avatar { width: 40px; height: 40px; }
+.moment-body { flex: 1; min-width: 0; padding-bottom: 4px; }
+.moment-name { display: block; color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+.moment-text { font-size: 14px; line-height: 1.75; margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+.moment-imgs {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 4px; margin-top: 8px; max-width: 288px;
+}
+.moment-imgs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.moment-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 8px; font-size: 11px; color: var(--ink-faint);
+}
+.moment-del {
+  margin-left: auto; font-size: 11px; color: var(--ink-faint);
+  padding: 2px 6px; border-radius: 5px;
+}
+.moment-del:hover { background: var(--paper-3); color: var(--danger); }
+.moment-toggle {
+  margin-left: auto;
+  width: 28px; height: 20px; border-radius: 5px;
+  background: rgba(0, 0, 0, .06);
+  display: grid; place-items: center;
+  font-size: 12px; color: var(--ink-soft); letter-spacing: 1px;
+}
+.moment-toggle:hover { background: rgba(0, 0, 0, .1); }
+.moment-actions {
+  display: flex; gap: 4px; justify-content: flex-end;
+  margin-top: 4px;
+}
+.moment-actions button {
+  padding: 4px 12px; border-radius: 6px;
+  background: var(--paper-2); border: 1px solid var(--line);
+  font-size: 12px; color: var(--ink-soft);
+}
+.moment-actions button:hover { border-color: var(--accent); color: var(--accent); }
+.moment-social {
+  position: relative;
+  margin-top: 8px; padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(60, 52, 44, .045);
+  font-size: 12.5px;
+}
+[data-theme="night"] .moment-social { background: rgba(255, 255, 255, .06); }
+.moment-social::before {
+  content: ""; position: absolute; top: -5px; left: 14px;
+  width: 9px; height: 9px; transform: rotate(45deg);
+  background: inherit;
+}
+.social-like { color: var(--accent); font-size: 12px; line-height: 1.6; }
+.social-like + .social-comments { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(0,0,0,.05); }
+.social-comments p { line-height: 1.7; word-break: break-word; }
+.social-comments b { color: var(--accent); font-weight: 500; }
+.moment-comment-box { display: flex; gap: 6px; margin-top: 8px; }
+.moment-comment-box input {
+  flex: 1; min-width: 0; height: 32px; padding: 0 10px;
+  border-radius: 8px; border: 1px solid var(--line);
+  background: var(--paper-2); outline: none; font-size: 12.5px;
+}
+.moment-comment-box .mini-btn { padding: 0 12px; border: 1px solid var(--line); }
+.moments-fab {
+  position: absolute; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff8ee;
+  box-shadow: 0 8px 20px -8px rgba(120, 60, 40, .7);
+  transition: transform .18s var(--ease);
+  z-index: 6;
+}
+.moments-fab:hover { transform: translateY(-2px) rotate(-4deg); }
+.moments-fab svg { width: 21px; height: 21px; }
+
+@media (max-width: 900px) {
+  .moments-cover { height: 150px; }
+  .moments-me { right: 14px; bottom: -20px; }
+  .moments-me .avatar { width: 54px; height: 54px; }
+  .mom-name { margin-top: 24px; font-size: 14px; }
+  .moment-feed { padding: 40px 14px 90px; gap: 20px; }
+  .moments-fab { bottom: calc(78px + env(safe-area-inset-bottom)); right: 16px; }
+}
+
+/* 朋友圈：覆盖旧卡片样式 */
+.moment {
+  padding: 0; margin: 0;
+  background: transparent;
+  border: 0; border-radius: 0;
+  box-shadow: none;
+}
+.moment-del { margin-left: 0; white-space: nowrap; }
+.moment-toggle { margin-left: auto; }
+.moments-me { align-items: center; }
+.mom-name {
+  margin-top: 0; color: #fffaf1;
+  font-size: 14px; letter-spacing: .02em;
+  text-shadow: 0 1px 6px rgba(60, 40, 25, .55);
+}

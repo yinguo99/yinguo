@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest?v=1.6.0" />
+<link rel="manifest" href="manifest.webmanifest?v=1.7.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=1.6.0" />
+<link rel="stylesheet" href="assets/css/style.css?v=1.7.0" />
 </head>
 <body>
 
@@ -152,20 +152,19 @@
 
           <div class="home-card">
             <div class="home-card-top">
-              <span class="avatar avatar-lg" data-avatar="me"></span>
+              <span class="avatar avatar-md" data-avatar="me"></span>
               <span class="home-heart" aria-hidden="true">♥</span>
-              <span class="avatar avatar-lg" data-avatar="ta"></span>
+              <span class="avatar avatar-md" data-avatar="ta"></span>
             </div>
             <p class="home-since" id="homeSince">相遇于 —</p>
             <h2 class="home-title" id="homeTitle">和 TA 的第 1 天</h2>
+            <p class="home-status" id="homeStatus">在线</p>
             <div class="home-stats" id="homeStats"></div>
           </div>
 
-          <div class="home-daily">
-            <span class="mini-label">今日一句</span>
+          <button class="home-daily" id="homeDailyBtn" type="button" title="点一下换一句">
             <p id="homeDaily">…</p>
-            <button class="mini-btn" id="btnRerollDaily">换一句</button>
-          </div>
+          </button>
 
           <div class="app-pager" id="appPager">
             <div class="app-pages" id="appPages"></div>
@@ -193,7 +192,6 @@
               <button class="attach-tile" data-act="call"><span class="tile-ico">☎</span><span>打电话</span></button>
               <button class="attach-tile" data-act="decide"><span class="tile-ico">🎲</span><span>做决定</span></button>
               <button class="attach-tile" data-act="survey"><span class="tile-ico">📋</span><span>问卷</span></button>
-              <button class="attach-tile" data-act="mycards"><span class="tile-ico">🃏</span><span>我的字卡</span></button>
             </div>
           </div>
           <div class="attach-mode" data-mode="emoji" hidden>
@@ -240,16 +238,26 @@
         </div>
       </div>
 
-      <div class="library-toolbar">
-        <div class="seg" role="tablist" aria-label="字卡归属">
-          <button class="seg-btn is-active" data-owner="ta">TA 的字卡</button>
-          <button class="seg-btn" data-owner="me">我的字卡</button>
+      <div class="library-toolbar" id="libToolbar">
+        <div class="seg" id="libSeg" role="tablist" aria-label="字卡库分类">
+          <button class="seg-btn is-active" data-lib="cards">字卡</button>
+          <button class="seg-btn" data-lib="status">状态</button>
         </div>
-        <div class="search">
+        <div class="search" id="libSearch">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
           <input id="cardSearch" type="search" placeholder="搜字卡…" />
         </div>
+        <button class="btn ghost sm" id="btnGroups" type="button">分组</button>
         <div class="chips" id="cardTags"></div>
+      </div>
+
+      <div class="status-panel" id="statusPanel" hidden>
+        <p class="panel-note">TA 头像下面那行状态，会从这些话里随机抽一句。一行一条。</p>
+        <textarea id="statusText" spellcheck="false" placeholder="在线&#10;想你了&#10;在写东西"></textarea>
+        <div class="row-actions">
+          <button class="btn ghost sm" id="statusFillDefault" type="button">填入默认</button>
+          <button class="btn solid sm" id="statusSave" type="button">存好</button>
+        </div>
       </div>
 
       <div class="card-grid" id="cardGrid"></div>
@@ -330,18 +338,22 @@
 
     <!-- ---------- 朋友圈 ---------- -->
     <section class="view" id="view-moments" data-view="moments">
-      <div class="view-head">
-        <div>
-          <h2>朋友圈</h2>
-          <p class="view-sub">TA 偶尔在这里说几句。</p>
+      <div class="moments-scroll">
+        <div class="moments-cover" id="momentsCover">
+          <div class="moments-me">
+            <span class="mom-name" data-name="me">我</span>
+            <span class="avatar avatar-md" data-avatar="me"></span>
+          </div>
         </div>
-        <button class="btn solid" id="btnPost">✎ 发一条</button>
+        <div class="moment-feed" id="momentFeed"></div>
+        <div class="empty" id="momentsEmpty" hidden>
+          <span class="empty-seal">圈</span>
+          <p>还没有动态。你先发一条，TA 会看到的。</p>
+        </div>
       </div>
-      <div class="moment-feed" id="momentFeed"></div>
-      <div class="empty" id="momentsEmpty" hidden>
-        <span class="empty-seal">圈</span>
-        <p>还没有动态。你先发一条，TA 会看到的。</p>
-      </div>
+      <button class="moments-fab" id="btnPost" title="发一条" aria-label="发一条">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 5 13l10-10 6 6-10 10z"/><path d="M3.5 20.5h17"/></svg>
+      </button>
     </section>
 
     <!-- ---------- 通话 ---------- -->
@@ -376,14 +388,18 @@
 
     <!-- ---------- 设置 ---------- -->
     <section class="view" id="view-settings" data-view="settings">
-      <div class="settings-scroll">
-        <div class="settings-inner">
-          <header class="settings-head">
-            <h2>设置</h2>
-            <p class="view-sub">改完立刻生效，不用点保存</p>
-          </header>
-
-          <section class="set-block">
+      <div class="settings-tabs" id="settingsTabs">
+        <button class="set-tab is-active" data-sec="rel">关系</button>
+        <button class="set-tab" data-sec="reply">回复</button>
+        <button class="set-tab" data-sec="active">主动</button>
+        <button class="set-tab" data-sec="msg">消息</button>
+        <button class="set-tab" data-sec="look">美化</button>
+        <button class="set-tab" data-sec="data">数据</button>
+      </div>
+      <div class="settings-pager" id="settingsPager">
+        <div class="settings-page" data-sec="rel">
+          <div class="settings-inner">
+<section class="set-block">
             <h3 class="set-title">关系</h3>
             <div class="rel-avatars">
               <div class="rel-person">
@@ -398,7 +414,16 @@
               </div>
             </div>
             <label class="field"><span>TA 的名字</span><input id="setTaName" maxlength="16" placeholder="比如：他 / 沈砚" /></label>
-            <label class="field"><span>TA 的签名 / 状态</span><input id="setTaSub" maxlength="24" placeholder="在线 · 想你了" /></label>
+            <label class="field"><span>TA 的状态</span>
+              <select id="setStatusEvery">
+                <option value="0">每次进来换一个</option>
+                <option value="5">每 5 分钟换一个</option>
+                <option value="15">每 15 分钟换一个</option>
+                <option value="60">每 1 小时换一个</option>
+                <option value="-1">不自动换（固定）</option>
+              </select>
+            </label>
+            <button class="btn ghost sm" id="btnStatusManage" type="button">管理状态文案</button>
             <label class="field"><span>我的名字</span><input id="setMeName" maxlength="16" placeholder="我" /></label>
             <div class="field-pair">
               <label class="field"><span>相遇日期</span><input id="setSince" type="date" /></label>
@@ -406,8 +431,11 @@
             </div>
             <label class="field"><span>人设与世界观（只写给自己看）</span><textarea id="setTaWorld" rows="4" maxlength="2000" placeholder="他是谁、你们怎么认识的、说话习惯…"></textarea></label>
           </section>
-
-          <section class="set-block">
+          </div>
+        </div>
+        <div class="settings-page" data-sec="reply">
+          <div class="settings-inner">
+<section class="set-block">
             <h3 class="set-title">TA 的回复</h3>
             <label class="field"><span>多久回我 <em id="delayOut">0.6–2.2 秒</em></span>
               <div class="range-pair">
@@ -422,7 +450,9 @@
                 <div class="range-row"><em class="rp-tag">最多</em><input type="range" id="setBubbleMax" min="1" max="6" step="1" /></div>
               </div>
             </label>
-            <label class="field"><span>字卡拼接：每条用几张 <em id="combineOut">2–3 张</em></span>
+                        <label class="switch-row"><span>允许字卡拼接</span><input type="checkbox" id="setCombineOn" /></label>
+            <div id="combineOpts">
+<label class="field"><span>字卡拼接：每条用几张 <em id="combineOut">2–3 张</em></span>
               <div class="range-pair">
                 <div class="range-row"><em class="rp-tag">最少</em><input type="range" id="setCombineMin" min="2" max="6" step="1" /></div>
                 <div class="range-row"><em class="rp-tag">最多</em><input type="range" id="setCombineMax" min="2" max="6" step="1" /></div>
@@ -432,7 +462,8 @@
             <label class="field"><span>拼接出现的概率 <em id="combineChanceOut">25%</em></span>
               <div class="range-row"><input type="range" id="setCombineChance" min="0" max="100" step="5" /></div>
             </label>
-            <label class="field"><span>这一条只回一个拍一拍 <em id="patReplyOut">10%</em></span>
+                        </div>
+<label class="field"><span>这一条只回一个拍一拍 <em id="patReplyOut">10%</em></span>
               <div class="range-row"><input type="range" id="setPatReply" min="0" max="100" step="5" /></div>
             </label>
             <label class="field"><span>回复之后再顺手拍一下 <em id="patChanceOut">12%</em></span>
@@ -441,8 +472,11 @@
             <p class="field-label">拍一拍预设（一行一个，比如「头」「肩膀」）</p>
             <textarea id="setPatPresets" rows="3" placeholder="头&#10;肩膀"></textarea>
           </section>
-
-          <section class="set-block">
+          </div>
+        </div>
+        <div class="settings-page" data-sec="active">
+          <div class="settings-inner">
+<section class="set-block">
             <h3 class="set-title">TA 会主动找你</h3>
             <label class="field"><span>主动消息间隔 <em id="activeMsgOut">关闭</em></span>
               <div class="range-row"><input type="range" id="setActiveMsg" min="0" max="24" step="0.5" /></div>
@@ -455,8 +489,11 @@
               <span class="field-tip">页面开着时每 10 分钟掷一次（概率 ÷ 6），两次来电至少隔 1 小时。</span>
             </label>
           </section>
-
-          <section class="set-block">
+          </div>
+        </div>
+        <div class="settings-page" data-sec="msg">
+          <div class="settings-inner">
+<section class="set-block">
             <h3 class="set-title">消息</h3>
             <label class="switch-row"><span>显示时间戳</span><input type="checkbox" id="setStamp" /></label>
             <label class="switch-row"><span>已读回执</span><input type="checkbox" id="setReceipt" /></label>
@@ -467,8 +504,11 @@
               <button class="seg-btn" data-style="text">文字「已读」</button>
             </div>
           </section>
-
-          <section class="set-block">
+          </div>
+        </div>
+        <div class="settings-page" data-sec="look">
+          <div class="settings-inner">
+<section class="set-block">
             <h3 class="set-title">美化</h3>
             <p class="field-label">主页壁纸</p>
             <div class="wall-row">
@@ -502,6 +542,9 @@
               <span id="accentHex">#c47a6e</span>
             </div>
 
+            <p class="field-label">自定义今日一句（一行一条，留空用内置）</p>
+            <textarea id="setDailyLines" rows="4" placeholder="你今天已经做得够多了。"></textarea>
+
             <p class="field-label">气泡 CSS</p>
             <textarea id="bubbleCss" rows="5" spellcheck="false" placeholder=".bubble { border-radius: 18px; }&#10;.msg.ta .bubble { background: rgba(255,255,255,.8); }"></textarea>
             <div class="row-actions">
@@ -515,8 +558,11 @@
             <label class="switch-row"><span>关闭动效（省电 / 更安静）</span><input type="checkbox" id="setCalm" /></label>
             <button class="btn ghost sm" id="setReplaySplash" type="button" style="margin-top:14px">重播开屏动画</button>
           </section>
-
-          <section class="set-block">
+          </div>
+        </div>
+        <div class="settings-page" data-sec="data">
+          <div class="settings-inner">
+<section class="set-block">
             <h3 class="set-title">数据</h3>
             <p class="panel-note">所有东西都存在这台设备的浏览器里。换手机 / 清缓存前记得导出备份。</p>
             <div class="panel-actions col">
@@ -525,9 +571,11 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v1.6.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v1.7.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
+          </div>
         </div>
+
       </div>
     </section>
 
@@ -549,6 +597,28 @@
 
 <!-- ============ 弹层 ============ -->
 
+<!-- 分组管理 -->
+<div class="modal" id="modalGroups" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="groupsTitle">
+    <header class="modal-head">
+      <h3 id="groupsTitle">分组管理</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body">
+      <p class="panel-note">改名字会同步更新这个分组下的所有字卡；删掉分组，卡会退到「其他」。</p>
+      <div id="groupList"></div>
+      <div class="group-add">
+        <input id="groupNew" maxlength="12" placeholder="新分组名，比如：心动" />
+        <button class="btn solid sm" id="groupAdd" type="button">添加</button>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" data-close>关闭</button>
+    </footer>
+  </div>
+</div>
+
 <!-- 字卡编辑 -->
 <div class="modal" id="modalCard" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -563,11 +633,9 @@
         <label class="field grow"><span>分类</span><input id="cardTag" list="tagList" maxlength="10" placeholder="心动 / 晚安 / 吃醋…" /><datalist id="tagList"></datalist></label>
         <label class="field shrink"><span>权重</span><input id="cardWeight" type="number" min="1" max="9" value="1" /></label>
       </div>
-      <p class="field-label">谁的字卡</p>
-      <div class="seg sm" id="cardOwnerSeg">
-        <button class="seg-btn is-active" data-owner="ta">TA 说</button>
-        <button class="seg-btn" data-owner="me">我说</button>
-      </div>
+      <p class="field-label">归类</p>
+      <div class="chips" id="cardGroupChips"></div>
+
     </div>
     <footer class="modal-foot">
       <button class="btn danger sm" id="cardDelete" hidden>删掉</button>
@@ -589,13 +657,6 @@
     <div class="modal-body">
       <p class="panel-note">一行一张卡。可以顺便带上分类，格式：<code>分类 | 内容</code>（不带竖线就归到「其他」）。</p>
       <textarea id="importText" rows="1" placeholder="心动 | 你今天穿这件，我看了好几次。&#10;晚安 | 梦到我。&#10;只是随口一句也行。"></textarea>
-      <div class="field-row">
-        <p class="field-label">放给谁</p>
-        <div class="seg sm" id="importOwnerSeg">
-          <button class="seg-btn is-active" data-owner="ta">TA 说</button>
-          <button class="seg-btn" data-owner="me">我说</button>
-        </div>
-      </div>
       <p class="panel-note tiny">也可以直接贴 JSON（本工具导出的格式），会自动识别。</p>
       <button class="btn ghost sm" id="importPreset" style="margin-top:10px">或一键载入内置预设卡包</button>
     </div>
@@ -809,19 +870,19 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=1.6.0"></script>
-<script src="assets/js/store.js?v=1.6.0"></script>
-<script src="assets/js/ui.js?v=1.6.0"></script>
-<script src="assets/js/chat.js?v=1.6.0"></script>
-<script src="assets/js/library.js?v=1.6.0"></script>
-<script src="assets/js/letters.js?v=1.6.0"></script>
-<script src="assets/js/calls.js?v=1.6.0"></script>
-<script src="assets/js/home.js?v=1.6.0"></script>
-<script src="assets/js/album.js?v=1.6.0"></script>
-<script src="assets/js/capsule.js?v=1.6.0"></script>
-<script src="assets/js/settings.js?v=1.6.0"></script>
-<script src="assets/js/tools.js?v=1.6.0"></script>
-<script src="assets/js/moments.js?v=1.6.0"></script>
-<script src="assets/js/app.js?v=1.6.0"></script>
+<script src="assets/js/data.js?v=1.7.0"></script>
+<script src="assets/js/store.js?v=1.7.0"></script>
+<script src="assets/js/ui.js?v=1.7.0"></script>
+<script src="assets/js/chat.js?v=1.7.0"></script>
+<script src="assets/js/library.js?v=1.7.0"></script>
+<script src="assets/js/letters.js?v=1.7.0"></script>
+<script src="assets/js/calls.js?v=1.7.0"></script>
+<script src="assets/js/home.js?v=1.7.0"></script>
+<script src="assets/js/album.js?v=1.7.0"></script>
+<script src="assets/js/capsule.js?v=1.7.0"></script>
+<script src="assets/js/settings.js?v=1.7.0"></script>
+<script src="assets/js/tools.js?v=1.7.0"></script>
+<script src="assets/js/moments.js?v=1.7.0"></script>
+<script src="assets/js/app.js?v=1.7.0"></script>
 </body>
 </html>

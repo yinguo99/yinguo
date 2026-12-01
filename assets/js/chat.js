@@ -567,7 +567,7 @@
 
     // 字卡拼接
     var chance = Number(c.combineChance) || 0;
-    if (chance > 0 && Math.random() * 100 < chance) {
+    if (c.combineEnabled !== false && chance > 0 && Math.random() * 100 < chance) {
       var clo = Math.max(2, Number(c.combineMin) || 2);
       var chi = Math.max(clo, Number(c.combineMax) || clo);
       var k = randInt(clo, chi);

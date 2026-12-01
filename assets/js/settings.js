@@ -21,6 +21,8 @@
     buildThemeGrid();
     buildAccentGrid();
     bindIdentity();
+    bindStatus();
+    bindSettingsTabs();
     bindReply();
     bindActive();
     bindMessage();
@@ -36,7 +38,6 @@
     var c = S.s.config;
 
     U.$('#setTaName').value = S.s.profile.ta.name || '';
-    U.$('#setTaSub').value = S.s.profile.ta.sub || '';
     U.$('#setTaWorld').value = S.s.profile.ta.world || '';
     U.$('#setMeName').value = S.s.profile.me.name || '';
     U.$('#setSince').value = S.s.profile.since || S.dayKey();
@@ -49,6 +50,9 @@
     U.$('#setCombineMin').value = c.combineMin;
     U.$('#setCombineMax').value = c.combineMax;
     U.$('#setCombineChance').value = c.combineChance;
+    U.$('#setCombineOn').checked = c.combineEnabled !== false;
+    U.$('#combineOpts').hidden = c.combineEnabled === false;
+    U.$('#setDailyLines').value = (c.dailyLines || []).join('\n');
     U.$('#setPatReply').value = c.patReplyChance;
     U.$('#setPatChance').value = c.patChance;
     U.$('#setPatPresets').value = (c.patPresets || []).join('\n');
@@ -56,6 +60,7 @@
     U.$('#setActiveMsg').value = c.activeMsgEvery || 0;
     U.$('#setActiveLetter').value = c.activeLetterEvery || 0;
     U.$('#setCallChance').value = c.callChance || 0;
+    U.$('#setStatusEvery').value = String(c.statusEvery == null ? 0 : c.statusEvery);
 
     U.$('#setStamp').checked = c.stamp !== false;
     U.$('#setReceipt').checked = c.readReceipt !== false;
@@ -117,7 +122,6 @@
       });
     };
     saveText(U.$('#setTaName'), function (v) { S.s.profile.ta.name = v.trim() || '他'; U.paintNames(); if (Z.home) Z.home.render(); });
-    saveText(U.$('#setTaSub'), function (v) { S.s.profile.ta.sub = v.trim(); if (Z.home) Z.home.render(); });
     saveText(U.$('#setMeName'), function (v) { S.s.profile.me.name = v.trim() || '我'; U.paintNames(); if (Z.home) Z.home.render(); });
     saveText(U.$('#setTaWorld'), function (v) { S.s.profile.ta.world = v; });
 
@@ -166,6 +170,60 @@
     });
   }
 
+  /* ---------------- 状态 / 页签 ---------------- */
+  function bindStatus() {
+    U.$('#setStatusEvery').addEventListener('change', function (e) {
+      S.s.config.statusEvery = Number(e.target.value);
+      S.save();
+      if (S.s.config.statusEvery >= 0 && Z.home) Z.home.refreshStatus();
+    });
+    var manage = U.$('#btnStatusManage');
+    if (manage) {
+      manage.addEventListener('click', function () {
+        Z.app.route('cards');
+        Z.library.openStatus();
+      });
+    }
+  }
+
+  function bindSettingsTabs() {
+    var pager = U.$('#settingsPager');
+    var tabs = U.$$('.set-tab');
+    var suppressUntil = 0;
+    if (!pager || !tabs.length) return;
+
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var pages = U.$$('.settings-page');
+        var idx = pages.findIndex(function (p) { return p.dataset.sec === b.dataset.sec; });
+        if (idx < 0) return;
+        suppressUntil = Date.now() + 800;
+        setActiveTab(b);
+        pager.scrollTo({ left: idx * pager.clientWidth, behavior: 'smooth' });
+      });
+    });
+
+    function setActiveTab(active) {
+      tabs.forEach(function (x) { x.classList.toggle('is-active', x === active); });
+      if (active && active.scrollIntoView) {
+        active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    var sync = function () {
+      if (Date.now() < suppressUntil) return;
+      var pages = U.$$('.settings-page');
+      var idx = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
+      if (!pages[idx]) return;
+      var active = tabs.filter(function (t) { return t.dataset.sec === pages[idx].dataset.sec; })[0];
+      if (active) setActiveTab(active);
+    };
+    pager.addEventListener('scroll', function () {
+      clearTimeout(pager.__t);
+      pager.__t = setTimeout(sync, 80);
+    }, { passive: true });
+  }
+
   /* ---------------- 回复 ---------------- */
   function bindRangePair(minEl, maxEl, keyMin, keyMax, label, minGap) {
     function clamp(changed) {
@@ -187,6 +245,11 @@
     bindRangePair(U.$('#setBubbleMin'), U.$('#setBubbleMax'), 'bubblesMin', 'bubblesMax', 'bubble', 1);
     bindRangePair(U.$('#setCombineMin'), U.$('#setCombineMax'), 'combineMin', 'combineMax', 'combine', 1);
 
+    U.$('#setCombineOn').addEventListener('change', function (e) {
+      S.s.config.combineEnabled = e.target.checked;
+      U.$('#combineOpts').hidden = !e.target.checked;
+      S.save();
+    });
     U.$('#setCombineChance').addEventListener('input', function (e) {
       S.s.config.combineChance = Number(e.target.value) || 0;
       updateLabels(); persist();
@@ -198,6 +261,10 @@
     U.$('#setPatChance').addEventListener('input', function (e) {
       S.s.config.patChance = Number(e.target.value) || 0;
       updateLabels(); persist();
+    });
+    U.$('#setDailyLines').addEventListener('change', function (e) {
+      S.s.config.dailyLines = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      S.save();
     });
     U.$('#setPatPresets').addEventListener('change', function (e) {
       S.s.config.patPresets = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); });

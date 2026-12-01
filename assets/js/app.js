@@ -259,6 +259,14 @@
     route((location.hash || '#home').replace('#', ''), false);
     registerSW();
 
+    if (Number(S.s.config.statusEvery) >= 0) {
+      S.randomStatus();
+      Z.home.render();
+      if (Number(S.s.config.statusEvery) > 0) {
+        setInterval(function () { Z.home.refreshStatus(); }, Number(S.s.config.statusEvery) * 60000);
+      }
+    }
+
     clearInterval(ticker);
     ticker = setInterval(tick, 30000);
     setTimeout(tick, 12000);

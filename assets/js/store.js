@@ -31,6 +31,10 @@
       combineMin: 2,           // 字卡拼接张数
       combineMax: 3,
       combineChance: 25,       // 拼接概率 %
+      combineEnabled: true,    // 是否允许拼接
+      statuses: ['在线', '在写东西', '想你了', '刚睡醒', '在忙', '有点困'],
+      statusEvery: 0,          // 0=每次进入刷新，>0 分钟，-1 关闭
+      dailyLines: [],          // 自定义今日一句
       homeWall: '',            // 主页壁纸（dataURL）
       chatWall: '',            // 聊天壁纸
       wallDim: 35,             // 壁纸遮罩 %
@@ -65,6 +69,7 @@
       calm: false,
       config: defaultConfig(),
       cards: cards,
+      groups: [],
       messages: [],
       letters: [],
       calls: [],
@@ -91,7 +96,7 @@
     out.profile = Object.assign({ ta: base.profile.ta, me: base.profile.me, since: base.profile.since }, s.profile || {});
     out.profile.ta = Object.assign({ name: '他', sub: '在线 · 想你了', avatar: '', world: '' }, out.profile.ta);
     out.profile.me = Object.assign({ name: '我', avatar: '' }, out.profile.me);
-    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments', 'photos', 'capsules'].forEach(function (k) {
+    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments', 'photos', 'capsules', 'groups'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = base[k];
     });
     var oldCfg = s.config || {};
@@ -103,6 +108,14 @@
     }
     if (!Array.isArray(out.config.patPresets) || !out.config.patPresets.length) {
       out.config.patPresets = defaultConfig().patPresets;
+    }
+    if (!Array.isArray(out.config.statuses) || !out.config.statuses.length) {
+      out.config.statuses = defaultConfig().statuses;
+    }
+    // 分组兜底：从已有字卡的 tag 里推导
+    if (!out.groups.length) {
+      var seen = {};
+      out.cards.forEach(function (c) { if (c.tag && !seen[c.tag]) { seen[c.tag] = 1; out.groups.push(c.tag); } });
     }
     out.daily = out.daily && typeof out.daily === 'object' ? out.daily : {};
     return out;
@@ -286,9 +299,20 @@
     };
   }
 
+  /* 状态：从预设里随机挑一个 */
+  function randomStatus() {
+    var list = (state.config.statuses || []).filter(function (x) { return String(x).trim(); });
+    if (!list.length) return state.profile.ta.sub || '在线';
+    var v = list[Math.floor(Math.random() * list.length)];
+    state.profile.ta.sub = v;
+    save();
+    return v;
+  }
+
   /* ---------- 每日一句 ---------- */
   function dailyQuote(force) {
-    var list = Z.DATA.daily;
+    var custom = (state.config.dailyLines || []).filter(function (x) { return String(x).trim(); });
+    var list = custom.length ? custom : Z.DATA.daily;
     var today = dayKey();
     if (force) {
       state.daily.idx = ((state.daily.idx || 0) + 1) % list.length;
@@ -398,6 +422,7 @@
     isFav: isFav,
     intimacy: intimacy,
     dailyQuote: dailyQuote,
+    randomStatus: randomStatus,
     touchDay: touchDay,
     exportAll: exportAll,
     exportCards: exportCards,
