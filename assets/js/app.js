@@ -158,6 +158,7 @@
     U.$('#btnQuickSettings').addEventListener('click', function () { Z.settings.open('ta'); });
     U.$('#incAccept').addEventListener('click', acceptCall);
     U.$('#incDecline').addEventListener('click', function () {
+      clearTimeout(incomingTimer);
       U.$('#incoming').hidden = true;
       S.s.config.lastCall = Date.now();
       S.save();
@@ -206,17 +207,31 @@
     }
   }
 
+  var incomingTimer = null;
+
   function maybeIncomingCall() {
     var c = S.s.config;
     if (!c.callChance) return;
+    if (U.openStack.length) return;
+    if (U.$('#incoming').hidden === false) return;
     if (Z.calls.isBusy && Z.calls.isBusy()) return;
     if (Date.now() - (c.lastCall || 0) < 3 * 3600000) return;
     if (Math.random() * 100 >= c.callChance) return;
     U.$('#incoming').hidden = false;
+    S.s.config.lastCall = Date.now();
+    S.save();
     U.paintAvatars();
+
+    clearTimeout(incomingTimer);
+    incomingTimer = setTimeout(function () {
+      if (U.$('#incoming').hidden) return;
+      U.$('#incoming').hidden = true;
+      U.toast('响了几声，挂了');
+    }, 26000);
   }
 
   function acceptCall() {
+    clearTimeout(incomingTimer);
     U.$('#incoming').hidden = true;
     S.s.config.lastCall = Date.now();
     S.save();
