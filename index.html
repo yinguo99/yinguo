@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest?v=1.8.1" />
+<link rel="manifest" href="manifest.webmanifest?v=1.9.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=1.8.1" />
+<link rel="stylesheet" href="assets/css/style.css?v=1.9.0" />
 </head>
 <body>
 
@@ -555,6 +555,9 @@
             <p class="field-label">纸张</p>
             <div class="theme-grid" id="themeGrid"></div>
 
+            <p class="field-label">页面字号 <em id="fontScaleOut">100%</em></p>
+            <div class="range-row"><input type="range" id="setFontScale" min="80" max="130" step="5" /></div>
+
             <p class="field-label">主题色</p>
             <div class="accent-grid" id="accentGrid"></div>
             <div class="accent-custom">
@@ -592,7 +595,7 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v1.8.1 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v1.9.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -869,6 +872,18 @@
   </div>
 </div>
 
+<!-- 消息长按菜单 -->
+<div class="msg-menu" id="msgMenu" hidden>
+  <div class="msg-menu-backdrop" id="msgMenuBackdrop"></div>
+  <div class="msg-menu-panel" id="msgMenuPanel">
+    <button data-mact="quote" type="button">引用</button>
+    <button data-mact="copy" type="button">复制</button>
+    <button data-mact="redraw" type="button">重抽</button>
+    <button data-mact="del" type="button" class="danger">删除</button>
+    <button data-mact="cancel" type="button" class="cancel">取消</button>
+  </div>
+</div>
+
 <!-- 转账 -->
 <div class="modal" id="modalTransfer" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -894,19 +909,19 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=1.8.1"></script>
-<script src="assets/js/store.js?v=1.8.1"></script>
-<script src="assets/js/ui.js?v=1.8.1"></script>
-<script src="assets/js/chat.js?v=1.8.1"></script>
-<script src="assets/js/library.js?v=1.8.1"></script>
-<script src="assets/js/letters.js?v=1.8.1"></script>
-<script src="assets/js/calls.js?v=1.8.1"></script>
-<script src="assets/js/home.js?v=1.8.1"></script>
-<script src="assets/js/album.js?v=1.8.1"></script>
-<script src="assets/js/capsule.js?v=1.8.1"></script>
-<script src="assets/js/settings.js?v=1.8.1"></script>
-<script src="assets/js/tools.js?v=1.8.1"></script>
-<script src="assets/js/moments.js?v=1.8.1"></script>
-<script src="assets/js/app.js?v=1.8.1"></script>
+<script src="assets/js/data.js?v=1.9.0"></script>
+<script src="assets/js/store.js?v=1.9.0"></script>
+<script src="assets/js/ui.js?v=1.9.0"></script>
+<script src="assets/js/chat.js?v=1.9.0"></script>
+<script src="assets/js/library.js?v=1.9.0"></script>
+<script src="assets/js/letters.js?v=1.9.0"></script>
+<script src="assets/js/calls.js?v=1.9.0"></script>
+<script src="assets/js/home.js?v=1.9.0"></script>
+<script src="assets/js/album.js?v=1.9.0"></script>
+<script src="assets/js/capsule.js?v=1.9.0"></script>
+<script src="assets/js/settings.js?v=1.9.0"></script>
+<script src="assets/js/tools.js?v=1.9.0"></script>
+<script src="assets/js/moments.js?v=1.9.0"></script>
+<script src="assets/js/app.js?v=1.9.0"></script>
 </body>
 </html>

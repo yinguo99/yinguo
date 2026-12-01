@@ -2714,3 +2714,126 @@ body.material-glass[data-theme="night"] .set-block {
 }
 #cardTags::-webkit-scrollbar { display: none; }
 #cardTags .chip { flex: none; }
+
+/* ============================================================
+   39. 消息长按菜单 / 字号 / 底栏隐藏 / 材质全局 / 防溢出
+   ============================================================ */
+:root { --fs: 1; }
+
+.bubble-text { font-size: calc(16px * var(--fs)); }
+.bubble-card .bubble-text { font-size: calc(19px * var(--fs)); }
+.lib-text { font-size: calc(16px * var(--fs)); }
+.moment-text { font-size: calc(14px * var(--fs)); }
+.home-title { font-size: calc(19px * var(--fs)); }
+.dc-picked { font-size: calc(26px * var(--fs)); }
+.sheet-body p { font-size: calc(15.5px * var(--fs)); }
+.transfer-amount { font-size: calc(28px * var(--fs)); }
+
+html, body { overflow-x: hidden; }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+@media (max-width: 900px) {
+  .app[data-view="chat"] .tabbar { display: none; }
+  .app[data-view="chat"] .composer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+}
+
+.msg-menu { position: fixed; inset: 0; z-index: 320; }
+.msg-menu[hidden] { display: none; }
+.msg-menu-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(40, 30, 20, .28);
+  animation: fade .2s both;
+}
+.msg-menu-panel {
+  position: absolute; left: 0; right: 0; margin: 0 auto;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: min(340px, calc(100% - 32px));
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  animation: popIn .22s var(--ease) both;
+}
+.msg-menu-panel button {
+  display: block; width: 100%; padding: 11px 14px;
+  border-radius: 10px; text-align: center;
+  font-size: 14px; color: var(--ink);
+}
+.msg-menu-panel button:hover { background: var(--paper-3); }
+.msg-menu-panel button.danger { color: var(--danger); }
+.msg-menu-panel button.cancel { margin-top: 4px; border-top: 1px dashed var(--line-soft); border-radius: 0 0 10px 10px; color: var(--ink-faint); }
+.msg-menu-panel button[hidden] { display: none; }
+
+/* 材质：覆盖全站上下栏与卡片 */
+body.material-frost .rail,
+body.material-frost .topbar,
+body.material-frost .composer,
+body.material-frost .tabbar,
+body.material-frost .settings-tabs,
+body.material-frost .home-daily,
+body.material-frost .set-block,
+body.material-frost .panel,
+body.material-frost .mini-card,
+body.material-frost .letter-item,
+body.material-frost .call-card,
+body.material-frost .survey-sheet,
+body.material-frost .moment-social {
+  background: rgba(255, 250, 241, .58) !important;
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border-color: rgba(255, 255, 255, .7);
+}
+body.material-frost[data-theme="night"] .rail,
+body.material-frost[data-theme="night"] .topbar,
+body.material-frost[data-theme="night"] .composer,
+body.material-frost[data-theme="night"] .tabbar,
+body.material-frost[data-theme="night"] .settings-tabs,
+body.material-frost[data-theme="night"] .home-daily,
+body.material-frost[data-theme="night"] .set-block,
+body.material-frost[data-theme="night"] .panel,
+body.material-frost[data-theme="night"] .mini-card,
+body.material-frost[data-theme="night"] .letter-item,
+body.material-frost[data-theme="night"] .call-card,
+body.material-frost[data-theme="night"] .survey-sheet,
+body.material-frost[data-theme="night"] .moment-social {
+  background: rgba(44, 37, 33, .55) !important;
+  border-color: rgba(255, 255, 255, .1);
+}
+
+body.material-glass .rail,
+body.material-glass .topbar,
+body.material-glass .composer,
+body.material-glass .tabbar,
+body.material-glass .settings-tabs,
+body.material-glass .home-daily,
+body.material-glass .set-block,
+body.material-glass .panel,
+body.material-glass .mini-card,
+body.material-glass .letter-item,
+body.material-glass .call-card,
+body.material-glass .survey-sheet,
+body.material-glass .moment-social {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 250, 241, .28)) !important;
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .4) inset, 0 12px 30px -20px rgba(80, 60, 35, .7);
+}
+body.material-glass[data-theme="night"] .rail,
+body.material-glass[data-theme="night"] .topbar,
+body.material-glass[data-theme="night"] .composer,
+body.material-glass[data-theme="night"] .tabbar,
+body.material-glass[data-theme="night"] .settings-tabs,
+body.material-glass[data-theme="night"] .home-daily,
+body.material-glass[data-theme="night"] .set-block,
+body.material-glass[data-theme="night"] .panel,
+body.material-glass[data-theme="night"] .mini-card,
+body.material-glass[data-theme="night"] .letter-item,
+body.material-glass[data-theme="night"] .call-card,
+body.material-glass[data-theme="night"] .survey-sheet,
+body.material-glass[data-theme="night"] .moment-social {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)) !important;
+  border-color: rgba(255, 255, 255, .13);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .06) inset, 0 12px 30px -18px rgba(0, 0, 0, .9);
+}

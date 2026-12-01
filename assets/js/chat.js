@@ -12,6 +12,7 @@
   var lastDay = '';
   var quote = null;
   var pressTimer = null;
+  var menuMsg = null;
 
   function init() {
     scroller = U.$('#chatScroll');
@@ -65,6 +66,14 @@
     list.addEventListener('click', onStarterClick);
     U.$('#cqClose').addEventListener('click', function () { setQuote(null); });
 
+    U.$$('#msgMenuPanel [data-mact]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.dataset.mact === 'cancel') { closeMsgMenu(); return; }
+        doMenuAct(b.dataset.mact);
+      });
+    });
+    U.$('#msgMenuBackdrop').addEventListener('click', closeMsgMenu);
+
     U.$$('#modalTransfer [data-close]').forEach(function (b) {
       b.addEventListener('click', function () { U.closeModal('modalTransfer'); });
     });
@@ -72,7 +81,7 @@
     buildTransferAmounts();
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { hidePanels(); setQuote(null); }
+      if (e.key === 'Escape') { hidePanels(); setQuote(null); closeMsgMenu(); }
     });
   }
 
@@ -287,27 +296,6 @@
       meta.appendChild(r);
     }
 
-    if (m.kind === 'text') {
-      var acts = U.el('span', 'meta-actions');
-      if (S.s.config.quote) {
-        var qb = U.el('button', 'mini-btn', '↩');
-        qb.type = 'button';
-        qb.title = '引用这条';
-        qb.addEventListener('click', function () { setQuote(m); });
-        acts.appendChild(qb);
-      }
-      var db = U.el('button', 'mini-btn', '✕');
-      db.type = 'button';
-      db.title = '删掉';
-      db.addEventListener('click', function () {
-        S.removeMessage(m.id);
-        delete nodes[m.id];
-        render();
-        if (Z.us) Z.us.paintHead();
-      });
-      acts.appendChild(db);
-      meta.appendChild(acts);
-    }
     return meta;
   }
 
@@ -340,19 +328,10 @@
     var stack = U.el('div', 'msg-stack');
     var bubble;
 
-    if (m.kind === 'card') {
-      bubble = U.el('div', 'bubble bubble-card');
-      if (!animate) bubble.style.animation = 'none';
-      bubble.innerHTML =
-        '<div class="card-top"><span>' + (m.role === 'me' ? '我抽的' : '字卡') + '</span>' +
-        '<span class="card-tag">' + U.esc(m.tag || '其他') + '</span></div>' +
-        '<div class="card-body">' + quoteBlock(m.quote) +
-        '<p class="bubble-text">' + U.esc(m.text) + '</p></div>' +
-        '<div class="card-foot">' +
-        (m.role === 'ta' ? '<button class="mini-btn" data-act="redraw" title="换一张">↻ 重抽</button>' : '') +
-        '<button class="mini-btn" data-act="quote" title="引用">↩ 引用</button>' +
-        '<button class="mini-btn" data-act="del" title="删掉">删掉</button>' +
-        '</div>';
+    if (m.kind === 'card' || m.kind === 'combine') {
+      bubble = U.el('div', 'bubble');
+      bubble.innerHTML = quoteBlock(m.quote) +
+        '<span class="bubble-text">' + U.esc(m.text) + '</span>';
     } else if (m.kind === 'transfer') {
       bubble = U.el('div', 'bubble transfer-card');
       var dir = m.direction === 'ta' ? 'ta' : 'me';
@@ -375,8 +354,7 @@
           return '<p class="bubble-text">' + U.esc(t) + '</p>';
         }).join('') +
         '</div>' +
-        '<div class="card-foot"><button class="mini-btn" data-act="quote" title="引用">↩ 引用</button>' +
-        '<button class="mini-btn" data-act="del" title="删掉">删掉</button></div>';
+        '';
     } else if (m.kind === 'decide') {
       bubble = U.el('div', 'bubble decide-bubble');
       var opts = (m.options || []).map(function (o) { return '<span>' + U.esc(o) + '</span>'; }).join('');
@@ -391,7 +369,7 @@
       bubble.innerHTML =
         '<div class="card-top"><span>TA 的决定</span><span class="card-tag">选择</span></div>' +
         '<div class="card-body"><p class="dc-picked">' + U.esc(m.text) + '</p></div>' +
-        '<div class="card-foot"><button class="mini-btn" data-act="del" title="删掉">删掉</button></div>';
+        '';
     } else if (m.kind === 'image') {
       bubble = U.el('div', 'bubble image-bubble');
       bubble.innerHTML = '<img src="' + U.esc(m.text) + '" alt="表情包" loading="lazy" />';
@@ -576,6 +554,7 @@
       if (cards.length >= 2) {
         return S.addMessage({
           role: 'ta', kind: 'combine',
+          text: joinCards(cards.map(function (x) { return x.text; })),
           texts: cards.map(function (x) { return x.text; }),
           tag: cards[0].tag,
           quote: maybeQuote()
@@ -595,6 +574,21 @@
       role: 'ta', kind: 'card', text: card.text, tag: card.tag, cardId: card.id,
       quote: maybeQuote()
     });
+  }
+
+  function joinCards(list) {
+    var seps = ['，', '。', ' ', '；', '——', '……'];
+    var out = '';
+    list.forEach(function (t, i) {
+      t = String(t).trim();
+      if (!t) return;
+      if (!out) { out = t; return; }
+      t = t.replace(/[。！？，；、…~～]+$/, '');
+      out = out.replace(/[。！？，；、…~～]+$/, '');
+      out += seps[Math.floor(Math.random() * seps.length)] + t;
+    });
+    if (out && !/[。！？…，；、,.!?~～"」』]$/.test(out)) out += '。';
+    return out;
   }
 
   function pickNote() {
@@ -634,7 +628,7 @@
     var b = U.el('div', 'bubble typing-bubble');
     b.innerHTML = '<i></i><i></i><i></i>';
     stack.appendChild(b);
-    stack.appendChild(U.el('span', 'typing-hint', U.esc(S.s.profile.ta.name) + ' 正在挑一张字卡…'));
+    stack.appendChild(U.el('span', 'typing-hint', '对方正在输入…'));
     wrap.appendChild(stack);
     list.appendChild(wrap);
     typingNode = wrap;
@@ -643,6 +637,77 @@
 
   function hideTyping() {
     if (typingNode) { typingNode.remove(); typingNode = null; }
+  }
+
+  /* ---------------- 长按菜单 ---------------- */
+  function openMsgMenu(msg) {
+    menuMsg = msg;
+    var isTa = msg.role === 'ta';
+    var canQuote = S.s.config.quote !== false;
+    var canCopy = msg.kind !== 'image' && msg.kind !== 'pat';
+    var canRedraw = isTa && (msg.kind === 'card' || msg.kind === 'combine');
+    U.$('[data-mact="quote"]').hidden = !canQuote;
+    U.$('[data-mact="copy"]').hidden = !canCopy;
+    U.$('[data-mact="redraw"]').hidden = !canRedraw;
+    var menu = U.$('#msgMenu');
+    menu.hidden = false;
+  }
+
+  function closeMsgMenu() {
+    var menu = U.$('#msgMenu');
+    if (menu) menu.hidden = true;
+    menuMsg = null;
+  }
+
+  function doMenuAct(act) {
+    var msg = menuMsg;
+    if (!msg) { closeMsgMenu(); return; }
+    if (act === 'quote') { setQuote(msg); closeMsgMenu(); return; }
+    if (act === 'copy') {
+      var text = msg.text || '';
+      if (navigator.clipboard && text) {
+        navigator.clipboard.writeText(text).then(function () { U.toast('复制了'); });
+      }
+      closeMsgMenu();
+      return;
+    }
+    if (act === 'redraw') { redrawMessage(msg); closeMsgMenu(); return; }
+    if (act === 'del') {
+      S.removeMessage(msg.id);
+      delete nodes[msg.id];
+      render();
+      if (Z.home) Z.home.render();
+      closeMsgMenu();
+      U.toast('删掉了');
+    }
+  }
+
+  function redrawMessage(msg) {
+    var c = S.s.config;
+    if (msg.kind === 'combine') {
+      var lo = Math.max(2, Number(c.combineMin) || 2);
+      var hi = Math.max(lo, Number(c.combineMax) || lo);
+      var cards = S.pickN('ta', randInt(lo, hi));
+      if (cards.length < 2) return;
+      msg.text = joinCards(cards.map(function (x) { return x.text; }));
+      msg.texts = cards.map(function (x) { return x.text; });
+      msg.tag = cards[0].tag;
+    } else {
+      var card = S.pick('ta');
+      if (!card) return;
+      msg.text = card.text;
+      msg.tag = card.tag;
+      msg.cardId = card.id;
+    }
+    S.save();
+    var node = nodes[msg.id];
+    if (node) {
+      var t = node.querySelector('.bubble-text');
+      if (t) t.textContent = msg.text;
+      var tag = node.querySelector('.card-tag');
+      if (tag) tag.textContent = msg.tag || '';
+    }
+    U.toast('换了一条');
   }
 
   /* ---------------- 做决定（以卡片形式发出去） ---------------- */
@@ -778,7 +843,7 @@
     var msg = S.s.messages.find(function (m) { return m.id === wrap.dataset.id; });
     if (!msg) return;
     clearPress();
-    pressTimer = setTimeout(function () { setQuote(msg); }, 520);
+    pressTimer = setTimeout(function () { openMsgMenu(msg); }, 480);
   }
 
   function clearPress() {
@@ -791,7 +856,7 @@
     var wrap = bubble.closest('[data-id]');
     if (!wrap) return;
     var msg = S.s.messages.find(function (m) { return m.id === wrap.dataset.id; });
-    if (msg && S.s.config.quote) setQuote(msg);
+    if (msg) openMsgMenu(msg);
   }
 
   function onStarterClick(e) {

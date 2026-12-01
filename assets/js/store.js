@@ -37,6 +37,7 @@
       dailyLines: [],          // 自定义今日一句
       wallFit: 'contain',      // cover | contain
       material: 'paper',       // paper | frost | glass
+      fontScale: 1,            // 页面字号倍数
       cardBg: '',              // 首页关系卡底色
       momentCover: '',         // 朋友圈封面
       homeWall: '',            // 主页壁纸（dataURL）

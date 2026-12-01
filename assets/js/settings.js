@@ -73,6 +73,8 @@
     U.$('#setCalm').checked = !!S.s.calm;
     U.$('#setWallDim').value = c.wallDim == null ? 35 : c.wallDim;
     U.$('#setCardBg').value = c.cardBg || '#fffaf1';
+    U.$('#setFontScale').value = Math.round((c.fontScale || 1) * 100);
+    U.$('#fontScaleOut').textContent = Math.round((c.fontScale || 1) * 100) + '%';
     U.$$('#wallFitSeg .seg-btn').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.fit === (c.wallFit || 'contain'));
     });
@@ -421,6 +423,14 @@
       });
     });
 
+    U.$('#setFontScale').addEventListener('input', function (e) {
+      var v = Math.max(80, Math.min(130, Number(e.target.value) || 100));
+      S.s.config.fontScale = v / 100;
+      U.$('#fontScaleOut').textContent = v + '%';
+      document.documentElement.style.setProperty('--fs', String(v / 100));
+      S.save();
+    });
+
     U.$('#setCardBg').addEventListener('input', function (e) {
       S.s.config.cardBg = e.target.value;
       S.save();
@@ -501,6 +511,7 @@
     document.body.classList.toggle('no-serif', S.s.serif === false);
     document.body.classList.toggle('calm', !!S.s.calm);
     document.body.classList.toggle('no-stamp', S.s.config.stamp === false);
+    document.documentElement.style.setProperty('--fs', String(S.s.config.fontScale || 1));
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var map = { cream: '#f7f0e2', rose: '#f9efe9', night: '#221d19' };
