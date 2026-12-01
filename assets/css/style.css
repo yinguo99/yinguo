@@ -29,6 +29,7 @@
   --shadow-pop: 0 18px 50px -20px rgba(50, 35, 15, .45), 0 2px 0 #e2d3b8;
 
   --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+  --card-font: var(--serif);
   --sans:  "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --hand:  "Xingkai SC", "Kaiti SC", "STKaiti", "KaiTi", var(--serif);
 
@@ -105,10 +106,7 @@ body {
   overscroll-behavior: none;
 }
 
-body.serif-card .card-text,
-body.serif-card .bubble-card .bubble-text,
-body.serif-card .us-title,
-body.serif-card .call-name { font-family: var(--serif); }
+body.no-serif { --card-font: var(--sans); }
 
 h1, h2, h3, h4, p, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -311,7 +309,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .view.is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
 /* ---------- 6. 聊天 ---------- */
-.chat-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+.chat-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 20px);
+}
 
 .chat-inner { min-height: 100%; justify-content: flex-end; }
 .chat-inner.is-empty { justify-content: center; }
@@ -346,7 +348,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   word-break: break-word; white-space: pre-wrap;
   box-shadow: var(--shadow-sm);
 }
-.bubble-text { font-family: var(--serif); font-size: 16px; line-height: 1.75; letter-spacing: .01em; }
+.bubble-text { font-family: var(--card-font); font-size: 16px; line-height: 1.75; letter-spacing: .01em; }
 
 .msg.ta .bubble {
   background: var(--paper-2);
@@ -392,7 +394,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   letter-spacing: .08em; font-weight: 700; text-transform: none;
 }
 .card-body { padding: 6px 16px 12px; }
-.bubble-card .bubble-text { font-family: var(--serif); font-size: 19px; line-height: 1.72; }
+.bubble-card .bubble-text { font-family: var(--card-font); font-size: 19px; line-height: 1.72; }
 .card-foot {
   display: flex; align-items: center; gap: 4px;
   padding: 0 10px 9px;
@@ -537,7 +539,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .picker-item {
   display: block; width: 100%; text-align: left;
   padding: 9px 11px; border-radius: 9px;
-  font-family: var(--serif); font-size: 14.5px;
+  font-family: var(--card-font); font-size: 14.5px;
   transition: background .16s;
 }
 .picker-item:hover { background: var(--paper-3); }
@@ -679,7 +681,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   z-index: 2;
 }
 .lib-text {
-  font-family: var(--serif); font-size: 16px; line-height: 1.75;
+  font-family: var(--card-font); font-size: 16px; line-height: 1.75;
   flex: 1; word-break: break-word;
 }
 .lib-meta {
@@ -769,7 +771,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .sheet-date { font-size: 11px; color: var(--ink-faint); margin-top: 4px; }
 .sheet-body { margin: 20px 0 26px; }
 .sheet-body p {
-  font-family: var(--serif); font-size: 15.5px; line-height: 32px;
+  font-family: var(--card-font); font-size: 15.5px; line-height: 32px;
   white-space: pre-wrap; word-break: break-word;
 }
 .sheet-placeholder { color: var(--ink-faint); font-family: var(--sans) !important; font-size: 13px !important; line-height: 2 !important; }
@@ -784,7 +786,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   background: var(--kraft);
   border-radius: 3px 10px 3px 10px;
   border-left: 3px solid var(--accent-2);
-  font-family: var(--serif); font-size: 15px; line-height: 1.7;
+  font-family: var(--card-font); font-size: 15px; line-height: 1.7;
   animation: fadeUp .45s var(--ease) both;
 }
 .sheet-foot {
@@ -829,7 +831,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px;
 }
 .call-said p {
-  font-family: var(--serif); font-size: 15px; line-height: 1.65;
+  font-family: var(--card-font); font-size: 15px; line-height: 1.65;
   padding: 8px 12px; border-radius: 10px;
   background: var(--paper-3);
   animation: fadeUp .4s var(--ease) both;
@@ -931,7 +933,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   color: var(--ink-soft); margin-bottom: 10px;
 }
 .daily-quote {
-  font-family: var(--serif); font-size: 17px; line-height: 1.9;
+  font-family: var(--card-font); font-size: 17px; line-height: 1.9;
   padding-left: 12px; border-left: 2px solid var(--accent-soft);
   animation: fadeUp .5s var(--ease) both;
 }
@@ -1313,7 +1315,7 @@ body.calm *, body.calm *::before, body.calm *::after {
   color: var(--accent); background: var(--accent-soft);
   padding: 1px 7px; border-radius: 20px; margin-bottom: 4px;
 }
-.recent-card p { font-family: var(--serif); font-size: 14px; line-height: 1.65; }
+.recent-card p { font-family: var(--card-font); font-size: 14px; line-height: 1.65; }
 
 /* ---------- 19. 手机端 toast 抬高，别盖住输入框 ---------- */
 @media (max-width: 900px) {

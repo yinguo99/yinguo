@@ -199,9 +199,9 @@
   ];
 
   var THEMES = [
-    { id: 'cream', name: '奶油', dots: ['#f7f0e2', '#fffaf1', '#c47a6e'] },
-    { id: 'rose', name: '豆沙', dots: ['#f9efe9', '#fffaf7', '#b96a6a'] },
-    { id: 'night', name: '夜灯', dots: ['#221d19', '#2c2521', '#d99a86'] }
+    { id: 'cream', name: '奶油', bg: '#fffaf1', dots: ['#c47a6e', '#f1e2c7', '#f7f0e2'] },
+    { id: 'rose', name: '豆沙', bg: '#fffaf7', dots: ['#b96a6a', '#f3e0d4', '#f9efe9'] },
+    { id: 'night', name: '夜灯', bg: '#2c2521', dots: ['#d99a86', '#3a2f27', '#221d19'] }
   ];
 
   var LEVELS = [

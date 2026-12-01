@@ -95,6 +95,8 @@
     D.themes.forEach(function (t) {
       var b = U.el('button', 'theme-swatch' + (S.s.theme === t.id ? ' is-active' : ''));
       b.dataset.theme = t.id;
+      b.style.background = t.bg || t.dots[1];
+      b.style.color = t.id === 'night' ? '#ece0cd' : '#3c342c';
       b.innerHTML = '<span class="theme-dots">' + t.dots.map(function (c) {
         return '<i style="background:' + c + '"></i>';
       }).join('') + '</span>' + U.esc(t.name);
@@ -110,7 +112,7 @@
 
   function applyLook() {
     document.documentElement.setAttribute('data-theme', S.s.theme || 'cream');
-    document.body.classList.toggle('serif-card', S.s.serif !== false);
+    document.body.classList.toggle('no-serif', S.s.serif === false);
     document.body.classList.toggle('calm', !!S.s.calm);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {

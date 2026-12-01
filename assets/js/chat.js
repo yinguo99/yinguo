@@ -192,8 +192,9 @@
     return wrap;
   }
 
-  function starIcon() {
-    return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px"><path d="M12 3.6 14.7 9l6 .9-4.3 4.2 1 5.9L12 17.2 6.6 20l1-5.9L3.3 9.9l6-.9z"/></svg>';
+  function starIcon(filled) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;' +
+      (filled ? 'fill:currentColor' : '') + '"><path d="M12 3.6 14.7 9l6 .9-4.3 4.2 1 5.9L12 17.2 6.6 20l1-5.9L3.3 9.9l6-.9z"/></svg>';
   }
 
   function applyRuns() {
@@ -211,7 +212,7 @@
     var b = node.querySelector('[data-act="fav"]');
     if (!b) return;
     b.classList.toggle('is-on', !!on);
-    b.innerHTML = starIcon() + (on ? ' 已收藏' : ' 收藏');
+    b.innerHTML = starIcon(!!on) + (on ? ' 已收藏' : ' 收藏');
   }
 
   function scrollDown(instant) {
