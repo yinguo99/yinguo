@@ -347,6 +347,21 @@
         '<button class="mini-btn" data-act="quote" title="引用">↩ 引用</button>' +
         '<button class="mini-btn" data-act="del" title="删掉">删掉</button>' +
         '</div>';
+    } else if (m.kind === 'decide') {
+      bubble = U.el('div', 'bubble decide-bubble');
+      var opts = (m.options || []).map(function (o) { return '<span>' + U.esc(o) + '</span>'; }).join('');
+      bubble.innerHTML =
+        '<div class="decide-card">' +
+        '<p class="dc-label">帮我做个决定</p>' +
+        (m.mode === 'yesno' ? '<p class="dc-q">是，还是不是？</p>' : '<div class="dc-opts">' + opts + '</div>') +
+        '<p class="dc-hint">让 TA 选</p>' +
+        '</div>';
+    } else if (m.kind === 'decision') {
+      bubble = U.el('div', 'bubble bubble-card decision-card');
+      bubble.innerHTML =
+        '<div class="card-top"><span>TA 的决定</span><span class="card-tag">选择</span></div>' +
+        '<div class="card-body"><p class="dc-picked">' + U.esc(m.text) + '</p></div>' +
+        '<div class="card-foot"><button class="mini-btn" data-act="del" title="删掉">删掉</button></div>';
     } else if (m.kind === 'image') {
       bubble = U.el('div', 'bubble image-bubble');
       bubble.innerHTML = '<img src="' + U.esc(m.text) + '" alt="表情包" loading="lazy" />';
@@ -459,6 +474,14 @@
       S.s.config.lastActiveMsg = Date.now();
       if (Z.us) Z.us.paintHead();
 
+      // 这一条只拍一拍，不说话
+      var patOnly = Number(S.s.config.patReplyChance) || 0;
+      if (patOnly > 0 && Math.random() * 100 < patOnly) {
+        busy = false;
+        pat('ta');
+        return;
+      }
+
       // 偶尔让 TA 甩一张表情包
       if ((S.s.stickers || []).length && Math.random() < 0.1) {
         var st = S.s.stickers[Math.floor(Math.random() * S.s.stickers.length)];
@@ -512,6 +535,43 @@
 
   function hideTyping() {
     if (typingNode) { typingNode.remove(); typingNode = null; }
+  }
+
+  /* ---------------- 做决定（以卡片形式发出去） ---------------- */
+  function sendDecision(options, mode) {
+    options = (options || []).slice();
+    if (options.length < 2) return;
+    var m = S.addMessage({
+      role: 'me', kind: 'decide',
+      text: mode === 'yesno' ? '是，还是不是？' : '帮我选一个。',
+      options: options, mode: mode, read: false
+    });
+    append(m);
+    scrollDown();
+    scheduleRead(m);
+
+    var showed = false;
+    if (!busy) { busy = true; showed = true; showTyping(); }
+    setTimeout(function () {
+      if (showed) hideTyping();
+      S.markMyRead();
+      var pick = options[Math.floor(Math.random() * options.length)];
+      var r = S.addMessage({
+        role: 'ta', kind: 'decision', text: pick,
+        tag: mode === 'yesno' ? '是 / 否' : '选择'
+      });
+      append(r);
+      scrollDown();
+      refreshReceipts();
+      S.s.decisions.unshift({
+        id: S.uid('d'), ts: Date.now(), mode: mode,
+        options: options, result: pick
+      });
+      if (S.s.decisions.length > 20) S.s.decisions = S.s.decisions.slice(0, 20);
+      S.save();
+      if (showed) busy = false;
+      if (Z.tools && Z.tools.refreshHistory) Z.tools.refreshHistory();
+    }, 1300);
   }
 
   /* ---------------- 拍一拍 ---------------- */
@@ -691,6 +751,7 @@
     scrollDown: scrollDown,
     openPickerForMe: openPickerForMe,
     pat: pat,
+    sendDecision: sendDecision,
     receiveProactive: receiveProactive,
     buildStickerGrid: buildStickerGrid,
     setQuote: setQuote,

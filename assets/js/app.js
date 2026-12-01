@@ -14,9 +14,13 @@
   function route(name, push) {
     if (!name) name = 'chat';
     if (!document.getElementById('view-' + name)) name = 'chat';
+    var leavingCalls = current === 'calls' && name !== 'calls' && Z.calls && Z.calls.isBusy();
     current = name;
 
     U.$$('.view').forEach(function (v) { v.classList.toggle('is-active', v.dataset.view === name); });
+
+    if (leavingCalls && !Z.calls.isMinimized()) Z.calls.minimize();
+    if (name === 'calls' && Z.calls && Z.calls.isMinimized()) Z.calls.restore();
     U.$$('.nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
     U.$$('.tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
 
@@ -26,6 +30,7 @@
     }
     if (name === 'cards' && (!rendered.cards || true)) Z.library.render();
     if (name === 'letters') Z.letters.render();
+    if (name === 'moments') Z.moments.enter();
     if (name === 'calls') Z.calls.render();
     if (name === 'us') Z.us.render();
 
@@ -193,12 +198,14 @@
     var c = S.s.config;
     var now = Date.now();
 
-    if (c.activeMsgEvery > 0 && now - lastMsgTs() >= c.activeMsgEvery * 60000) {
+    if (c.activeMsgEvery > 0 && now - lastMsgTs() >= c.activeMsgEvery * 3600000) {
       if (Z.chat.receiveProactive()) {
         c.lastActiveMsg = now;
         S.save();
       }
     }
+    if (Z.moments && Z.moments.maybePost) Z.moments.maybePost();
+
     if (c.activeLetterEvery > 0 && now - lastTaLetterTs() >= c.activeLetterEvery * 3600000) {
       if (Z.letters.receiveFromTa()) {
         c.lastActiveLetter = now;
@@ -215,8 +222,9 @@
     if (U.openStack.length) return;
     if (U.$('#incoming').hidden === false) return;
     if (Z.calls.isBusy && Z.calls.isBusy()) return;
-    if (Date.now() - (c.lastCall || 0) < 3 * 3600000) return;
-    if (Math.random() * 100 >= c.callChance) return;
+    if (Date.now() - (c.lastCall || 0) < 1 * 3600000) return;
+    // 每小时 c.callChance%：每 10 分钟掷一次，概率除以 6
+    if (Math.random() * 100 >= c.callChance / 6) return;
     U.$('#incoming').hidden = false;
     S.s.config.lastCall = Date.now();
     S.save();
@@ -257,6 +265,7 @@
     Z.calls.init();
     Z.us.init();
     Z.tools.init();
+    Z.moments.init();
 
     U.paintAvatars();
     U.paintNames();
@@ -275,7 +284,8 @@
     clearInterval(ticker);
     ticker = setInterval(tick, 30000);
     setTimeout(tick, 12000);
-    setTimeout(maybeIncomingCall, 25000 + Math.random() * 60000);
+    setTimeout(maybeIncomingCall, 90000 + Math.random() * 120000);
+    setInterval(maybeIncomingCall, 600000);
 
     // 手机端长按头像换名字的小提示
     if (window.innerWidth < 900) {

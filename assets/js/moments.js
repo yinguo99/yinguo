@@ -1,0 +1,263 @@
+/* ============================================================
+   moments.js — 朋友圈
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var Z = global.Z, S = Z.store, U = Z.ui, D = Z.DATA;
+  var feed, empty, pendingImage = null;
+
+  function init() {
+    feed = U.$('#momentFeed');
+    empty = U.$('#momentsEmpty');
+
+    U.$('#btnPost').addEventListener('click', openPost);
+    U.$$('#modalPost [data-close]').forEach(function (b) {
+      b.addEventListener('click', function () { U.closeModal('modalPost'); });
+    });
+    U.$('#postSend').addEventListener('click', sendPost);
+    U.$('#postImageBtn').addEventListener('click', pickImage);
+    U.$('#postImageClear').addEventListener('click', clearImage);
+
+    feed.addEventListener('click', onFeedClick);
+    feed.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.matches('.comment-box input')) {
+        var box = e.target.closest('.comment-box');
+        addComment(box.closest('.moment').dataset.id, e.target.value);
+        e.preventDefault();
+      }
+    });
+
+    render();
+  }
+
+  /* ---------- 进入页面 ---------- */
+  function enter() {
+    maybePost();
+    S.s.momentSeen = Date.now();
+    S.save();
+    render();
+  }
+
+  function maybePost() {
+    var taMoments = S.s.moments.filter(function (m) { return m.role === 'ta'; });
+    var last = 0;
+    taMoments.forEach(function (m) { if (m.ts > last) last = m.ts; });
+    var gap = 5 * 3600000;
+    if (last && Date.now() - last < gap) return;
+    var first = !taMoments.length;
+
+    var used = {};
+    S.s.moments.forEach(function (m) { if (m.role === 'ta') used[m.text] = 1; });
+    var pool = D.moments.filter(function (t) { return !used[t]; });
+    if (!pool.length) pool = D.moments;
+    var text = pool[Math.floor(Math.random() * pool.length)];
+
+    S.s.moments.push({
+      id: S.uid('mo'), role: 'ta', text: text,
+      ts: Date.now() - (first ? (20 + Math.random() * 160) * 60000 : Math.random() * 120000),
+      likes: [], comments: []
+    });
+    S.save();
+    paintBadge();
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render() {
+    if (!feed) return;
+    var list = (S.s.moments || []).slice().sort(function (a, b) { return b.ts - a.ts; });
+    empty.hidden = list.length > 0;
+    feed.innerHTML = '';
+    list.forEach(function (m) { feed.appendChild(node(m)); });
+    paintBadge();
+  }
+
+  function nameOf(role) {
+    return role === 'me' ? (S.s.profile.me.name || '我') : (S.s.profile.ta.name || 'TA');
+  }
+
+  function node(m) {
+    var isMe = m.role === 'me';
+    var likes = m.likes || [];
+    var liked = likes.indexOf('me') > -1;
+    var wrap = U.el('article', 'moment');
+    wrap.dataset.id = m.id;
+    wrap.innerHTML =
+      '<span class="avatar avatar-md" data-avatar="' + (isMe ? 'me' : 'ta') + '"></span>' +
+      '<div class="moment-body">' +
+        '<div class="moment-head"><b>' + U.esc(nameOf(m.role)) + '</b>' +
+        '<time>' + U.esc(U.relTime(m.ts)) + '</time>' +
+        (isMe ? '<button class="moment-del" data-del title="删掉">✕</button>' : '') + '</div>' +
+        (m.text ? '<p class="moment-text">' + U.esc(m.text) + '</p>' : '') +
+        (m.image ? '<img class="moment-img" src="' + U.esc(m.image) + '" alt="配图" loading="lazy" />' : '') +
+        '<div class="moment-acts">' +
+          '<button class="mact' + (liked ? ' is-on' : '') + '" data-like>♥ ' +
+            (likes.length ? '<em>' + likes.length + '</em>' : '赞') + '</button>' +
+          '<button class="mact" data-comment>评论</button>' +
+        '</div>' +
+        ((m.comments || []).length
+          ? '<div class="moment-comments">' + m.comments.map(function (c) {
+              return '<p><b>' + U.esc(nameOf(c.role)) + '</b>：' + U.esc(c.text) + '</p>';
+            }).join('') + '</div>'
+          : '') +
+        '<div class="comment-box" hidden><input maxlength="120" placeholder="说一句…" />' +
+        '<button class="mini-btn" data-send>发送</button></div>' +
+      '</div>';
+
+    var av = wrap.querySelector('[data-avatar]');
+    av.style.backgroundImage = 'url("' + U.avatarFor(isMe ? 'me' : 'ta') + '")';
+    return wrap;
+  }
+
+  function paintBadge() {
+    var el = U.$('#badgeMoments');
+    if (!el) return;
+    var seen = S.s.momentSeen || 0;
+    var n = (S.s.moments || []).filter(function (m) {
+      return m.role === 'ta' && m.ts > seen;
+    }).length;
+    el.textContent = n ? String(n) : '';
+  }
+
+  /* ---------- 交互 ---------- */
+  function find(id) {
+    return (S.s.moments || []).find(function (m) { return m.id === id; });
+  }
+
+  function onFeedClick(e) {
+    var wrap = e.target.closest('.moment');
+    if (!wrap) return;
+    var m = find(wrap.dataset.id);
+    if (!m) return;
+
+    if (e.target.closest('[data-like]')) {
+      m.likes = m.likes || [];
+      var i = m.likes.indexOf('me');
+      if (i > -1) m.likes.splice(i, 1); else m.likes.push('me');
+      S.save();
+      render();
+      return;
+    }
+    if (e.target.closest('[data-comment]')) {
+      var box = wrap.querySelector('.comment-box');
+      box.hidden = !box.hidden;
+      if (!box.hidden) box.querySelector('input').focus();
+      return;
+    }
+    if (e.target.closest('[data-send]')) {
+      var input = wrap.querySelector('.comment-box input');
+      addComment(m.id, input.value);
+      return;
+    }
+    if (e.target.closest('[data-del]')) {
+      if (!confirm('删掉这条朋友圈？')) return;
+      S.s.moments = S.s.moments.filter(function (x) { return x.id !== m.id; });
+      S.save();
+      render();
+      U.toast('删掉了');
+    }
+  }
+
+  function addComment(id, text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var m = find(id);
+    if (!m) return;
+    m.comments = m.comments || [];
+    m.comments.push({ id: S.uid('cm'), role: 'me', text: text.slice(0, 120), ts: Date.now() });
+    S.save();
+    render();
+    U.toast('评论好了');
+  }
+
+  /* ---------- 发一条 ---------- */
+  function openPost() {
+    pendingImage = null;
+    U.$('#postText').value = '';
+    U.$('#postImagePreview').hidden = true;
+    U.$('#postImagePreview').src = '';
+    U.$('#postImageClear').hidden = true;
+    U.openModal('modalPost');
+  }
+
+  function pickImage() {
+    var inp = document.getElementById('postImagePick');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.id = 'postImagePick';
+      inp.hidden = true;
+      document.body.appendChild(inp);
+      inp.addEventListener('change', async function () {
+        var f = inp.files && inp.files[0];
+        inp.value = '';
+        if (!f) return;
+        try {
+          pendingImage = await U.readImage(f, 720);
+          var img = U.$('#postImagePreview');
+          img.src = pendingImage;
+          img.hidden = false;
+          U.$('#postImageClear').hidden = false;
+        } catch (e) {
+          U.toast('这张图读不了');
+        }
+      });
+    }
+    inp.click();
+  }
+
+  function clearImage() {
+    pendingImage = null;
+    U.$('#postImagePreview').hidden = true;
+    U.$('#postImagePreview').src = '';
+    U.$('#postImageClear').hidden = true;
+  }
+
+  function sendPost() {
+    var text = U.$('#postText').value.trim();
+    if (!text && !pendingImage) { U.toast('写点什么，或者配张图'); return; }
+    var m = {
+      id: S.uid('mo'), role: 'me', text: text, image: pendingImage || '',
+      ts: Date.now(), likes: [], comments: []
+    };
+    S.s.moments.push(m);
+    S.save();
+    U.closeModal('modalPost');
+    if (Z.app) Z.app.route('moments');
+    render();
+    U.toast('发出去了');
+    taReacts(m.id);
+  }
+
+  function taReacts(id) {
+    var ta = S.s.profile.ta.name || 'TA';
+    setTimeout(function () {
+      var m = find(id);
+      if (!m) return;
+      m.likes = m.likes || [];
+      if (m.likes.indexOf('ta') === -1) m.likes.push('ta');
+      S.save();
+      render();
+    }, 4000 + Math.random() * 6000);
+
+    setTimeout(function () {
+      var m = find(id);
+      if (!m) return;
+      m.comments = m.comments || [];
+      m.comments.push({
+        id: S.uid('cm'), role: 'ta',
+        text: D.momentComments[Math.floor(Math.random() * D.momentComments.length)],
+        ts: Date.now()
+      });
+      S.save();
+      render();
+      U.toast(ta + ' 评论了你的朋友圈');
+    }, 18000 + Math.random() * 14000);
+  }
+
+  Z.moments = {
+    init: init, render: render, enter: enter, paintBadge: paintBadge,
+    maybePost: maybePost
+  };
+})(window);

@@ -146,9 +146,13 @@
     U.$('#setReceipt').checked = c.readReceipt !== false;
     U.$('#setQuote').checked = c.quote !== false;
     U.$('#setActiveMsg').value = String(c.activeMsgEvery || 0);
+    U.$('#activeMsgOut').textContent = fmtHours(c.activeMsgEvery);
     U.$('#setActiveLetter').value = String(c.activeLetterEvery || 0);
+    U.$('#activeLetterOut').textContent = fmtHours(c.activeLetterEvery);
     U.$('#setCallChance').value = String(c.callChance || 0);
     U.$('#callChanceOut').textContent = (c.callChance || 0) + '%';
+    U.$('#setPatReply').value = String(c.patReplyChance == null ? 10 : c.patReplyChance);
+    U.$('#patReplyOut').textContent = (c.patReplyChance == null ? 10 : c.patReplyChance) + '%';
     U.$('#setPatChance').value = String(c.patChance || 0);
     U.$('#patChanceOut').textContent = (c.patChance || 0) + '%';
     U.$('#setPatPresets').value = (c.patPresets || []).join('\n');
@@ -161,6 +165,13 @@
     buildThemes();
     U.paintAvatars();
     U.openModal('modalSettings');
+  }
+
+  function fmtHours(h) {
+    h = Number(h) || 0;
+    if (!h) return '关闭';
+    if (h < 1) return Math.round(h * 60) + ' 分钟';
+    return (h % 1 ? h.toFixed(1) : h) + ' 小时';
   }
 
   function bindSocial() {
@@ -176,11 +187,20 @@
     U.$('#setQuote').addEventListener('change', function (e) {
       c().quote = e.target.checked; persist();
     });
-    U.$('#setActiveMsg').addEventListener('change', function (e) {
-      c().activeMsgEvery = Number(e.target.value) || 0; persist();
+    U.$('#setActiveMsg').addEventListener('input', function (e) {
+      c().activeMsgEvery = Number(e.target.value) || 0;
+      U.$('#activeMsgOut').textContent = fmtHours(c().activeMsgEvery);
+      persist();
     });
-    U.$('#setActiveLetter').addEventListener('change', function (e) {
-      c().activeLetterEvery = Number(e.target.value) || 0; persist();
+    U.$('#setActiveLetter').addEventListener('input', function (e) {
+      c().activeLetterEvery = Number(e.target.value) || 0;
+      U.$('#activeLetterOut').textContent = fmtHours(c().activeLetterEvery);
+      persist();
+    });
+    U.$('#setPatReply').addEventListener('input', function (e) {
+      c().patReplyChance = Number(e.target.value) || 0;
+      U.$('#patReplyOut').textContent = c().patReplyChance + '%';
+      persist();
     });
     U.$('#setCallChance').addEventListener('input', function (e) {
       c().callChance = Number(e.target.value) || 0;

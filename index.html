@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest" />
+<link rel="manifest" href="manifest.webmanifest?v=1.3.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css" />
+<link rel="stylesheet" href="assets/css/style.css?v=1.3.0" />
 </head>
 <body>
 
@@ -91,6 +91,10 @@
       <button class="nav-btn" data-view="letters">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
         <span>信箱</span><em class="nav-badge" id="badgeLetters">0</em>
+      </button>
+      <button class="nav-btn" data-view="moments">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="18.4" cy="5.8" r="1.8" fill="currentColor" stroke="none"/></svg>
+        <span>朋友圈</span><em class="nav-badge" id="badgeMoments">0</em>
       </button>
       <button class="nav-btn" data-view="calls">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 6.2c.5.5.6 1.3.1 1.9L7.7 9.9a12 12 0 0 0 6.4 6.4l1.8-1.4c.6-.5 1.4-.4 1.9.1l2.4 2.4c.6.6.6 1.5 0 2.1l-1.3 1.3c-.9.9-2.2 1.2-3.4.8C10.3 19.9 4.1 13.7 2.6 6.5c-.3-1.2 0-2.4.9-3.3l1.3-1.3c.6-.6 1.5-.6 2.1 0z"/></svg>
@@ -263,6 +267,22 @@
       </div>
     </section>
 
+    <!-- ---------- 朋友圈 ---------- -->
+    <section class="view" id="view-moments" data-view="moments">
+      <div class="view-head">
+        <div>
+          <h2>朋友圈</h2>
+          <p class="view-sub">TA 偶尔在这里说几句。</p>
+        </div>
+        <button class="btn solid" id="btnPost">✎ 发一条</button>
+      </div>
+      <div class="moment-feed" id="momentFeed"></div>
+      <div class="empty" id="momentsEmpty" hidden>
+        <span class="empty-seal">圈</span>
+        <p>还没有动态。你先发一条，TA 会看到的。</p>
+      </div>
+    </section>
+
     <!-- ---------- 通话 ---------- -->
     <section class="view" id="view-calls" data-view="calls">
       <div class="view-head">
@@ -279,7 +299,10 @@
           <p class="call-state" id="callState">正在接通…</p>
           <div class="wave" id="callWave" aria-hidden="true"></div>
           <div class="call-said" id="callSaid"></div>
-          <button class="btn danger" id="btnHangup">挂断</button>
+          <div class="call-actions">
+            <button class="btn ghost sm" id="btnMinimize">⤡ 缩到角落</button>
+            <button class="btn danger" id="btnHangup">挂断</button>
+          </div>
         </div>
       </div>
       <h3 class="section-title">通话记录</h3>
@@ -357,6 +380,9 @@
     <button class="tab" data-view="letters">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>信箱</span>
     </button>
+    <button class="tab" data-view="moments">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="18.4" cy="5.8" r="1.8" fill="currentColor" stroke="none"/></svg><span>朋友圈</span>
+    </button>
     <button class="tab" data-view="calls">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 6.2c.5.5.6 1.3.1 1.9L7.7 9.9a12 12 0 0 0 6.4 6.4l1.8-1.4c.6-.5 1.4-.4 1.9.1l2.4 2.4c.6.6.6 1.5 0 2.1l-1.3 1.3c-.9.9-2.2 1.2-3.4.8C10.3 19.9 4.1 13.7 2.6 6.5c-.3-1.2 0-2.4.9-3.3l1.3-1.3c.6-.6 1.5-.6 2.1 0z"/></svg><span>通话</span>
     </button>
@@ -419,30 +445,22 @@
         </div>
 
         <p class="field-label">TA 会主动找你</p>
-        <label class="field"><span>主动消息间隔</span>
-          <select id="setActiveMsg">
-            <option value="0">关闭</option>
-            <option value="5">每 5 分钟</option>
-            <option value="15">每 15 分钟</option>
-            <option value="30">每 30 分钟</option>
-            <option value="60">每 1 小时</option>
-            <option value="180">每 3 小时</option>
-          </select>
+        <label class="field"><span>主动消息间隔 <em id="activeMsgOut">关闭</em></span>
+          <div class="range-row"><input type="range" id="setActiveMsg" min="0" max="24" step="0.5" /></div>
         </label>
-        <label class="field"><span>主动写信间隔</span>
-          <select id="setActiveLetter">
-            <option value="0">关闭</option>
-            <option value="6">每 6 小时</option>
-            <option value="12">每 12 小时</option>
-            <option value="24">每天</option>
-            <option value="72">每 3 天</option>
-          </select>
+        <label class="field"><span>主动写信间隔 <em id="activeLetterOut">关闭</em></span>
+          <div class="range-row"><input type="range" id="setActiveLetter" min="0" max="72" step="1" /></div>
         </label>
-        <label class="field"><span>电话触发概率（每次打开页面）</span>
-          <div class="range-row"><input type="range" id="setCallChance" min="0" max="100" step="5" /><output id="callChanceOut">0%</output></div>
+        <label class="field"><span>来电概率（每小时）<em id="callChanceOut">0%</em></span>
+          <div class="range-row"><input type="range" id="setCallChance" min="0" max="100" step="5" /></div>
+          <span class="field-tip">页面开着的时候，每 10 分钟按这个概率掷一次（30% ≈ 每小时三成把握），打来之前至少隔 1 小时。</span>
         </label>
-        <label class="field"><span>TA 随机拍一拍的几率（每次回复后）</span>
-          <div class="range-row"><input type="range" id="setPatChance" min="0" max="100" step="5" /><output id="patChanceOut">0%</output></div>
+        <label class="field"><span>TA 这一条只回一个拍一拍 <em id="patReplyOut">10%</em></span>
+          <div class="range-row"><input type="range" id="setPatReply" min="0" max="100" step="5" /></div>
+          <span class="field-tip">本该抽字卡的那一下，改成只拍你一下，不说话。</span>
+        </label>
+        <label class="field"><span>回复之后，再顺手拍一下 <em id="patChanceOut">12%</em></span>
+          <div class="range-row"><input type="range" id="setPatChance" min="0" max="100" step="5" /></div>
         </label>
 
         <p class="field-label">拍一拍预设（一行一个，可以写「头」「肩膀」）</p>
@@ -514,7 +532,7 @@
     </header>
     <div class="modal-body">
       <p class="panel-note">一行一张卡。可以顺便带上分类，格式：<code>分类 | 内容</code>（不带竖线就归到「其他」）。</p>
-      <textarea id="importText" rows="10" placeholder="心动 | 你今天穿这件，我看了好几次。&#10;晚安 | 梦到我。&#10;只是随口一句也行。"></textarea>
+      <textarea id="importText" rows="1" placeholder="心动 | 你今天穿这件，我看了好几次。&#10;晚安 | 梦到我。&#10;只是随口一句也行。"></textarea>
       <div class="field-row">
         <p class="field-label">放给谁</p>
         <div class="seg sm" id="importOwnerSeg">
@@ -553,6 +571,40 @@
   </div>
 </div>
 
+<!-- 发一条朋友圈 -->
+<div class="modal" id="modalPost" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-post" role="dialog" aria-modal="true" aria-labelledby="postTitle">
+    <header class="modal-head">
+      <h3 id="postTitle">发一条</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body">
+      <label class="field"><span>说点什么</span><textarea id="postText" rows="4" maxlength="300" placeholder="今天想记一笔…"></textarea></label>
+      <div class="field">
+        <span>配图（可选）</span>
+        <div class="post-image-row">
+          <button class="btn ghost sm" id="postImageBtn" type="button">＋ 选一张</button>
+          <img id="postImagePreview" alt="" hidden />
+          <button class="mini-btn" id="postImageClear" type="button" hidden>去掉</button>
+        </div>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn solid" id="postSend">发出去</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 通话悬浮窗 -->
+<div class="call-mini" id="callMini" hidden>
+  <span class="avatar avatar-sm" data-avatar="ta"></span>
+  <span class="cm-timer" id="cmTimer">00:00</span>
+  <button class="cm-btn" id="cmRestore" title="回到通话">⤢</button>
+  <button class="cm-btn danger" id="cmHangup" title="挂断">✕</button>
+</div>
+
 <!-- 来电 -->
 <div class="incoming" id="incoming" hidden>
   <div class="incoming-inner">
@@ -589,8 +641,8 @@
           <span>选项（一行一个，2–8 个）</span>
           <textarea id="decideOptions" rows="4" placeholder="吃面&#10;吃饭&#10;都行，你定"></textarea>
         </label>
-        <button class="btn solid" id="decideRun">让 TA 替我决定</button>
-        <div class="decide-result" id="decideResult" hidden></div>
+        <button class="btn solid" id="decideRun">发到聊天里，让 TA 选</button>
+        <p class="panel-note tiny" style="margin-top:10px">发出去之后，TA 会在聊天里回你一张「决定」卡，不是轮盘动画。</p>
         <h4 class="mini-title">最近的决定</h4>
         <ul class="decide-history" id="decideHistory"></ul>
       </section>
@@ -642,16 +694,17 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js"></script>
-<script src="assets/js/store.js"></script>
-<script src="assets/js/ui.js"></script>
-<script src="assets/js/chat.js"></script>
-<script src="assets/js/library.js"></script>
-<script src="assets/js/letters.js"></script>
-<script src="assets/js/calls.js"></script>
-<script src="assets/js/us.js"></script>
-<script src="assets/js/settings.js"></script>
-<script src="assets/js/tools.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=1.3.0"></script>
+<script src="assets/js/store.js?v=1.3.0"></script>
+<script src="assets/js/ui.js?v=1.3.0"></script>
+<script src="assets/js/chat.js?v=1.3.0"></script>
+<script src="assets/js/library.js?v=1.3.0"></script>
+<script src="assets/js/letters.js?v=1.3.0"></script>
+<script src="assets/js/calls.js?v=1.3.0"></script>
+<script src="assets/js/us.js?v=1.3.0"></script>
+<script src="assets/js/settings.js?v=1.3.0"></script>
+<script src="assets/js/tools.js?v=1.3.0"></script>
+<script src="assets/js/moments.js?v=1.3.0"></script>
+<script src="assets/js/app.js?v=1.3.0"></script>
 </body>
 </html>

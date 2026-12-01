@@ -20,12 +20,14 @@
       quote: true,
       patChance: 12,
       patPresets: ['头', '肩膀', '脸', '手背'],
-      activeMsgEvery: 0,       // 分钟
-      activeLetterEvery: 0,    // 小时
-      callChance: 0,           // 每次打开页面 %
+      activeMsgEvery: 0,       // 小时（0 = 关）
+      activeLetterEvery: 0,    // 小时（0 = 关）
+      callChance: 0,           // 每小时来电话的概率 %
+      patReplyChance: 10,      // 这一条回复只拍一拍的概率 %
       lastCall: 0,
       lastActiveMsg: 0,
-      lastActiveLetter: 0
+      lastActiveLetter: 0,
+      _v: 2
     };
   }
 
@@ -57,10 +59,12 @@
       favorites: [],
       stickers: [],
       surveys: [],
+      moments: [],
       decisions: [],
       recent: [],
       days: [],
-      daily: {}
+      daily: {},
+      momentSeen: 0
     };
   }
 
@@ -72,10 +76,16 @@
     out.profile = Object.assign({ ta: base.profile.ta, me: base.profile.me, since: base.profile.since }, s.profile || {});
     out.profile.ta = Object.assign({ name: '他', sub: '在线 · 想你了', avatar: '', world: '' }, out.profile.ta);
     out.profile.me = Object.assign({ name: '我', avatar: '' }, out.profile.me);
-    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions'].forEach(function (k) {
+    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = base[k];
     });
-    out.config = Object.assign(defaultConfig(), s.config || {});
+    var oldCfg = s.config || {};
+    out.config = Object.assign(defaultConfig(), oldCfg);
+    // v1 的主动消息间隔是「分钟」，v2 改成「小时」
+    if (oldCfg._v !== 2) {
+      out.config.activeMsgEvery = Math.round(((Number(oldCfg.activeMsgEvery) || 0) / 60) * 2) / 2;
+      out.config._v = 2;
+    }
     if (!Array.isArray(out.config.patPresets) || !out.config.patPresets.length) {
       out.config.patPresets = defaultConfig().patPresets;
     }

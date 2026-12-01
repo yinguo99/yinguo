@@ -5,8 +5,9 @@
   'use strict';
 
   var Z = global.Z, S = Z.store, U = Z.ui;
-  var stage, stateEl, waveEl, saidEl, listEl, emptyEl;
+  var stage, stateEl, waveEl, saidEl, listEl, emptyEl, mini, cmTimer;
   var active = null; // {startedAt, timer, talkTimer, cards}
+  var minimized = false;
 
   function init() {
     stage = U.$('#callStage');
@@ -16,8 +17,17 @@
     listEl = U.$('#callList');
     emptyEl = U.$('#callsEmpty');
 
+    mini = U.$('#callMini');
+    cmTimer = U.$('#cmTimer');
+
     U.$('#btnCall').addEventListener('click', start);
     U.$('#btnHangup').addEventListener('click', hangup);
+    U.$('#btnMinimize').addEventListener('click', minimize);
+    U.$('#cmRestore').addEventListener('click', function () {
+      restore();
+      if (Z.app) Z.app.route('calls');
+    });
+    U.$('#cmHangup').addEventListener('click', hangup);
 
     // 波形
     for (var i = 0; i < 15; i++) waveEl.appendChild(U.el('i'));
@@ -27,6 +37,8 @@
   function start() {
     if (active) return;
     if (!S.poolFor('ta').length) { U.toast('TA 还没有字卡，先去字卡库写几张'); return; }
+    minimized = false;
+    if (mini) mini.hidden = true;
     stage.hidden = false;
     saidEl.innerHTML = '';
     waveEl.classList.add('is-idle');
@@ -50,7 +62,23 @@
 
   function tick() {
     if (!active || !active.startedAt) return;
-    stateEl.textContent = '通话中 · ' + U.dur(Math.floor((Date.now() - active.startedAt) / 1000));
+    var label = U.dur(Math.floor((Date.now() - active.startedAt) / 1000));
+    stateEl.textContent = '通话中 · ' + label;
+    if (cmTimer) cmTimer.textContent = label;
+  }
+
+  function minimize() {
+    if (!active) return;
+    minimized = true;
+    stage.hidden = true;
+    if (mini) mini.hidden = false;
+  }
+
+  function restore() {
+    if (!active) return;
+    minimized = false;
+    if (mini) mini.hidden = true;
+    stage.hidden = false;
   }
 
   function saySoon(delay) {
@@ -73,7 +101,9 @@
     clearInterval(active.talkTimer);
     var cards = active.cards.slice();
     active = null;
+    minimized = false;
     stage.hidden = true;
+    if (mini) mini.hidden = true;
     waveEl.classList.add('is-idle');
 
     if (secs > 0) {
@@ -109,6 +139,9 @@
     init: init,
     render: render,
     start: start,
+    minimize: minimize,
+    restore: restore,
+    isMinimized: function () { return !!active && minimized; },
     isBusy: function () { return !!active; }
   };
 })(window);

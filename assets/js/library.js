@@ -38,6 +38,7 @@
     });
     U.$('#emptyImport').addEventListener('click', openImport);
     U.$('#btnImport').addEventListener('click', openImport);
+    U.$('#importText').addEventListener('input', growImport);
     U.$('#btnExport').addEventListener('click', function () {
       U.downloadJSON('字卡-' + owner + '-' + S.dayKey() + '.json', S.exportCards(owner));
       U.toast('导出好了');
@@ -184,8 +185,15 @@
 
   /* ---------- 导入 ---------- */
   var importOwner = 'ta';
+  function growImport() {
+    var el = U.$('#importText');
+    el.style.height = 'auto';
+    el.style.height = Math.min(240, el.scrollHeight) + 'px';
+  }
+
   function openImport() {
     U.$('#importText').value = '';
+    growImport();
     importOwner = owner;
     U.$$('#importOwnerSeg .seg-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.owner === importOwner); });
     U.openModal('modalImport');

@@ -22,7 +22,6 @@
         decideMode = b.dataset.mode;
         U.$$('#decideMode .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
         U.$('#decideOptionsWrap').hidden = decideMode === 'yesno';
-        U.$('#decideResult').hidden = true;
       });
     });
 
@@ -75,35 +74,9 @@
       if (options.length > 8) { options = options.slice(0, 8); }
     }
 
-    var box = U.$('#decideResult');
-    box.hidden = false;
-    box.innerHTML = '<p class="dr-label">TA 正在想…</p><p class="dr-value" id="drValue">·</p>';
-    var val = U.$('#drValue');
-    var spin = setInterval(function () {
-      val.textContent = options[Math.floor(Math.random() * options.length)];
-    }, 70);
-
-    setTimeout(function () {
-      clearInterval(spin);
-      var pick = options[Math.floor(Math.random() * options.length)];
-      val.textContent = pick;
-      if (decideMode === 'yesno') {
-        val.className = 'dr-value ' + (pick === '是' ? 'yes' : 'no');
-      } else {
-        val.className = 'dr-value';
-      }
-      box.innerHTML = '<p class="dr-label">TA 的决定</p><p class="dr-value ' +
-        (decideMode === 'yesno' ? (pick === '是' ? 'yes' : 'no') : '') + '">' + U.esc(pick) + '</p>' +
-        '<p class="dr-sub">' + (decideMode === 'yesno' ? '就这样定了。' : '就这个，别纠结了。') + '</p>';
-
-      S.s.decisions.unshift({
-        id: S.uid('d'), ts: Date.now(), mode: decideMode,
-        options: options, result: pick
-      });
-      if (S.s.decisions.length > 20) S.s.decisions = S.s.decisions.slice(0, 20);
-      S.save();
-      renderDecideHistory();
-    }, 760);
+    U.closeModal('modalTools');
+    if (Z.app) Z.app.route('chat');
+    Z.chat.sendDecision(options, decideMode);
   }
 
   function renderDecideHistory() {
@@ -118,7 +91,7 @@
       var label = (d2.getMonth() + 1) + '.' + d2.getDate();
       var opts = d.mode === 'yesno' ? '是 / 否' : d.options.join(' / ');
       return '<li><time>' + label + '</time><span>' + U.esc(opts) +
-        ' → <b>' + U.esc(d.result) + '</b></span></li>';
+        ' · <b>' + U.esc(d.result) + '</b></span></li>';
     }).join('');
   }
 
@@ -260,5 +233,5 @@
     renderSurveyList();
   }
 
-  Z.tools = { init: init, open: open };
+  Z.tools = { init: init, open: open, refreshHistory: renderDecideHistory };
 })(window);
