@@ -8,6 +8,7 @@
   var current = 'chat';
   var rendered = {};
   var splashHTML = '';
+  var ticker = null;
   var splashTimer = null;
 
   function route(name, push) {
@@ -148,13 +149,20 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (U.openStack.length) { U.closeTop(); return; }
-        U.$('#stickerTray').hidden = true;
+        U.$('#attachPanel').hidden = true;
         U.$('#cardPicker').hidden = true;
       }
     });
 
     U.$('#btnFavorites').addEventListener('click', function () { renderFav(); U.openModal('modalFav'); });
     U.$('#btnQuickSettings').addEventListener('click', function () { Z.settings.open('ta'); });
+    U.$('#incAccept').addEventListener('click', acceptCall);
+    U.$('#incDecline').addEventListener('click', function () {
+      U.$('#incoming').hidden = true;
+      S.s.config.lastCall = Date.now();
+      S.save();
+      U.toast('这次没接');
+    });
     U.$('#filePick').addEventListener('change', onFile);
 
     window.addEventListener('hashchange', function () {
@@ -163,6 +171,57 @@
 
     window.addEventListener('zika:reset', function () { location.reload(); });
     document.addEventListener('zika:profile', function () { Z.us.render(); });
+  }
+
+  /* ---------- TA 的主动行为 ---------- */
+  function lastMsgTs() {
+    var n = 0;
+    S.s.messages.forEach(function (m) { if (m.ts > n) n = m.ts; });
+    return n || S.s.createdAt || Date.now();
+  }
+
+  function lastTaLetterTs() {
+    var n = 0;
+    (S.s.letters || []).forEach(function (l) { if (l.from === 'ta' && l.ts > n) n = l.ts; });
+    return n || S.s.createdAt || Date.now();
+  }
+
+  function tick() {
+    if (document.hidden) return;
+    if (U.openStack.length) return;
+    var c = S.s.config;
+    var now = Date.now();
+
+    if (c.activeMsgEvery > 0 && now - lastMsgTs() >= c.activeMsgEvery * 60000) {
+      if (Z.chat.receiveProactive()) {
+        c.lastActiveMsg = now;
+        S.save();
+      }
+    }
+    if (c.activeLetterEvery > 0 && now - lastTaLetterTs() >= c.activeLetterEvery * 3600000) {
+      if (Z.letters.receiveFromTa()) {
+        c.lastActiveLetter = now;
+        S.save();
+      }
+    }
+  }
+
+  function maybeIncomingCall() {
+    var c = S.s.config;
+    if (!c.callChance) return;
+    if (Z.calls.isBusy && Z.calls.isBusy()) return;
+    if (Date.now() - (c.lastCall || 0) < 3 * 3600000) return;
+    if (Math.random() * 100 >= c.callChance) return;
+    U.$('#incoming').hidden = false;
+    U.paintAvatars();
+  }
+
+  function acceptCall() {
+    U.$('#incoming').hidden = true;
+    S.s.config.lastCall = Date.now();
+    S.save();
+    route('calls');
+    Z.calls.start();
   }
 
   function registerSW() {
@@ -182,6 +241,7 @@
     Z.letters.init();
     Z.calls.init();
     Z.us.init();
+    Z.tools.init();
 
     U.paintAvatars();
     U.paintNames();
@@ -197,6 +257,11 @@
     route((location.hash || '#chat').replace('#', ''), false);
     registerSW();
 
+    clearInterval(ticker);
+    ticker = setInterval(tick, 30000);
+    setTimeout(tick, 12000);
+    setTimeout(maybeIncomingCall, 25000 + Math.random() * 60000);
+
     // 手机端长按头像换名字的小提示
     if (window.innerWidth < 900) {
       setTimeout(function () {
@@ -207,7 +272,7 @@
     }
   }
 
-  Z.app = { route: route, splash: replaySplash, replay: replaySplash };
+  Z.app = { route: route, splash: replaySplash, replay: replaySplash, tick: tick, checkCall: maybeIncomingCall };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

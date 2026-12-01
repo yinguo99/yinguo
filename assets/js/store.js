@@ -12,6 +12,23 @@
     return (p || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
 
+  function defaultConfig() {
+    return {
+      stamp: true,
+      readReceipt: true,
+      readStyle: 'check',      // check | text
+      quote: true,
+      patChance: 12,
+      patPresets: ['头', '肩膀', '脸', '手背'],
+      activeMsgEvery: 0,       // 分钟
+      activeLetterEvery: 0,    // 小时
+      callChance: 0,           // 每次打开页面 %
+      lastCall: 0,
+      lastActiveMsg: 0,
+      lastActiveLetter: 0
+    };
+  }
+
   function dayKey(ts) {
     var d = new Date(ts || Date.now());
     var m = ('0' + (d.getMonth() + 1)).slice(-2);
@@ -32,11 +49,15 @@
       theme: 'cream',
       serif: true,
       calm: false,
+      config: defaultConfig(),
       cards: cards,
       messages: [],
       letters: [],
       calls: [],
       favorites: [],
+      stickers: [],
+      surveys: [],
+      decisions: [],
       recent: [],
       days: [],
       daily: {}
@@ -51,9 +72,13 @@
     out.profile = Object.assign({ ta: base.profile.ta, me: base.profile.me, since: base.profile.since }, s.profile || {});
     out.profile.ta = Object.assign({ name: '他', sub: '在线 · 想你了', avatar: '', world: '' }, out.profile.ta);
     out.profile.me = Object.assign({ name: '我', avatar: '' }, out.profile.me);
-    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days'].forEach(function (k) {
+    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = base[k];
     });
+    out.config = Object.assign(defaultConfig(), s.config || {});
+    if (!Array.isArray(out.config.patPresets) || !out.config.patPresets.length) {
+      out.config.patPresets = defaultConfig().patPresets;
+    }
     out.daily = out.daily && typeof out.daily === 'object' ? out.daily : {};
     return out;
   }
@@ -140,6 +165,29 @@
     var before = state.messages.length;
     state.messages = state.messages.filter(function (m) { return m.id !== id; });
     if (state.messages.length !== before) save();
+  }
+
+  /* 已读：TA 看一眼，我发出去的消息全部标已读 */
+  function markMyRead() {
+    var changed = false;
+    state.messages.forEach(function (m) {
+      if (m.role === 'me' && m.read === false) { m.read = true; changed = true; }
+    });
+    if (changed) save();
+    return changed;
+  }
+
+  /* 自定义表情包 */
+  function addSticker(src) {
+    var item = { id: uid('st'), src: src, ts: Date.now() };
+    state.stickers.unshift(item);
+    if (state.stickers.length > 30) state.stickers = state.stickers.slice(0, 30);
+    save();
+    return item;
+  }
+  function removeSticker(id) {
+    state.stickers = state.stickers.filter(function (x) { return x.id !== id; });
+    save();
   }
 
   function touchDay() {
@@ -289,6 +337,9 @@
     addMessage: addMessage,
     removeMessage: removeMessage,
     toggleFav: toggleFav,
+    markMyRead: markMyRead,
+    addSticker: addSticker,
+    removeSticker: removeSticker,
     isFav: isFav,
     intimacy: intimacy,
     dailyQuote: dailyQuote,

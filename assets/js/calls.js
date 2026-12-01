@@ -105,5 +105,10 @@
     });
   }
 
-  Z.calls = { init: init, render: render };
+  Z.calls = {
+    init: init,
+    render: render,
+    start: start,
+    isBusy: function () { return !!active; }
+  };
 })(window);

@@ -9,6 +9,7 @@
 
   function init() {
     modal = U.$('#modalSettings');
+    bindSocial();
     U.$$('#modalSettings [data-close]').forEach(function (b) {
       b.addEventListener('click', function () { U.closeModal('modalSettings'); });
     });
@@ -121,6 +122,7 @@
     document.documentElement.setAttribute('data-theme', S.s.theme || 'cream');
     document.body.classList.toggle('no-serif', S.s.serif === false);
     document.body.classList.toggle('calm', !!S.s.calm);
+    document.body.classList.toggle('no-stamp', S.s.config.stamp === false);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var map = { cream: '#f7f0e2', rose: '#f9efe9', night: '#221d19' };
@@ -139,11 +141,69 @@
     U.$('#setSerif').checked = S.s.serif !== false;
     U.$('#setCalm').checked = !!S.s.calm;
 
+    var c = S.s.config;
+    U.$('#setStamp').checked = c.stamp !== false;
+    U.$('#setReceipt').checked = c.readReceipt !== false;
+    U.$('#setQuote').checked = c.quote !== false;
+    U.$('#setActiveMsg').value = String(c.activeMsgEvery || 0);
+    U.$('#setActiveLetter').value = String(c.activeLetterEvery || 0);
+    U.$('#setCallChance').value = String(c.callChance || 0);
+    U.$('#callChanceOut').textContent = (c.callChance || 0) + '%';
+    U.$('#setPatChance').value = String(c.patChance || 0);
+    U.$('#patChanceOut').textContent = (c.patChance || 0) + '%';
+    U.$('#setPatPresets').value = (c.patPresets || []).join('\n');
+    U.$$('#receiptStyle .seg-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.style === (c.readStyle || 'check'));
+    });
+
     U.$$('.mtab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.stab === t); });
     U.$$('#modalSettings .stab').forEach(function (x) { x.classList.toggle('is-active', x.dataset.stab === t); });
     buildThemes();
     U.paintAvatars();
     U.openModal('modalSettings');
+  }
+
+  function bindSocial() {
+    var c = function () { return S.s.config; };
+    function persist() { S.save(); }
+
+    U.$('#setStamp').addEventListener('change', function (e) {
+      c().stamp = e.target.checked; applyLook(); persist();
+    });
+    U.$('#setReceipt').addEventListener('change', function (e) {
+      c().readReceipt = e.target.checked; persist(); Z.chat.render();
+    });
+    U.$('#setQuote').addEventListener('change', function (e) {
+      c().quote = e.target.checked; persist();
+    });
+    U.$('#setActiveMsg').addEventListener('change', function (e) {
+      c().activeMsgEvery = Number(e.target.value) || 0; persist();
+    });
+    U.$('#setActiveLetter').addEventListener('change', function (e) {
+      c().activeLetterEvery = Number(e.target.value) || 0; persist();
+    });
+    U.$('#setCallChance').addEventListener('input', function (e) {
+      c().callChance = Number(e.target.value) || 0;
+      U.$('#callChanceOut').textContent = c().callChance + '%';
+      persist();
+    });
+    U.$('#setPatChance').addEventListener('input', function (e) {
+      c().patChance = Number(e.target.value) || 0;
+      U.$('#patChanceOut').textContent = c().patChance + '%';
+      persist();
+    });
+    U.$('#setPatPresets').addEventListener('change', function (e) {
+      c().patPresets = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); });
+      persist();
+    });
+    U.$$('#receiptStyle .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        c().readStyle = b.dataset.style;
+        U.$$('#receiptStyle .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        persist();
+        Z.chat.render();
+      });
+    });
   }
 
   function save() {
@@ -153,6 +213,7 @@
     S.s.profile.ta.world = U.$('#setTaWorld').value;
     S.s.profile.me.name = U.$('#setMeName').value.trim() || '我';
     S.s.profile.since = U.$('#setSince').value || S.s.profile.since;
+    S.s.config.patPresets = U.$('#setPatPresets').value.split(/\r?\n/).map(function (x) { return x.trim(); });
     S.save(true);
     U.closeModal('modalSettings');
     U.paintNames();

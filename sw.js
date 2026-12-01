@@ -1,6 +1,6 @@
 /* 字卡传讯 · 离线缓存
    改版本号会让所有旧缓存失效，重新拉一次 */
-const CACHE = 'zika-v1.1.0';
+const CACHE = 'zika-v1.2.0';
 const CORE = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const CORE = [
   './assets/js/library.js',
   './assets/js/letters.js',
   './assets/js/calls.js',
+  './assets/js/tools.js',
   './assets/js/us.js',
   './assets/js/settings.js',
   './assets/js/app.js'

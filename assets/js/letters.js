@@ -49,18 +49,22 @@
     }
     letters.forEach(function (l) {
       var node = U.el('button', 'letter-item' + (l.id === activeId ? ' is-active' : ''));
+      var fromTa = l.from === 'ta';
       node.innerHTML =
-        '<h4>' + U.esc(l.title || '无题') + '</h4>' +
+        '<h4>' + (fromTa ? '<span class="from-ta">TA</span> ' : '') + U.esc(l.title || '无题') + '</h4>' +
         '<p>' + U.esc((l.body || '').slice(0, 60)) + '</p>' +
         '<div class="meta">' +
         (l.read ? '' : '<span class="unread-dot"></span>') +
         '<span>' + U.esc(U.relTime(l.ts)) + '</span>' +
         (l.mood ? '<span>· ' + U.esc(l.mood) + '</span>' : '') +
-        '<span>· ' + (l.reply ? l.reply.length : 0) + ' 张卡</span>' +
+        '<span>· ' + (fromTa ? ((l.cards || []).length + ' 张卡') : ((l.reply ? l.reply.length : 0) + ' 张卡')) + '</span>' +
         '</div>';
       node.addEventListener('click', function () { select(l.id); });
       listEl.appendChild(node);
     });
+
+    var viewOpen = U.$('#view-letters').classList.contains('is-active');
+    if (!viewOpen) { renderSheet(null); return; }
 
     var current = S.s.letters.find(function (l) { return l.id === activeId; });
     if (!current && letters.length) current = letters[0];
@@ -98,11 +102,22 @@
       return;
     }
 
+    del.hidden = false;
+    date.textContent = U.fullDate(l.ts) + (l.mood ? ' · ' + l.mood : '');
+
+    if (l.from === 'ta') {
+      from.textContent = '写自 ' + (S.s.profile.ta.name || 'TA');
+      title.textContent = l.title || '给你的一封信';
+      sign.innerHTML = '—— ' + U.esc(S.s.profile.ta.name || 'TA') + ' <span class="sign-date">' + U.esc(U.dateShort(l.ts)) + '</span>';
+      body.innerHTML = (l.cards || []).map(function (c, i) {
+        return '<p class="ta-letter-line" style="animation-delay:' + (i * 120 + 60) + 'ms">' + U.esc(c.text) + '</p>';
+      }).join('');
+      return;
+    }
+
     from.textContent = '写给 ' + (S.s.profile.ta.name || 'TA');
     title.textContent = l.title || '无题';
-    date.textContent = U.fullDate(l.ts) + (l.mood ? ' · ' + l.mood : '');
-    del.hidden = false;
-    sign.textContent = '—— ' + (S.s.profile.me.name || '我') + ' · ' + U.dateShort(l.ts);
+    sign.innerHTML = '—— ' + U.esc(S.s.profile.me.name || '我') + ' <span class="sign-date">' + U.esc(U.dateShort(l.ts)) + '</span>';
 
     body.innerHTML = '<p>' + U.esc(l.body) + '</p>';
     if (l.reply && l.reply.length) {
@@ -154,5 +169,24 @@
     }, 260);
   }
 
-  Z.letters = { init: init, render: render };
+  /* TA 主动写来的信 */
+  function receiveFromTa() {
+    if (!S.poolFor('ta').length) return false;
+    var cards = S.pickN('ta', 2 + Math.floor(Math.random() * 2));
+    if (!cards.length) return false;
+    var l = {
+      id: S.uid('l'), ts: Date.now(), from: 'ta',
+      title: '给你的一封信', body: '',
+      cards: cards.map(function (c) { return { text: c.text, tag: c.tag }; }),
+      read: false
+    };
+    S.s.letters.push(l);
+    S.save();
+    render();
+    if (Z.us) Z.us.paintBadges();
+    U.toast((S.s.profile.ta.name || 'TA') + ' 写了一封信给你');
+    return true;
+  }
+
+  Z.letters = { init: init, render: render, receiveFromTa: receiveFromTa };
 })(window);

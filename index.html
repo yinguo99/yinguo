@@ -148,14 +148,38 @@
       </div>
 
       <div class="composer">
-        <div class="sticker-tray" id="stickerTray" hidden></div>
+        <div class="attach-panel" id="attachPanel" hidden>
+          <div class="attach-mode" data-mode="main">
+            <div class="attach-head"><span>表情包</span><button class="mini-btn" id="btnStickerAdd">＋ 添加</button></div>
+            <div class="sticker-grid" id="stickerGrid">
+              <p class="sticker-empty" id="stickerEmpty">还没有表情包。点「＋ 添加」传几张图，就能像微信那样发出去。</p>
+            </div>
+            <div class="attach-tiles">
+              <button class="attach-tile" data-act="emoji"><span class="tile-ico">☺</span><span>表情</span></button>
+              <button class="attach-tile" data-act="pat"><span class="tile-ico">👋</span><span>拍一拍</span></button>
+              <button class="attach-tile" data-act="call"><span class="tile-ico">☎</span><span>打电话</span></button>
+              <button class="attach-tile" data-act="decide"><span class="tile-ico">🎲</span><span>做决定</span></button>
+              <button class="attach-tile" data-act="survey"><span class="tile-ico">📋</span><span>问卷</span></button>
+              <button class="attach-tile" data-act="mycards"><span class="tile-ico">🃏</span><span>我的字卡</span></button>
+            </div>
+          </div>
+          <div class="attach-mode" data-mode="emoji" hidden>
+            <div class="attach-head">
+              <button class="mini-btn" data-act="back">‹ 返回</button>
+              <span>点一下直接发</span>
+            </div>
+            <div class="emoji-grid" id="emojiGrid"></div>
+          </div>
+        </div>
         <div class="card-picker" id="cardPicker" hidden></div>
+        <div class="composer-quote" id="composerQuote" hidden>
+          <span class="cq-who" id="cqWho"></span>
+          <span class="cq-text" id="cqText"></span>
+          <button class="cq-close" id="cqClose" aria-label="取消引用">✕</button>
+        </div>
         <div class="composer-row">
-          <button class="tool-btn" id="btnTray" title="颜文字 / 表情" aria-label="颜文字">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 14.2a4.2 4.2 0 0 0 6.8 0"/><circle cx="9.4" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>
-          </button>
-          <button class="tool-btn" id="btnPick" title="发一张我的字卡" aria-label="我的字卡">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="12" height="15" rx="2"/><path d="M16 20.5H6.5A2.5 2.5 0 0 1 4 18V7"/></svg>
+          <button class="tool-btn" id="btnPlus" title="表情 / 表情包 / 拍一拍 / 电话 / 小工具" aria-label="更多">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </button>
           <textarea id="composerInput" rows="1" placeholder="和 TA 说点什么…（Enter 发送，Shift+Enter 换行）" maxlength="500"></textarea>
           <button class="tool-btn" id="btnDraw" title="让 TA 抽一张字卡" aria-label="抽一张字卡">
@@ -301,6 +325,13 @@
             <div class="recent-cards" id="usRecent"></div>
           </div>
           <div class="panel">
+            <h3 class="panel-title">小工具</h3>
+            <div class="tool-links">
+              <button class="tool-link" data-tool="decide"><span>🎲</span><b>做决定</b><em>给几个选项，让 TA 选</em></button>
+              <button class="tool-link" data-tool="survey"><span>📋</span><b>问卷</b><em>你出题，TA 填</em></button>
+            </div>
+          </div>
+          <div class="panel">
             <h3 class="panel-title">备份</h3>
             <p class="panel-note">所有东西都存在这台设备的浏览器里。换手机 / 清缓存前记得导出。</p>
             <div class="panel-actions">
@@ -348,6 +379,7 @@
     <div class="modal-tabs">
       <button class="mtab is-active" data-stab="ta">TA</button>
       <button class="mtab" data-stab="me">我</button>
+      <button class="mtab" data-stab="social">互动</button>
       <button class="mtab" data-stab="look">外观</button>
       <button class="mtab" data-stab="data">数据</button>
     </div>
@@ -375,6 +407,49 @@
         <label class="field"><span>我的名字</span><input id="setMeName" maxlength="16" placeholder="我" /></label>
         <label class="field"><span>相遇那天</span><input id="setSince" type="date" /></label>
       </div>
+      <div class="stab" data-stab="social">
+        <p class="field-label">消息</p>
+        <label class="switch-row"><span>显示时间戳</span><input type="checkbox" id="setStamp" /></label>
+        <label class="switch-row"><span>已读回执</span><input type="checkbox" id="setReceipt" /></label>
+        <label class="switch-row"><span>允许引用回复（双击 / 长按消息）</span><input type="checkbox" id="setQuote" /></label>
+        <p class="field-label">已读样式</p>
+        <div class="seg sm" id="receiptStyle">
+          <button class="seg-btn" data-style="check">双对号 ✓✓</button>
+          <button class="seg-btn" data-style="text">文字「已读」</button>
+        </div>
+
+        <p class="field-label">TA 会主动找你</p>
+        <label class="field"><span>主动消息间隔</span>
+          <select id="setActiveMsg">
+            <option value="0">关闭</option>
+            <option value="5">每 5 分钟</option>
+            <option value="15">每 15 分钟</option>
+            <option value="30">每 30 分钟</option>
+            <option value="60">每 1 小时</option>
+            <option value="180">每 3 小时</option>
+          </select>
+        </label>
+        <label class="field"><span>主动写信间隔</span>
+          <select id="setActiveLetter">
+            <option value="0">关闭</option>
+            <option value="6">每 6 小时</option>
+            <option value="12">每 12 小时</option>
+            <option value="24">每天</option>
+            <option value="72">每 3 天</option>
+          </select>
+        </label>
+        <label class="field"><span>电话触发概率（每次打开页面）</span>
+          <div class="range-row"><input type="range" id="setCallChance" min="0" max="100" step="5" /><output id="callChanceOut">0%</output></div>
+        </label>
+        <label class="field"><span>TA 随机拍一拍的几率（每次回复后）</span>
+          <div class="range-row"><input type="range" id="setPatChance" min="0" max="100" step="5" /><output id="patChanceOut">0%</output></div>
+        </label>
+
+        <p class="field-label">拍一拍预设（一行一个，可以写「头」「肩膀」）</p>
+        <textarea id="setPatPresets" rows="5" placeholder="头&#10;肩膀&#10;脸"></textarea>
+        <p class="panel-note tiny">留一个空行 = 只拍一拍，不带后缀。拍的时候随机取一条。</p>
+      </div>
+
       <div class="stab" data-stab="look">
         <p class="field-label">主题</p>
         <div class="theme-grid" id="themeGrid"></div>
@@ -478,6 +553,80 @@
   </div>
 </div>
 
+<!-- 来电 -->
+<div class="incoming" id="incoming" hidden>
+  <div class="incoming-inner">
+    <span class="incoming-pulse" aria-hidden="true"></span>
+    <span class="avatar avatar-xl" data-avatar="ta"></span>
+    <p class="incoming-name" data-name="ta">TA</p>
+    <p class="incoming-sub">来电 · 正在响铃</p>
+    <div class="incoming-actions">
+      <button class="call-btn decline" id="incDecline"><span>✕</span>拒接</button>
+      <button class="call-btn accept" id="incAccept"><span>☎</span>接听</button>
+    </div>
+  </div>
+</div>
+
+<!-- 小工具：做决定 / 问卷 -->
+<div class="modal" id="modalTools" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-tools" role="dialog" aria-modal="true" aria-labelledby="toolsTitle">
+    <header class="modal-head">
+      <h3 id="toolsTitle">小工具</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-tabs">
+      <button class="ttab-btn is-active" data-ttab="decide">做决定</button>
+      <button class="ttab-btn" data-ttab="survey">问卷</button>
+    </div>
+    <div class="modal-body">
+      <section class="ttab is-active" data-ttab="decide">
+        <div class="seg sm" id="decideMode">
+          <button class="seg-btn is-active" data-mode="choice">给选项</button>
+          <button class="seg-btn" data-mode="yesno">是 / 否</button>
+        </div>
+        <label class="field" id="decideOptionsWrap">
+          <span>选项（一行一个，2–8 个）</span>
+          <textarea id="decideOptions" rows="4" placeholder="吃面&#10;吃饭&#10;都行，你定"></textarea>
+        </label>
+        <button class="btn solid" id="decideRun">让 TA 替我决定</button>
+        <div class="decide-result" id="decideResult" hidden></div>
+        <h4 class="mini-title">最近的决定</h4>
+        <ul class="decide-history" id="decideHistory"></ul>
+      </section>
+
+      <section class="ttab" data-ttab="survey">
+        <div id="surveyHome">
+          <p class="panel-note">题目和答案都由你写。TA 会照着你的选项填，填完留一份记录。</p>
+          <div class="survey-head">
+            <span class="mini-label">我的问卷</span>
+            <button class="btn solid sm" id="surveyNew">＋ 新建问卷</button>
+          </div>
+          <div class="survey-list" id="surveyList"></div>
+        </div>
+
+        <div id="surveyEdit" hidden>
+          <label class="field"><span>问卷标题</span><input id="surveyTitle" maxlength="30" placeholder="比如：关于今天的十个问题" /></label>
+          <div id="surveyQuestions"></div>
+          <button class="btn ghost sm" id="surveyAddQ">＋ 加一题</button>
+          <div class="row-actions">
+            <button class="btn ghost" id="surveyCancel">取消</button>
+            <button class="btn solid" id="surveySave">存好</button>
+          </div>
+        </div>
+
+        <div id="surveyResult" hidden>
+          <div class="survey-sheet" id="surveySheet"></div>
+          <div class="row-actions">
+            <button class="btn ghost" id="surveyBack">返回</button>
+            <button class="btn solid" id="surveyAgain">再填一次</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
 <!-- 收藏夹 -->
 <div class="modal" id="modalFav" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -502,6 +651,7 @@
 <script src="assets/js/calls.js"></script>
 <script src="assets/js/us.js"></script>
 <script src="assets/js/settings.js"></script>
+<script src="assets/js/tools.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
