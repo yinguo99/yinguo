@@ -53,6 +53,11 @@
 
   function bind() {
     U.$('#homeDailyBtn').addEventListener('click', function () {
+      if (!(S.s.config.dailyLines || []).filter(function (x) { return String(x).trim(); }).length) {
+        if (Z.settings && Z.settings.openLook) Z.settings.openLook();
+        else U.toast('去设置 → 美化里加一句');
+        return;
+      }
       var q = S.dailyQuote(true);
       U.$('#homeDaily').textContent = q;
       U.$('#dailyQuote').textContent = q;
@@ -100,8 +105,11 @@
       stat(days, '天数');
 
     var q = S.dailyQuote(false);
+    var empty = !q;
+    q = q || '点这里，写一句今天想看到的话';
     U.$('#homeDaily').textContent = q;
     U.$('#dailyQuote').textContent = q;
+    U.$('#homeDailyBtn').classList.toggle('is-empty', empty);
     U.$('#meSub').textContent = '第 ' + days + ' 天';
     U.$('#taSub').textContent = S.s.profile.ta.sub || '在线 · 想你了';
     U.$('#topbarSub').textContent = S.s.profile.ta.sub || '今天也在等你说话';

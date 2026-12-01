@@ -61,7 +61,10 @@
     U.$('#setMomentCardsMax').value = c.momentCardsMax;
     U.$('#setPatReply').value = c.patReplyChance;
     U.$('#setPatChance').value = c.patChance;
-    U.$('#setPatPresets').value = (c.patPresets || []).join('\n');
+    U.$('#setPatTemplates').value = (c.patTemplates || []).join('\n');
+    U.$$('#patDecorSeg .seg-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.deco === (c.patDecor || 'none'));
+    });
 
     U.$('#setActiveMsg').value = c.activeMsgEvery || 0;
     U.$('#setActiveLetter').value = c.activeLetterEvery || 0;
@@ -304,9 +307,16 @@
       S.s.config.dailyLines = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
       S.save();
     });
-    U.$('#setPatPresets').addEventListener('change', function (e) {
-      S.s.config.patPresets = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); });
+    U.$('#setPatTemplates').addEventListener('change', function (e) {
+      S.s.config.patTemplates = e.target.value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
       persist();
+    });
+    U.$$('#patDecorSeg .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.s.config.patDecor = b.dataset.deco;
+        U.$$('#patDecorSeg .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        persist();
+      });
     });
   }
 
@@ -657,5 +667,13 @@
     '}'
   ].join('\n');
 
-  Z.settings = { init: init, render: render };
+  function openLook() {
+    if (Z.app) Z.app.route('settings');
+    setTimeout(function () {
+      var b = U.$('.set-tab[data-sec="look"]');
+      if (b) b.click();
+    }, 80);
+  }
+
+  Z.settings = { init: init, render: render, openLook: openLook };
 })(window);

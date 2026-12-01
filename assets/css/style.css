@@ -3074,3 +3074,10 @@ body.material-glass[data-theme="night"] .call-hero {
 
 /* 空白卡库也要能点分组（表情/颜文字/表情包） */
 #view-cards.is-empty #cardTags { display: flex; }
+
+/* 时间戳按轮次显示 */
+.bubble-time.is-hidden { display: none; }
+
+#libSeg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+#libSeg::-webkit-scrollbar { display: none; }
+#libSeg .seg-btn { flex: none; }

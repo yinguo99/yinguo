@@ -20,6 +20,8 @@
       quote: true,
       patChance: 12,
       patPresets: ['头', '肩膀', '脸', '手背'],
+      patTemplates: ['{ta} 拍了拍 {me}', '{ta} 捏了捏 {me} 的脸颊'],
+      patDecor: 'none',
       activeMsgEvery: 0,       // 小时（0 = 关）
       activeLetterEvery: 0,    // 小时（0 = 关）
       callChance: 0,           // 每小时来电话的概率 %
@@ -128,6 +130,9 @@
     }
     if (!Array.isArray(out.config.patPresets) || !out.config.patPresets.length) {
       out.config.patPresets = defaultConfig().patPresets;
+    }
+    if (!Array.isArray(out.config.patTemplates) || !out.config.patTemplates.length) {
+      out.config.patTemplates = defaultConfig().patTemplates.slice();
     }
     if (!Array.isArray(out.config.statuses) || !out.config.statuses.length) {
       out.config.statuses = defaultConfig().statuses;
@@ -331,8 +336,8 @@
 
   /* ---------- 每日一句 ---------- */
   function dailyQuote(force) {
-    var custom = (state.config.dailyLines || []).filter(function (x) { return String(x).trim(); });
-    var list = custom.length ? custom : Z.DATA.daily;
+    var list = (state.config.dailyLines || []).filter(function (x) { return String(x).trim(); });
+    if (!list.length) return null;
     var today = dayKey();
     if (force) {
       state.daily.idx = ((state.daily.idx || 0) + 1) % list.length;

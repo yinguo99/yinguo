@@ -7,7 +7,7 @@
 <title>与 TA 的字卡</title>
 <meta name="description" content="字卡传讯 · 纯代码随机抽卡 · 所有记录只存在你自己的浏览器里" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="manifest" href="manifest.webmanifest?v=2.5.0" />
+<link rel="manifest" href="manifest.webmanifest?v=2.6.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -29,7 +29,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=2.5.0" />
+<link rel="stylesheet" href="assets/css/style.css?v=2.6.0" />
 </head>
 <body>
 
@@ -242,6 +242,9 @@
       <div class="library-toolbar" id="libToolbar">
         <div class="seg" id="libSeg" role="tablist" aria-label="字卡库分类">
           <button class="seg-btn is-active" data-lib="cards">字卡</button>
+          <button class="seg-btn" data-lib="emoji">表情</button>
+          <button class="seg-btn" data-lib="kaomoji">颜文字</button>
+          <button class="seg-btn" data-lib="sticker">表情包</button>
           <button class="seg-btn" data-lib="status">状态</button>
         </div>
         <div class="search" id="libSearch">
@@ -510,8 +513,9 @@
             <label class="field"><span>回复之后再顺手拍一下 <em id="patChanceOut">12%</em></span>
               <div class="range-row"><input type="range" id="setPatChance" min="0" max="100" step="5" /></div>
             </label>
-            <p class="field-label">拍一拍预设（一行一个，比如「头」「肩膀」）</p>
-            <textarea id="setPatPresets" rows="3" placeholder="头&#10;肩膀"></textarea>
+            <p class="field-label">拍一拍整句（一行一条，随机一条）</p>
+            <textarea id="setPatTemplates" rows="3" placeholder="{ta} 拍了拍 {me}&#10;{ta} 捏了捏 {me} 的脸颊"></textarea>
+            <p class="panel-note tiny">可以用 {ta}（TA 的名字）、{me}（我的名字）、{a}（做动作的人）、{b}（被拍的人）。</p>
           </section>
           </div>
         </div>
@@ -601,6 +605,15 @@
             <p class="field-label">其他文字大小 <em id="fontUiOut">100%</em></p>
             <div class="range-row"><input type="range" id="setFontUi" min="70" max="130" step="5" /></div>
 
+            <p class="field-label">拍一拍前后符号</p>
+            <div class="seg sm" id="patDecorSeg">
+              <button class="seg-btn" data-deco="none">无</button>
+              <button class="seg-btn" data-deco="heart">♡</button>
+              <button class="seg-btn" data-deco="star">☆</button>
+              <button class="seg-btn" data-deco="diamond">◇</button>
+              <button class="seg-btn" data-deco="flower">❀</button>
+            </div>
+
             <p class="field-label">主题色</p>
             <div class="accent-grid" id="accentGrid"></div>
             <div class="accent-custom">
@@ -638,7 +651,7 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v2.5.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v2.6.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -952,19 +965,19 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=2.5.0"></script>
-<script src="assets/js/store.js?v=2.5.0"></script>
-<script src="assets/js/ui.js?v=2.5.0"></script>
-<script src="assets/js/chat.js?v=2.5.0"></script>
-<script src="assets/js/library.js?v=2.5.0"></script>
-<script src="assets/js/letters.js?v=2.5.0"></script>
-<script src="assets/js/calls.js?v=2.5.0"></script>
-<script src="assets/js/home.js?v=2.5.0"></script>
-<script src="assets/js/album.js?v=2.5.0"></script>
-<script src="assets/js/capsule.js?v=2.5.0"></script>
-<script src="assets/js/settings.js?v=2.5.0"></script>
-<script src="assets/js/tools.js?v=2.5.0"></script>
-<script src="assets/js/moments.js?v=2.5.0"></script>
-<script src="assets/js/app.js?v=2.5.0"></script>
+<script src="assets/js/data.js?v=2.6.0"></script>
+<script src="assets/js/store.js?v=2.6.0"></script>
+<script src="assets/js/ui.js?v=2.6.0"></script>
+<script src="assets/js/chat.js?v=2.6.0"></script>
+<script src="assets/js/library.js?v=2.6.0"></script>
+<script src="assets/js/letters.js?v=2.6.0"></script>
+<script src="assets/js/calls.js?v=2.6.0"></script>
+<script src="assets/js/home.js?v=2.6.0"></script>
+<script src="assets/js/album.js?v=2.6.0"></script>
+<script src="assets/js/capsule.js?v=2.6.0"></script>
+<script src="assets/js/settings.js?v=2.6.0"></script>
+<script src="assets/js/tools.js?v=2.6.0"></script>
+<script src="assets/js/moments.js?v=2.6.0"></script>
+<script src="assets/js/app.js?v=2.6.0"></script>
 </body>
 </html>

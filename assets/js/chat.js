@@ -14,6 +14,7 @@
   var quote = null;
   var pressTimer = null;
   var menuMsg = null;
+  var panelOpenedAt = 0;
 
   function init() {
     scroller = U.$('#chatScroll');
@@ -46,6 +47,7 @@
       var on = panel.hidden;
       hidePanels();
       if (on) {
+        panelOpenedAt = Date.now();
         panel.hidden = false;
         U.$('#btnPlus').classList.add('is-on');
         setPanelMode('main');
@@ -62,7 +64,10 @@
     scroller.addEventListener('pointerup', clearPress);
     scroller.addEventListener('pointermove', clearPress);
     scroller.addEventListener('pointercancel', clearPress);
-    scroller.addEventListener('scroll', function () { hidePanels(); }, { passive: true });
+    scroller.addEventListener('scroll', function () {
+      if (Date.now() - panelOpenedAt < 600) return;
+      hidePanels();
+    }, { passive: true });
 
     list.addEventListener('click', onStarterClick);
     U.$('#cqClose').addEventListener('click', function () { setQuote(null); });
@@ -226,6 +231,21 @@
   }
 
   /* ---------------- 渲染 ---------------- */
+  function applyTimeStamps() {
+    var msgs = S.s.messages;
+    msgs.forEach(function (m, i) {
+      var node = nodes[m.id];
+      if (!node) return;
+      var el = node.querySelector('.bubble-time');
+      if (!el) return;
+      var next = msgs[i + 1];
+      var prev = msgs[i - 1];
+      var lastOfRun = !next || next.role !== m.role || next.kind === 'sys' || next.kind === 'pat';
+      var gap = prev && prev.role === m.role ? m.ts - prev.ts : 0;
+      el.classList.toggle('is-hidden', !(lastOfRun || gap > 60000));
+    });
+  }
+
   function render() {
     list.innerHTML = '';
     nodes = {};
@@ -240,6 +260,7 @@
     msgs.forEach(function (m) { append(m, false); });
     applyRuns();
     if (busy) showTyping();
+    applyTimeStamps();
     scrollDown(true);
   }
 
@@ -326,8 +347,8 @@
     wrap.dataset.day = S.dayKey(m.ts);
 
     if (m.kind === 'pat' || m.kind === 'sys') {
-      var ico = m.kind === 'pat' ? '👋' : '✓';
-      wrap.innerHTML = '<span class="pat-line"><span class="pat-hand">' + ico + '</span>' + U.esc(m.text) + '</span>';
+      var ico = m.kind === 'pat' ? '' : '✓';
+      wrap.innerHTML = '<span class="pat-line">' + (ico ? '<span class="pat-hand">' + ico + '</span>' : '') + U.esc(m.text) + '</span>';
       list.appendChild(wrap);
       nodes[m.id] = wrap;
       applyRuns();
@@ -911,12 +932,18 @@
   /* ---------------- 拍一拍 ---------------- */
   function pat(actor) {
     var cfg = S.s.config;
-    var presets = (cfg.patPresets || []).filter(function (x) { return String(x).trim(); });
-    var suffix = '';
-    if (presets.length) suffix = ' 的' + String(presets[Math.floor(Math.random() * presets.length)]).trim();
     var me = S.s.profile.me.name || '我';
     var ta = S.s.profile.ta.name || 'TA';
-    var text = actor === 'me' ? (me + ' 拍了拍 ' + ta + suffix) : (ta + ' 拍了拍 ' + me + suffix);
+    var list = (cfg.patTemplates || []).filter(function (x) { return String(x).trim(); });
+    var tpl = list.length ? String(list[Math.floor(Math.random() * list.length)]) : '{a} 拍了拍 {b}';
+    var text = tpl
+      .replace(/\{ta\}/g, ta)
+      .replace(/\{me\}/g, me)
+      .replace(/\{a\}/g, actor === 'me' ? me : ta)
+      .replace(/\{b\}/g, actor === 'me' ? ta : me)
+      .trim();
+    var sym = { heart: '♡', star: '☆', diamond: '◇', flower: '❀' }[cfg.patDecor || 'none'] || '';
+    if (sym) text = sym + ' ' + text + ' ' + sym;
     var m = S.addMessage({ role: actor, kind: 'pat', text: text, read: true });
     append(m);
     scrollDown();
