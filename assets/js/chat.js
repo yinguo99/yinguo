@@ -660,6 +660,17 @@
   }
 
   function afterTaMessage() {
+    if (document.hidden && Z.app && Z.app.notify) {
+      var last = null;
+      for (var i = S.s.messages.length - 1; i >= 0; i--) {
+        var mm = S.s.messages[i];
+        if (mm.role === 'ta' && mm.kind !== 'pat' && mm.kind !== 'sys' && mm.kind !== 'call') { last = mm; break; }
+      }
+      if (last) {
+        var body = last.kind === 'image' ? '[表情包]' : String(last.text || '');
+        if (body) Z.app.notify(S.s.profile.ta.name || 'TA', body, 'zika-chat');
+      }
+    }
     if (Z.app && Z.app.currentView && Z.app.currentView() !== 'chat') {
       S.bumpChatUnread(1);
     }

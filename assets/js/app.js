@@ -295,8 +295,36 @@
     window.addEventListener('pageshow', startKeepAlive);
   }
 
+  function notify(title, body, tag) {
+    if (!S.s.config.notify) return false;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    var opts = {
+      body: String(body || '').slice(0, 90),
+      icon: 'assets/icon.svg',
+      badge: 'assets/icon.svg',
+      tag: tag || 'zika'
+    };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          reg.showNotification(title, opts);
+        }).catch(function () {});
+      } else {
+        var n = new Notification(title, opts);
+        n.onclick = function () {
+          try { window.focus(); } catch (e) {}
+          location.hash = '#chat';
+          n.close();
+        };
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function registerSW() {
-    if (!('serviceWorker' in navigator)) return;
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return;
     if (location.protocol === 'file:') return;
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
@@ -353,6 +381,7 @@
     tick: tick,
     checkCall: maybeIncomingCall,
     keepAlive: keepAlive,
+    notify: notify,
     currentView: function () { return current; }
   };
 

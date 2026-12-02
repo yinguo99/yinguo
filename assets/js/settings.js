@@ -77,6 +77,7 @@
     U.$('#setQuote').checked = c.quote !== false;
     U.$('#setCallChat').checked = c.callChat === true;
     U.$('#setKeepAlive').checked = c.keepAlive !== false;
+    U.$('#setNotify').checked = c.notify === true;
     U.$('#setMoodMerge').checked = c.moodMerge !== false;
     U.$('#moodOpts').hidden = c.moodMerge === false;
     U.$('#setMoodChance').value = c.moodChance == null ? 20 : c.moodChance;
@@ -359,6 +360,33 @@
       U.$('#moodChanceOut').textContent = v + '%';
       S.save();
     });
+    U.$('#setNotify').addEventListener('change', function (e) {
+      if (!e.target.checked) {
+        S.s.config.notify = false;
+        S.save();
+        return;
+      }
+      ensureNotify().then(function (ok) {
+        if (!ok) {
+          e.target.checked = false;
+          S.s.config.notify = false;
+          S.save();
+          U.toast('没拿到通知权限，去系统设置里放行一下');
+          return;
+        }
+        S.s.config.notify = true;
+        S.save();
+        U.toast('通知开了');
+      });
+    });
+    U.$('#notifyTest').addEventListener('click', function () {
+      ensureNotify().then(function (ok) {
+        if (!ok) { U.toast('浏览器没给通知权限'); return; }
+        if (Z.app && Z.app.notify) Z.app.notify('Echoes', '这是一条测试通知，看到就说明通了。', 'zika-test');
+        U.toast('已发送（如果没看到，检查系统通知权限）');
+      });
+    });
+
     U.$('#setKeepAlive').addEventListener('change', function (e) {
       S.s.config.keepAlive = e.target.checked;
       S.save();
@@ -528,6 +556,18 @@
       '</div></body></html>';
     var frame = U.$('#bubblePreview');
     frame.srcdoc = doc;
+  }
+
+  function ensureNotify() {
+    return new Promise(function (resolve) {
+      if (!('Notification' in window)) { resolve(false); return; }
+      if (Notification.permission === 'granted') { resolve(true); return; }
+      if (Notification.permission === 'denied') { resolve(false); return; }
+      try {
+        Notification.requestPermission().then(function (p) { resolve(p === 'granted'); })
+          .catch(function () { resolve(false); });
+      } catch (e) { resolve(false); }
+    });
   }
 
   function applyFonts() {

@@ -1,6 +1,6 @@
 /* echoes · 离线缓存
    改版本号会让所有旧缓存失效，重新拉一次 */
-const CACHE = 'zika-v2.14.0';
+const CACHE = 'zika-v2.15.0';
 const CORE = [
   './',
   './index.html',
@@ -63,6 +63,20 @@ self.addEventListener('fetch', (e) => {
         return res;
       }).catch(() => cached);
       return cached || network;
+    })
+  );
+});
+
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if ('focus' in c) return c.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./#chat');
     })
   );
 });
