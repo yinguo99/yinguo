@@ -3454,3 +3454,160 @@ html[data-theme="night"] body.material-ins .splash {
   body.material-ins #view-cards .view-head,
   body.material-ins #settingsTabs { padding-top: 8px; }
 }
+
+/* ============================================================
+   49. 材质系统 v2：整站同一材质（纸张 / 磨砂 / 水玻璃）
+   ============================================================ */
+body.material-frost {
+  --m-bg: linear-gradient(155deg, #f4f5f7 0%, #e9edf2 50%, #f3eef1 100%);
+  --m-surface: rgba(255, 255, 255, .58);
+  --m-surface-soft: rgba(255, 255, 255, .5);
+  --m-bubble: rgba(255, 255, 255, .66);
+  --m-border: rgba(255, 255, 255, .85);
+  --m-blur: blur(20px) saturate(1.15);
+  background: #eef1f5;
+}
+body.material-glass {
+  --m-bg:
+    radial-gradient(55% 40% at 8% 0%, rgba(214, 168, 170, .22), transparent 70%),
+    radial-gradient(50% 40% at 92% 10%, rgba(160, 185, 214, .22), transparent 70%),
+    linear-gradient(155deg, #f8f5f7 0%, #edf3f7 48%, #f9f0f2 100%);
+  --m-surface: rgba(255, 255, 255, .30);
+  --m-surface-soft: rgba(255, 255, 255, .24);
+  --m-bubble: rgba(255, 255, 255, .40);
+  --m-border: rgba(255, 255, 255, .9);
+  --m-blur: blur(28px) saturate(1.4);
+  background: #eef1f5;
+}
+html[data-theme="night"] body.material-frost {
+  --m-bg: linear-gradient(155deg, #23252c 0%, #1c222a 50%, #241f24 100%);
+  --m-surface: rgba(58, 60, 70, .55);
+  --m-surface-soft: rgba(58, 60, 70, .45);
+  --m-bubble: rgba(58, 60, 70, .65);
+  --m-border: rgba(255, 255, 255, .12);
+}
+html[data-theme="night"] body.material-glass {
+  --m-bg:
+    radial-gradient(55% 40% at 10% 0%, rgba(120, 80, 84, .25), transparent 70%),
+    radial-gradient(50% 40% at 92% 8%, rgba(58, 76, 100, .3), transparent 70%),
+    linear-gradient(155deg, #23252c 0%, #1c222a 50%, #241f24 100%);
+  --m-surface: rgba(58, 60, 70, .42);
+  --m-surface-soft: rgba(58, 60, 70, .34);
+  --m-bubble: rgba(58, 60, 70, .55);
+  --m-border: rgba(255, 255, 255, .12);
+}
+
+body.material-frost .paper-grain,
+body.material-glass .paper-grain { display: none; }
+body.material-frost .paper-glow,
+body.material-glass .paper-glow { opacity: .45; }
+
+body.material-frost .app,
+body.material-glass .app { background: var(--m-bg); }
+
+body.material-frost .rail,
+body.material-frost .topbar,
+body.material-frost .tabbar,
+body.material-frost .composer,
+body.material-frost .settings-tabs,
+body.material-frost .set-block,
+body.material-frost .home-daily,
+body.material-frost .home-card:not(.has-image):not(.has-bg),
+body.material-frost .lib-card,
+body.material-frost .panel,
+body.material-frost .mini-card,
+body.material-frost .letter-item,
+body.material-frost .call-card,
+body.material-frost .survey-sheet,
+body.material-frost .moment-social,
+body.material-frost .modal-card,
+body.material-frost .call-topbar,
+body.material-frost .call-hero,
+body.material-frost .call-composer,
+body.material-frost .attach-panel,
+body.material-frost .card-picker,
+body.material-frost .seg,
+body.material-frost .btn.ghost,
+body.material-frost .mini-btn,
+body.material-frost .cal-arrow,
+body.material-frost .call-top-btn,
+body.material-glass .rail,
+body.material-glass .topbar,
+body.material-glass .tabbar,
+body.material-glass .composer,
+body.material-glass .settings-tabs,
+body.material-glass .set-block,
+body.material-glass .home-daily,
+body.material-glass .home-card:not(.has-image):not(.has-bg),
+body.material-glass .lib-card,
+body.material-glass .panel,
+body.material-glass .mini-card,
+body.material-glass .letter-item,
+body.material-glass .call-card,
+body.material-glass .survey-sheet,
+body.material-glass .moment-social,
+body.material-glass .modal-card,
+body.material-glass .call-topbar,
+body.material-glass .call-hero,
+body.material-glass .call-composer,
+body.material-glass .attach-panel,
+body.material-glass .card-picker,
+body.material-glass .seg,
+body.material-glass .btn.ghost,
+body.material-glass .mini-btn,
+body.material-glass .cal-arrow,
+body.material-glass .call-top-btn {
+  background-color: var(--m-surface) !important;
+  background-image: none !important;
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
+  border-color: var(--m-border) !important;
+  box-shadow: 0 16px 40px -30px rgba(50, 60, 90, .55), 0 1px 0 rgba(255, 255, 255, .55) inset;
+}
+
+/* 气泡：统一跟随材质；自定义气泡 CSS 优先，不覆盖 */
+body.material-frost:not(.has-custom-bubbles) .msg .bubble:not(.emoji-bubble):not(.kaomoji-bubble):not(.transfer-card),
+body.material-glass:not(.has-custom-bubbles) .msg .bubble:not(.emoji-bubble):not(.kaomoji-bubble):not(.transfer-card) {
+  background-color: var(--m-bubble) !important;
+  background-image: none !important;
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
+  border-color: var(--m-border) !important;
+}
+
+/* 开屏也用同一材质 */
+body.material-frost .splash,
+body.material-glass .splash { background: var(--m-bg); }
+body.material-frost .splash-title,
+body.material-glass .splash-title,
+body.material-frost .splash-sub,
+body.material-glass .splash-sub { color: var(--ink); }
+body.material-frost .splash-grain,
+body.material-glass .splash-grain { opacity: .12; mix-blend-mode: soft-light; }
+
+/* 输入控件保持白色 */
+body.material-frost .composer-row,
+body.material-glass .composer-row,
+body.material-frost .search,
+body.material-glass .search,
+body.material-frost input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+body.material-glass input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+body.material-frost textarea,
+body.material-glass textarea,
+body.material-frost select,
+body.material-glass select {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: rgba(0, 0, 0, .06) !important;
+}
+html[data-theme="night"] body.material-frost .composer-row,
+html[data-theme="night"] body.material-glass .composer-row,
+html[data-theme="night"] body.material-frost .search,
+html[data-theme="night"] body.material-glass .search,
+html[data-theme="night"] body.material-frost input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-theme="night"] body.material-glass input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-theme="night"] body.material-frost textarea,
+html[data-theme="night"] body.material-glass textarea {
+  background-color: rgba(255, 255, 255, .10) !important;
+  border-color: rgba(255, 255, 255, .14) !important;
+}

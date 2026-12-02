@@ -49,7 +49,7 @@
       statusEvery: 0,          // 0=每次进入刷新，>0 分钟，-1 关闭
       dailyLines: [],          // 自定义今日一句
       wallFit: 'contain',      // cover | contain
-      material: 'ins',         // ins | paper | frost | glass
+      material: 'glass',       // paper | frost | glass
       fontChat: 0.8,           // 聊天文字倍数
       fontUi: 1,               // 其他页面文字倍数
       cardBg: '',              // 首页关系卡底色
@@ -63,7 +63,7 @@
       lastCall: 0,
       lastActiveMsg: 0,
       lastActiveLetter: 0,
-      _v: 5
+      _v: 6
     };
   }
 
@@ -126,9 +126,10 @@
     if (oldCfg._v !== 2 && oldCfg._v !== 3) {
       out.config.activeMsgEvery = Math.round(((Number(oldCfg.activeMsgEvery) || 0) / 60) * 2) / 2;
     }
-    if (oldCfg._v !== 5) {
-      out.config.material = 'ins';
-      out.config._v = 5;
+    if (oldCfg._v !== 6) {
+      out.config.material = oldCfg.material === 'paper' ? 'paper'
+        : oldCfg.material === 'frost' ? 'frost' : 'glass';
+      out.config._v = 6;
     }
     if (oldCfg._v !== 4) {
       var oldFs = Number(oldCfg.fontScale) || 0.8;

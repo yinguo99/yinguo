@@ -285,14 +285,13 @@
   }
 
   function applyMaterial() {
-    var m = S.s.config.material || 'paper';
+    var m = S.s.config.material === 'ins' ? 'glass' : (S.s.config.material || 'paper');
+    S.s.config.material = m;
     document.body.classList.toggle('material-frost', m === 'frost');
     document.body.classList.toggle('material-glass', m === 'glass');
-    document.body.classList.toggle('material-ins', m === 'ins');
-    document.documentElement.classList.toggle('sheet-ins', m === 'ins');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.content = m === 'ins'
+      meta.content = (m === 'frost' || m === 'glass')
         ? (S.s.theme === 'night' ? '#1b1d23' : '#eef1f5')
         : (S.s.theme === 'night' ? '#1c1e23' : '#f7f2e9');
     }
