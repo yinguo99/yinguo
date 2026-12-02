@@ -23,6 +23,7 @@
     bindIdentity();
     bindStatus();
     bindSettingsTabs();
+    bindBubbleGallery();
     bindReply();
     bindActive();
     bindMessage();
@@ -430,6 +431,103 @@
     paintAccentActive();
     updateLabels();
     if (Z.home) Z.home.applyAccent();
+  }
+
+  var bubbleData = null, bubbleActive = -1, bubbleQuery = '';
+
+  function bindBubbleGallery() {
+    var btn = U.$('#btnBubbleGallery');
+    if (!btn) return;
+    btn.addEventListener('click', openBubbleGallery);
+    U.$$('#modalBubbles [data-close]').forEach(function (b) {
+      b.addEventListener('click', function () { U.closeModal('modalBubbles'); });
+    });
+    U.$('#bubbleSearch').addEventListener('input', U.debounce(function (e) {
+      bubbleQuery = e.target.value.trim().toLowerCase();
+      renderBubbleList();
+    }, 120));
+    U.$('#bubbleCopy').addEventListener('click', function () {
+      var item = bubbleData && bubbleData[bubbleActive];
+      if (!item) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(item.css)
+          .then(function () { U.toast('CSS 复制了'); })
+          .catch(function () { U.toast('浏览器不让复制，点「用这个」直接套用吧'); });
+      } else {
+        U.toast('这个浏览器不支持复制，点「用这个」直接套用');
+      }
+    });
+    U.$('#bubbleApply').addEventListener('click', function () {
+      var item = bubbleData && bubbleData[bubbleActive];
+      if (!item) return;
+      var ta = U.$('#bubbleCss');
+      ta.value = item.css;
+      ta.dispatchEvent(new Event('input'));
+      U.closeModal('modalBubbles');
+      U.toast('已套用「' + item.name + '」');
+    });
+  }
+
+  function openBubbleGallery() {
+    U.openModal('modalBubbles');
+    if (bubbleData) { renderBubbleList(); return; }
+    U.$('#bubbleItems').innerHTML = '<p class="panel-note" style="padding:10px">正在加载气泡库…</p>';
+    fetch('assets/bubbles.json').then(function (r) { return r.json(); }).then(function (list) {
+      bubbleData = list;
+      renderBubbleList();
+      if (list.length) selectBubble(0);
+    }).catch(function () {
+      U.$('#bubbleItems').innerHTML = '<p class="panel-note" style="padding:10px">气泡库加载失败，检查一下网络。</p>';
+    });
+  }
+
+  function renderBubbleList() {
+    var box = U.$('#bubbleItems');
+    if (!box || !bubbleData) return;
+    box.innerHTML = '';
+    var list = bubbleData.filter(function (b) {
+      if (!bubbleQuery) return true;
+      return (b.name || '').toLowerCase().indexOf(bubbleQuery) > -1 ||
+        (b.author || '').toLowerCase().indexOf(bubbleQuery) > -1;
+    });
+    if (!list.length) {
+      box.innerHTML = '<p class="panel-note" style="padding:10px">没找到这个风格。</p>';
+      return;
+    }
+    list.forEach(function (b) {
+      var idx = bubbleData.indexOf(b);
+      var item = U.el('button', 'bubble-item' + (idx === bubbleActive ? ' is-active' : ''));
+      item.type = 'button';
+      item.innerHTML = '<b>' + U.esc(b.name) + '</b><span>' + U.esc(b.author || '佚名') + '</span>';
+      item.addEventListener('click', function () { selectBubble(idx); });
+      box.appendChild(item);
+    });
+  }
+
+  function selectBubble(idx) {
+    if (!bubbleData || !bubbleData[idx]) return;
+    bubbleActive = idx;
+    var item = bubbleData[idx];
+    U.$('#bubbleCredit').textContent = item.name + ' · ' + (item.author || '佚名');
+    U.$$('#bubbleItems .bubble-item').forEach(function (n, i) {
+      var real = Array.prototype.indexOf.call(U.$('#bubbleItems').children, n);
+      n.classList.toggle('is-active', real === idx);
+    });
+    var doc = '<!doctype html><html><head><meta charset="utf-8"><style>' +
+      ':root{--accent-color:#c47a6e;--bg-color:#f5f5f7;--text-color:#333333;--font-family:-apple-system,"PingFang SC",sans-serif}' +
+      'html,body{margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:#333}' +
+      'body{padding:16px}' +
+      '.chat-container{display:flex;flex-direction:column;gap:10px}' +
+      '.message{max-width:80%;padding:9px 12px;border-radius:12px;line-height:1.6;word-break:break-word;background:#fff}' +
+      '.message.message-sent{align-self:flex-end;background:#e9dcd7}' +
+      '.message.message-received{align-self:flex-start;background:#fff}' +
+      (item.css || '') +
+      '</style></head><body><div class="chat-container">' +
+      '<div class="message message-sent"><div class="message-content">在吗。</div></div>' +
+      '<div class="message message-received"><div class="message-content">嗯，我在。今天也辛苦你了。</div></div>' +
+      '</div></body></html>';
+    var frame = U.$('#bubblePreview');
+    frame.srcdoc = doc;
   }
 
   function applyFonts() {

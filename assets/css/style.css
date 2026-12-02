@@ -3611,3 +3611,42 @@ html[data-theme="night"] body.material-glass textarea {
   background-color: rgba(255, 255, 255, .10) !important;
   border-color: rgba(255, 255, 255, .14) !important;
 }
+
+/* ============================================================
+   50. 气泡库（离线 151 款）
+   ============================================================ */
+.modal-bubbles {
+  width: min(900px, 94vw);
+  height: min(680px, 88vh);
+  display: flex; flex-direction: column;
+}
+.modal-bubbles .modal-body { flex: 1; min-height: 0; }
+.bubbles-body {
+  display: grid; grid-template-columns: 280px minmax(0, 1fr);
+  gap: 12px;
+}
+.bubble-list { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+#bubbleSearch {
+  height: 34px; padding: 0 12px; flex: none;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: var(--paper-2); font-size: .8rem; outline: none;
+}
+#bubbleItems { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line-soft); border-radius: 10px; }
+.bubble-item {
+  padding: 8px 10px; border-bottom: 1px dashed var(--line-soft);
+  cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.bubble-item:last-child { border-bottom: 0; }
+.bubble-item:hover { background: var(--paper-3); }
+.bubble-item.is-active { background: var(--accent-soft); }
+.bubble-item b { font-size: .8rem; font-weight: 600; }
+.bubble-item span { font-size: .62rem; color: var(--ink-faint); }
+.bubble-preview { display: flex; flex-direction: column; min-height: 0; }
+#bubblePreview { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--line); border-radius: 10px; background: #f5f5f7; }
+.bubble-preview-foot { display: flex; align-items: center; gap: 8px; padding-top: 8px; flex: none; }
+#bubbleCredit { flex: 1; min-width: 0; font-size: .66rem; color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .modal-bubbles { width: 96vw; height: 88vh; }
+  .bubbles-body { grid-template-columns: 1fr; grid-template-rows: 38% minmax(0, 1fr); }
+}
