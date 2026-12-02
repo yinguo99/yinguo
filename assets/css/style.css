@@ -3687,3 +3687,7 @@ html[data-theme="night"] body.material-glass textarea {
   #bubbleCredit { flex-basis: 100%; }
   .bubble-preview-foot .btn { flex: 1; justify-content: center; }
 }
+
+/* 自定义气泡时，问卷/决定卡片不套用气泡装饰，避免装饰错位 */
+body.has-custom-bubbles .bubble-card::before,
+body.has-custom-bubbles .bubble-card::after { content: none !important; }

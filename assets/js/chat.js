@@ -233,6 +233,7 @@
   /* ---------------- 渲染 ---------------- */
   function applyTimeStamps() {
     var msgs = S.s.messages;
+    var lastShown = 0;
     msgs.forEach(function (m, i) {
       var node = nodes[m.id];
       if (!node) return;
@@ -242,12 +243,25 @@
       var prev = msgs[i - 1];
       var lastOfRun = !next || next.role !== m.role || next.kind === 'sys' || next.kind === 'pat';
       var gap = prev && prev.role === m.role ? m.ts - prev.ts : 0;
-      var showTime = lastOfRun || gap > 60000;
+      var cand = lastOfRun || gap > 60000;
+      var showTime = cand && (m.ts - lastShown >= 60000 || !lastShown);
+      if (showTime) lastShown = m.ts;
       el.classList.toggle('is-hidden', !showTime);
       node.classList.toggle('has-time', showTime);
       var rec = node.querySelector('.receipt');
       if (rec) rec.style.display = lastOfRun ? '' : 'none';
     });
+
+    // 最底下那条一定显示时间，不然会像“最后一条没时间”
+    for (var j = msgs.length - 1; j >= 0; j--) {
+      var ln = nodes[msgs[j].id];
+      if (!ln) continue;
+      var lt = ln.querySelector('.bubble-time');
+      if (!lt) continue;
+      lt.classList.remove('is-hidden');
+      ln.classList.add('has-time');
+      break;
+    }
   }
 
   function render() {
@@ -318,9 +332,15 @@
             : '<path d="M2.5 8.6 7 13l8.6-10.4"/>') + '</svg>';
   }
 
+  function hms(ts) {
+    var d = new Date(ts);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
   function metaNode(m) {
     var meta = U.el('div', 'bubble-meta');
-    var time = U.el('span', 'bubble-time', U.hhmm(m.ts));
+    var time = U.el('span', 'bubble-time', hms(m.ts));
     meta.appendChild(time);
 
     if (m.role === 'me' && (m.read === true || m.read === false) && S.s.config.readReceipt) {
@@ -584,7 +604,7 @@
       afterTaMessage();
     }
     if (index + 1 < total) {
-      setTimeout(function () { sendBubbles(total, index + 1); }, 240 + Math.random() * 380);
+      setTimeout(function () { sendBubbles(total, index + 1); }, 1000 + Math.random() * 800);
     } else {
       busy = false;
       pendingDue = 0;
@@ -670,7 +690,7 @@
       var last = null;
       for (var i = S.s.messages.length - 1; i >= 0; i--) {
         var mm = S.s.messages[i];
-        if (mm.role === 'ta' && mm.kind !== 'pat' && mm.kind !== 'sys' && mm.kind !== 'call') { last = mm; break; }
+        if (mm.role === 'ta' && mm.kind !== 'sys' && mm.kind !== 'call') { last = mm; break; }
       }
       if (last) {
         var body = last.kind === 'image' ? '[表情包]' : String(last.text || '');
