@@ -268,13 +268,27 @@
     });
 
     var card = U.$('.home-card');
-    if (card) card.style.background = c.cardBg || '';
+    if (card) {
+      card.classList.toggle('has-image', !!c.cardImage);
+      card.classList.toggle('has-bg', !!c.cardBg);
+      card.style.background = '';
+      card.style.backgroundImage = '';
+      card.style.backgroundColor = '';
+      if (c.cardImage) {
+        card.style.backgroundImage = 'linear-gradient(rgba(255,250,241,.35),rgba(255,250,241,.35)), url("' + c.cardImage + '")';
+        card.style.backgroundSize = 'cover';
+        card.style.backgroundPosition = 'center';
+      } else if (c.cardBg) {
+        card.style.backgroundColor = c.cardBg;
+      }
+    }
   }
 
   function applyMaterial() {
     var m = S.s.config.material || 'paper';
     document.body.classList.toggle('material-frost', m === 'frost');
     document.body.classList.toggle('material-glass', m === 'glass');
+    document.body.classList.toggle('material-ins', m === 'ins');
   }
 
   function applyBubbleCss() {

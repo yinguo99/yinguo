@@ -503,6 +503,44 @@
       S.save();
       if (Z.home) Z.home.applyWalls();
     });
+    var cardImagePick = U.$('#cardImagePick');
+    if (cardImagePick) {
+      cardImagePick.addEventListener('click', function () {
+        var inp = document.getElementById('cardImageFile');
+        if (!inp) {
+          inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = 'image/*';
+          inp.id = 'cardImageFile';
+          inp.hidden = true;
+          document.body.appendChild(inp);
+          inp.addEventListener('change', async function () {
+            var f = inp.files && inp.files[0];
+            inp.value = '';
+            if (!f) return;
+            try {
+              S.s.config.cardImage = await U.readImageFit(f, 1200);
+              S.save();
+              if (Z.home) Z.home.applyWalls();
+              U.toast('卡片背景图换好了');
+            } catch (e) {
+              U.toast('这张图读不了');
+            }
+          });
+        }
+        inp.click();
+      });
+    }
+    var cardImageClear = U.$('#cardImageClear');
+    if (cardImageClear) {
+      cardImageClear.addEventListener('click', function () {
+        S.s.config.cardImage = '';
+        S.save();
+        if (Z.home) Z.home.applyWalls();
+        U.toast('清掉了');
+      });
+    }
+
     U.$('#cardBgReset').addEventListener('click', function () {
       S.s.config.cardBg = '';
       S.save();

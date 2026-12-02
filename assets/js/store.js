@@ -47,10 +47,11 @@
       statusEvery: 0,          // 0=每次进入刷新，>0 分钟，-1 关闭
       dailyLines: [],          // 自定义今日一句
       wallFit: 'contain',      // cover | contain
-      material: 'paper',       // paper | frost | glass
+      material: 'ins',         // ins | paper | frost | glass
       fontChat: 0.8,           // 聊天文字倍数
       fontUi: 1,               // 其他页面文字倍数
       cardBg: '',              // 首页关系卡底色
+      cardImage: '',           // 首页关系卡背景图
       momentCover: '',         // 朋友圈封面
       homeWall: '',            // 主页壁纸（dataURL）
       chatWall: '',            // 聊天壁纸
@@ -60,7 +61,7 @@
       lastCall: 0,
       lastActiveMsg: 0,
       lastActiveLetter: 0,
-      _v: 4
+      _v: 5
     };
   }
 
@@ -122,6 +123,10 @@
     // v1 的主动消息间隔是「分钟」，v2 改成「小时」
     if (oldCfg._v !== 2 && oldCfg._v !== 3) {
       out.config.activeMsgEvery = Math.round(((Number(oldCfg.activeMsgEvery) || 0) / 60) * 2) / 2;
+    }
+    if (oldCfg._v !== 5) {
+      out.config.material = 'ins';
+      out.config._v = 5;
     }
     if (oldCfg._v !== 4) {
       var oldFs = Number(oldCfg.fontScale) || 0.8;
