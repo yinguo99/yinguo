@@ -1280,8 +1280,8 @@ body.calm *, body.calm *::before, body.calm *::after {
 
 /* ---------- 17. 补丁：连续消息隐藏头像 / 时间 / 触屏 ---------- */
 .no-avatar > .avatar { display: none; }
-.no-avatar { padding-left: 43px; }
-.msg.me.no-avatar { padding-left: 0; padding-right: 43px; }
+.no-avatar { padding-left: 37px; }
+.msg.me.no-avatar { padding-left: 0; padding-right: 37px; }
 
 .bubble-time {
   font-size: 0.5938rem; letter-spacing: .06em;
