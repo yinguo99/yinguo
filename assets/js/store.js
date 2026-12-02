@@ -274,7 +274,7 @@
   function addSticker(src) {
     var item = { id: uid('st'), src: src, ts: Date.now() };
     state.stickers.unshift(item);
-    if (state.stickers.length > 30) state.stickers = state.stickers.slice(0, 30);
+    if (state.stickers.length > 50) state.stickers = state.stickers.slice(0, 50);
     save();
     return item;
   }

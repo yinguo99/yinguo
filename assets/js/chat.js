@@ -338,7 +338,7 @@
       lastDay = k;
     }
 
-    var isSysRow = m.kind === 'pat' || m.kind === 'sys';
+    var isSysRow = m.kind === 'pat' || m.kind === 'sys' || m.kind === 'call';
     var wrap = U.el('div', isSysRow ? 'pat-row' : 'msg ' + (m.role === 'me' ? 'me' : 'ta'));
     if (animate === false) wrap.style.animation = 'none';
     wrap.dataset.id = m.id;
@@ -346,8 +346,8 @@
     wrap.dataset.kind = m.kind || 'text';
     wrap.dataset.day = S.dayKey(m.ts);
 
-    if (m.kind === 'pat' || m.kind === 'sys') {
-      var ico = m.kind === 'pat' ? '' : '✓';
+    if (m.kind === 'pat' || m.kind === 'sys' || m.kind === 'call') {
+      var ico = m.kind === 'pat' ? '' : (m.kind === 'call' ? '☎' : '✓');
       wrap.innerHTML = '<span class="pat-line">' + (ico ? '<span class="pat-hand">' + ico + '</span>' : '') + U.esc(m.text) + '</span>';
       list.appendChild(wrap);
       nodes[m.id] = wrap;

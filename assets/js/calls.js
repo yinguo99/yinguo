@@ -133,8 +133,10 @@
       S.s.calls.unshift({ id: S.uid('call'), ts: Date.now(), duration: secs, cards: cards });
       if (S.s.calls.length > 200) S.s.calls = S.s.calls.slice(0, 200);
       S.save();
+      S.addMessage({ role: 'sys', kind: 'call', text: '通话 ' + U.dur(secs) });
       render();
       if (Z.home) Z.home.render();
+      if (U.$('#view-chat').classList.contains('is-active') && Z.chat) Z.chat.render();
       U.toast('通话结束 · ' + U.dur(secs) + (cards.length ? ' · 留下 ' + cards.length + ' 张卡' : ''));
     } else {
       U.toast('还没接通就挂了');

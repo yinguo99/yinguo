@@ -3170,3 +3170,41 @@ body.material-glass[data-theme="night"] .call-hero {
   #view-cards .head-actions .btn { padding: 4px 8px; font-size: .66rem; }
   .cal-scroll { padding: 0 12px 30px; }
 }
+
+/* ============================================================
+   45. echoes 品牌 / 顶栏收紧 / 隐藏顶栏 / 贴纸再小
+   ============================================================ */
+.splash-title.is-en {
+  gap: .015em; letter-spacing: .16em; text-indent: .16em;
+  font-size: 2.6rem; font-weight: 700; text-transform: lowercase;
+}
+.splash-title.is-en span:nth-child(5) { animation-delay: calc(var(--sd3) + .33s); }
+.splash-title.is-en span:nth-child(6) { animation-delay: calc(var(--sd3) + .40s); }
+
+/* 聊天顶栏收紧 */
+.app[data-view="chat"] .topbar { padding: 7px 16px; gap: 10px; }
+.app[data-view="chat"] .topbar-who { gap: 9px; }
+.app[data-view="chat"] .topbar-who .avatar { width: 36px; height: 36px; }
+.app[data-view="chat"] .topbar-name { font-size: .98rem; }
+.app[data-view="chat"] .topbar-sub { font-size: .62rem; }
+.app[data-view="chat"] .topbar-actions .icon-btn { width: 32px; height: 32px; }
+
+@media (max-width: 900px) {
+  .app[data-view="cards"] .topbar,
+  .app[data-view="settings"] .topbar { display: none; }
+}
+
+/* 表情包再小一点 */
+.image-bubble { max-width: 116px; }
+.image-bubble img { max-height: 148px; }
+
+/* 聊天顶栏再收一点 */
+.app[data-view="chat"] .topbar { padding: 6px 14px; }
+.app[data-view="chat"] .topbar-who .avatar { width: 34px; height: 34px; }
+.app[data-view="chat"] .topbar-name { font-size: .94rem; }
+
+/* 无顶栏页面避开刘海/状态栏 */
+@media (max-width: 900px) {
+  #view-cards .view-head { padding-top: calc(10px + env(safe-area-inset-top)); }
+  #settingsTabs { padding-top: calc(4px + env(safe-area-inset-top)); }
+}

@@ -589,7 +589,7 @@
   /* ---------------- 数据 ---------------- */
   function bindData() {
     U.$('#setBackup').addEventListener('click', function () {
-      U.downloadJSON('字卡传讯-备份-' + S.dayKey() + '.json', S.exportAll());
+      U.downloadJSON('echoes-备份-' + S.dayKey() + '.json', S.exportAll());
       U.toast('备份导出好了');
     });
     U.$('#setRestore').addEventListener('click', function () { window.__zikaFileIntent = 'restore'; U.$('#filePick').click(); });
