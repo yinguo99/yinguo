@@ -175,7 +175,6 @@
   }
 
   function tick() {
-    if (document.hidden) return;
     if (U.openStack.length) return;
     var c = S.s.config;
     var now = Date.now();
@@ -194,6 +193,8 @@
         S.save();
       }
     }
+
+    if (!document.hidden) maybeIncomingCall();
   }
 
   function maybeIncomingCall() {
@@ -202,6 +203,12 @@
     if (U.openStack.length) return;
     if (U.$('#incoming').hidden === false) return;
     if (Z.calls.isBusy && Z.calls.isBusy()) return;
+
+    var now = Date.now();
+    if (now - (c.callRollAt || 0) < 30 * 60000) return;
+    c.callRollAt = now;
+    S.save();
+
     if (Math.random() * 100 >= c.callChance / 2) return;
 
     U.$('#incoming').hidden = false;
@@ -226,6 +233,66 @@
     S.save();
     route('calls');
     Z.calls.start();
+  }
+
+  var keepAudio = null;
+
+  function buildSilentWav() {
+    var rate = 8000, secs = 2, n = rate * secs;
+    var buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    function w(o, str) { for (var i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); }
+    w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    w(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      dv.setInt16(44 + i * 2, Math.round(Math.sin(i / rate * 2 * Math.PI * 30) * 2), true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+
+  function ensureKeepAudio() {
+    if (keepAudio) return keepAudio;
+    keepAudio = document.createElement('audio');
+    keepAudio.loop = true;
+    keepAudio.preload = 'auto';
+    keepAudio.setAttribute('playsinline', '');
+    keepAudio.setAttribute('aria-hidden', 'true');
+    keepAudio.volume = 0.6;
+    keepAudio.style.cssText = 'position:fixed;left:-2px;bottom:-2px;width:1px;height:1px;opacity:0;pointer-events:none;';
+    keepAudio.src = buildSilentWav();
+    document.body.appendChild(keepAudio);
+    return keepAudio;
+  }
+
+  function startKeepAlive() {
+    if (S && S.s && S.s.config.keepAlive === false) return;
+    var a = ensureKeepAudio();
+    if (a.paused) {
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    }
+  }
+
+  function keepAlive(on) {
+    if (S.s.config) S.s.config.keepAlive = on !== false;
+    if (on === false) {
+      if (keepAudio) { keepAudio.pause(); }
+      return;
+    }
+    startKeepAlive();
+  }
+
+  function keepAliveBoot() {
+    if (S.s.config.keepAlive === false) return;
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, startKeepAlive, { once: true, passive: true });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) startKeepAlive();
+    });
+    window.addEventListener('pageshow', startKeepAlive);
   }
 
   function registerSW() {
@@ -274,9 +341,8 @@
     clearInterval(ticker);
     ticker = setInterval(tick, 30000);
     setTimeout(tick, 12000);
-    setTimeout(maybeIncomingCall, 90000 + Math.random() * 120000);
-    setInterval(maybeIncomingCall, 1800000);
 
+    keepAliveBoot();
     initSplash();
   }
 
@@ -286,6 +352,7 @@
     replay: replaySplash,
     tick: tick,
     checkCall: maybeIncomingCall,
+    keepAlive: keepAlive,
     currentView: function () { return current; }
   };
 

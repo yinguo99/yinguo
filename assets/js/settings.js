@@ -75,6 +75,7 @@
     U.$('#setReceipt').checked = c.readReceipt !== false;
     U.$('#setQuote').checked = c.quote !== false;
     U.$('#setCallChat').checked = c.callChat === true;
+    U.$('#setKeepAlive').checked = c.keepAlive !== false;
     U.$('#setMoodMerge').checked = c.moodMerge !== false;
     U.$('#moodOpts').hidden = c.moodMerge === false;
     U.$('#setMoodChance').value = c.moodChance == null ? 20 : c.moodChance;
@@ -356,6 +357,11 @@
       S.s.config.moodChance = v;
       U.$('#moodChanceOut').textContent = v + '%';
       S.save();
+    });
+    U.$('#setKeepAlive').addEventListener('change', function (e) {
+      S.s.config.keepAlive = e.target.checked;
+      S.save();
+      if (Z.app && Z.app.keepAlive) Z.app.keepAlive(e.target.checked);
     });
     U.$('#setCallChat').addEventListener('change', function (e) {
       S.s.config.callChat = e.target.checked;

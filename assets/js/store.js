@@ -26,6 +26,8 @@
       activeLetterEvery: 0,    // 小时（0 = 关）
       callChance: 0,           // 每小时来电话的概率 %
       callChat: false,         // 通话里能不能聊天（false=纯装饰）
+      keepAlive: true,         // 静音音频后台保活
+      callRollAt: Date.now(),  // 上次摇来电的时间
       letterCardsMin: 2,       // 回信 / 主动来信用几张卡
       letterCardsMax: 3,
       letterDelayMin: 5,       // 写信后多久回信（分钟）
