@@ -242,7 +242,11 @@
       var prev = msgs[i - 1];
       var lastOfRun = !next || next.role !== m.role || next.kind === 'sys' || next.kind === 'pat';
       var gap = prev && prev.role === m.role ? m.ts - prev.ts : 0;
-      el.classList.toggle('is-hidden', !(lastOfRun || gap > 60000));
+      var showTime = lastOfRun || gap > 60000;
+      el.classList.toggle('is-hidden', !showTime);
+      node.classList.toggle('has-time', showTime);
+      var rec = node.querySelector('.receipt');
+      if (rec) rec.style.display = lastOfRun ? '' : 'none';
     });
   }
 

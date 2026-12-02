@@ -1209,7 +1209,7 @@ body.calm *, body.calm *::before, body.calm *::after {
   .icon-btn { width: 32px; height: 32px; }
   .icon-btn svg { width: 18px; height: 18px; }
 
-  .chat-inner { padding: 16px 13px 22px; gap: 13px; }
+  .chat-inner { padding: 16px 13px 18px; gap: 10px; }
   .msg-stack { max-width: 84%; }
   .bubble-card .bubble-text { font-size: 1.0625rem; }
   .composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
@@ -2742,7 +2742,7 @@ body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 @media (max-width: 900px) {
   .app[data-view="chat"] .tabbar { display: none; }
-  .app[data-view="chat"] .composer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .app[data-view="chat"] .composer { padding: 6px 16px 4px; }
 }
 
 .msg-menu { position: fixed; inset: 0; z-index: 320; }
@@ -3364,7 +3364,8 @@ html[data-theme="night"] body.material-ins .msg.me .bubble {
 }
 
 /* 头像与气泡中心对齐：时间戳浮在下方，不参与行高 */
-.msg { position: relative; padding-bottom: 17px; }
+.msg { position: relative; padding-bottom: 8px; }
+.msg.has-time { padding-bottom: 16px; }
 .msg-stack { position: relative; }
 .bubble-meta { position: absolute; top: 100%; margin-top: 3px; }
 .msg.ta .bubble-meta { left: 1px; }
