@@ -202,7 +202,6 @@
     if (U.openStack.length) return;
     if (U.$('#incoming').hidden === false) return;
     if (Z.calls.isBusy && Z.calls.isBusy()) return;
-    if (Date.now() - (c.lastCall || 0) < 1 * 3600000) return;
     if (Math.random() * 100 >= c.callChance / 2) return;
 
     U.$('#incoming').hidden = false;
