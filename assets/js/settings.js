@@ -792,6 +792,23 @@
       if (Z.home) Z.home.render();
       U.toast('聊天清空了');
     });
+    U.$('#setUpdate').addEventListener('click', function () {
+      if (!confirm('清掉离线缓存并重新加载最新版？聊天和字卡数据不会丢。')) return;
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker) {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            rs.forEach(function (r) { r.unregister(); });
+          }).catch(function () {});
+        }
+      } catch (e) {}
+      try {
+        if (window.caches) caches.keys().then(function (keys) {
+          keys.forEach(function (k) { caches.delete(k); });
+        }).catch(function () {});
+      } catch (e) {}
+      setTimeout(function () { location.reload(); }, 350);
+    });
+
     U.$('#setReset').addEventListener('click', function () {
       if (!confirm('清空全部数据？这一步不能撤销。')) return;
       S.resetAll();

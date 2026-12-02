@@ -326,7 +326,18 @@
   function registerSW() {
     if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return;
     if (location.protocol === 'file:') return;
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) return;
+      try {
+        if (sessionStorage.getItem('zika.swReload') === '1') return;
+        sessionStorage.setItem('zika.swReload', '1');
+      } catch (e) {}
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.update) reg.update().catch(function () {});
+    }).catch(function () {});
   }
 
   function boot() {
