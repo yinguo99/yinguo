@@ -103,7 +103,9 @@
     U.$('#cardTags').hidden = !isCards;
     U.$('#btnGroups').hidden = !isCards;
     U.$('#btnAddCard').hidden = isStatus;
-    U.$('#btnImport').hidden = !isCards;
+    var canImport = isCards || tab === 'emoji' || tab === 'kaomoji';
+    U.$('#btnImport').hidden = !canImport;
+    U.$('#emptyImport').hidden = !canImport;
     U.$('#btnExport').hidden = !isCards;
     grid.hidden = isStatus;
     empty.hidden = true;
@@ -395,6 +397,13 @@
 
   function openImport() {
     U.$('#importText').value = '';
+    U.$('#importText').placeholder = tab === 'emoji'
+      ? '一行一个表情，比如 🌙'
+      : tab === 'kaomoji'
+        ? '一行一个颜文字，比如 (´・ω・`)'
+        : '一行一张，可以用「分类 | 内容」指定分组；也可以贴 JSON';
+    var presetBtn = U.$('#importPreset');
+    if (presetBtn) presetBtn.hidden = tab !== 'cards';
     growImport();
     U.openModal('modalImport');
   }
@@ -403,7 +412,7 @@
     var txt = raw.trim();
     if (!txt) return { list: [] };
     if (txt[0] === '{' || txt[0] === '[') {
-      try { return { list: parseJSON(JSON.parse(txt)) }; } catch (e) { /* 当文本行 */ }
+      try { return { list: parseJSON(JSON.parse(txt)), json: true }; } catch (e) { /* 当文本行 */ }
     }
     var list = [];
     txt.split(/\r?\n/).forEach(function (line) {
@@ -461,18 +470,26 @@
   function doImport() { importFromText(U.$('#importText').value); }
 
   function importFromText(text) {
+    if (tab === 'sticker') { U.toast('表情包请用「＋ 表情包」上传图片'); return; }
     var parsed = parsePaste(text);
     if (!parsed.list.length) { U.toast('没读到内容'); return; }
     var existing = {};
     S.s.cards.forEach(function (c) { existing[c.text] = 1; });
     var fresh = parsed.list.filter(function (c) { return c.text && !existing[c.text]; });
+    var mode = parsed.json ? '' : (tab === 'emoji' || tab === 'kaomoji' ? tab : '');
     var added = S.addCards(fresh.map(function (c) {
-      return { text: c.text, tag: c.tag, owner: 'ta', kind: c.kind || (c.tag === '表情' ? 'emoji' : c.tag === '颜文字' ? 'kaomoji' : 'text') };
+      var tag = c.tag;
+      var kind = c.kind;
+      if (mode === 'emoji') { tag = '表情'; kind = 'emoji'; }
+      else if (mode === 'kaomoji') { tag = '颜文字'; kind = 'kaomoji'; }
+      if (!kind) kind = tag === '表情' ? 'emoji' : tag === '颜文字' ? 'kaomoji' : 'text';
+      return { text: c.text, tag: tag, owner: 'ta', kind: kind };
     }), 'ta');
     syncGroupsFromCards();
     U.closeModal('modalImport');
     render();
-    U.toast('导入了 ' + added + ' 张' + (parsed.list.length - fresh.length ? '，跳过 ' + (parsed.list.length - fresh.length) + ' 张重复' : ''));
+    U.toast('导入了 ' + added + ' 张' + (parsed.list.length - fresh.length ? '，跳过 ' + (parsed.list.length - fresh.length) + ' 张重复' : '')
+      + (parsed.json && tab !== 'cards' ? '（JSON 按它自己的分组进了字卡）' : ''));
   }
 
   function bindImport() {

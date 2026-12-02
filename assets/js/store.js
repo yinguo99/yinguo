@@ -419,6 +419,7 @@
       state.cards.push({
         id: uid('c'), owner: c.owner || owner || 'ta',
         tag: (c.tag || '其他').slice(0, 12), text: text,
+        kind: c.kind || 'text',
         weight: Math.min(9, Math.max(1, Number(c.weight) || 1))
       });
       added++;
