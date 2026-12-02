@@ -18,6 +18,7 @@
       readReceipt: true,
       readStyle: 'check',      // check | text
       quote: true,
+      quoteChance: 8,          // 引用回复概率 %
       patChance: 12,
       patPresets: ['头', '肩膀', '脸', '手背'],
       patTemplates: ['{ta} 拍了拍 {me}', '{ta} 捏了捏 {me} 的脸颊'],

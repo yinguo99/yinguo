@@ -335,7 +335,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 
 .msg { display: flex; align-items: flex-end; gap: 9px; animation: msgIn .38s var(--ease) both; }
 .msg.me { flex-direction: row-reverse; }
-.msg .avatar { align-self: flex-end; box-shadow: 0 0 0 2px var(--paper-2), 0 0 0 3px var(--line-soft); }
+.msg .avatar {
+  align-self: flex-end;
+  width: 28px; height: 28px;
+  box-shadow: 0 0 0 1.5px var(--paper-2), 0 0 0 2.5px var(--line-soft);
+}
 
 .msg-stack { display: flex; flex-direction: column; gap: 5px; max-width: min(78%, 480px); }
 .msg.me .msg-stack { align-items: flex-end; }
@@ -344,6 +348,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   position: relative;
   padding: 11px 15px;
   border-radius: 16px;
+  box-shadow: 0 2px 10px -8px rgba(60, 45, 30, .35);
   font-size: 0.9062rem; line-height: 1.7;
   word-break: break-word; white-space: pre-wrap;
   box-shadow: var(--shadow-sm);
@@ -3562,7 +3567,7 @@ body.material-glass .call-top-btn {
   backdrop-filter: var(--m-blur);
   -webkit-backdrop-filter: var(--m-blur);
   border-color: var(--m-border) !important;
-  box-shadow: 0 16px 40px -30px rgba(50, 60, 90, .55), 0 1px 0 rgba(255, 255, 255, .55) inset;
+  box-shadow: none;
 }
 
 /* 气泡：统一跟随材质；自定义气泡 CSS 优先，不覆盖 */

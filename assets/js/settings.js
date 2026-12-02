@@ -75,6 +75,9 @@
     U.$('#setStamp').checked = c.stamp !== false;
     U.$('#setReceipt').checked = c.readReceipt !== false;
     U.$('#setQuote').checked = c.quote !== false;
+    U.$('#setQuoteChance').value = c.quoteChance == null ? 8 : c.quoteChance;
+    U.$('#quoteChanceOut').textContent = (c.quoteChance == null ? 8 : c.quoteChance) + '%';
+    U.$('#quoteOpts').hidden = c.quote === false;
     U.$('#setCallChat').checked = c.callChat === true;
     U.$('#setKeepAlive').checked = c.keepAlive !== false;
     U.$('#setNotify').checked = c.notify === true;
@@ -398,6 +401,13 @@
     });
     U.$('#setQuote').addEventListener('change', function (e) {
       S.s.config.quote = e.target.checked;
+      U.$('#quoteOpts').hidden = !e.target.checked;
+      persist();
+    });
+    U.$('#setQuoteChance').addEventListener('input', function (e) {
+      var v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+      S.s.config.quoteChance = v;
+      U.$('#quoteChanceOut').textContent = v + '%';
       persist();
     });
     U.$$('#receiptStyle .seg-btn').forEach(function (b) {

@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 <meta name="apple-mobile-web-app-title" content="Echoes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="manifest" href="manifest.webmanifest?v=2.15.2" />
+<link rel="manifest" href="manifest.webmanifest?v=2.16.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -31,7 +31,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=2.15.2" />
+<link rel="stylesheet" href="assets/css/style.css?v=2.16.0" />
 </head>
 <body>
 
@@ -604,6 +604,11 @@
             <label class="switch-row"><span>显示时间戳</span><input type="checkbox" id="setStamp" /></label>
             <label class="switch-row"><span>已读回执</span><input type="checkbox" id="setReceipt" /></label>
             <label class="switch-row"><span>允许引用回复（双击 / 长按消息）</span><input type="checkbox" id="setQuote" /></label>
+            <div id="quoteOpts">
+              <label class="field"><span>引用回复的概率 <em id="quoteChanceOut">8%</em></span>
+                <div class="range-row"><input type="range" id="setQuoteChance" min="0" max="100" step="1" /></div>
+              </label>
+            </div>
             <label class="switch-row"><span>通话里可以聊天（关掉 = 纯装饰）</span><input type="checkbox" id="setCallChat" /></label>
             <label class="switch-row"><span>后台保活（静音音频，切到后台也能继续回你）</span><input type="checkbox" id="setKeepAlive" /></label>
             <p class="field-tip">第一次点屏幕后才会启动；会有一条无声的音轨，切后台/锁屏时尽量让页面别被系统冻住。费一点电。</p>
@@ -729,7 +734,7 @@
               <button class="btn ghost sm" id="setWipeChat">只清空聊天记录</button>
               <button class="btn danger sm" id="setReset">清空全部数据</button>
             </div>
-            <p class="panel-note tiny">版本 v2.15.2 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v2.16.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -1068,20 +1073,20 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=2.15.2"></script>
-<script src="assets/js/store.js?v=2.15.2"></script>
-<script src="assets/js/ui.js?v=2.15.2"></script>
-<script src="assets/js/chat.js?v=2.15.2"></script>
-<script src="assets/js/library.js?v=2.15.2"></script>
-<script src="assets/js/letters.js?v=2.15.2"></script>
-<script src="assets/js/calls.js?v=2.15.2"></script>
-<script src="assets/js/home.js?v=2.15.2"></script>
-<script src="assets/js/album.js?v=2.15.2"></script>
-<script src="assets/js/capsule.js?v=2.15.2"></script>
-<script src="assets/js/calendar.js?v=2.15.2"></script>
-<script src="assets/js/settings.js?v=2.15.2"></script>
-<script src="assets/js/tools.js?v=2.15.2"></script>
-<script src="assets/js/moments.js?v=2.15.2"></script>
-<script src="assets/js/app.js?v=2.15.2"></script>
+<script src="assets/js/data.js?v=2.16.0"></script>
+<script src="assets/js/store.js?v=2.16.0"></script>
+<script src="assets/js/ui.js?v=2.16.0"></script>
+<script src="assets/js/chat.js?v=2.16.0"></script>
+<script src="assets/js/library.js?v=2.16.0"></script>
+<script src="assets/js/letters.js?v=2.16.0"></script>
+<script src="assets/js/calls.js?v=2.16.0"></script>
+<script src="assets/js/home.js?v=2.16.0"></script>
+<script src="assets/js/album.js?v=2.16.0"></script>
+<script src="assets/js/capsule.js?v=2.16.0"></script>
+<script src="assets/js/calendar.js?v=2.16.0"></script>
+<script src="assets/js/settings.js?v=2.16.0"></script>
+<script src="assets/js/tools.js?v=2.16.0"></script>
+<script src="assets/js/moments.js?v=2.16.0"></script>
+<script src="assets/js/app.js?v=2.16.0"></script>
 </body>
 </html>

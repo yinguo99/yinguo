@@ -677,9 +677,17 @@
     if (Z.home) Z.home.renderBadges();
   }
 
+  function replyWaitMs() {
+    var c = S.s.config;
+    var lo = Math.max(0, Number(c.delayMin) || 0);
+    var hi = Math.max(lo, Number(c.delayMax) || lo);
+    return Math.max(600, (lo + Math.random() * (hi - lo)) * 1000);
+  }
+
   function maybeQuote() {
     if (!S.s.config.quote) return null;
-    if (Math.random() > 0.22) return null;
+    var qc = S.s.config.quoteChance == null ? 8 : Number(S.s.config.quoteChance);
+    if (!qc || Math.random() * 100 > qc) return null;
     var last = S.s.messages.slice().reverse().filter(function (m) {
       return m.role === 'me' && (m.kind === 'text' || m.kind === 'card');
     })[0];
@@ -791,6 +799,8 @@
     scheduleRead(m);
 
     var showed = false;
+    var wait = replyWaitMs();
+    pendingDue = Date.now() + wait;
     if (!busy) { busy = true; showed = true; showTyping(); }
     setTimeout(function () {
       if (showed) hideTyping();
@@ -809,9 +819,9 @@
       });
       if (S.s.decisions.length > 20) S.s.decisions = S.s.decisions.slice(0, 20);
       S.save();
-      if (showed) busy = false;
+      if (showed) { busy = false; pendingDue = 0; }
       if (Z.tools && Z.tools.refreshHistory) Z.tools.refreshHistory();
-    }, 1300);
+    }, wait);
   }
 
   function sysMessage(text) {
@@ -855,7 +865,8 @@
     scheduleRead(m);
 
     busy = true;
-    pendingDue = Date.now() + 1500;
+    var wait = replyWaitMs();
+    pendingDue = Date.now() + wait;
     showTyping();
     setTimeout(function () {
       hideTyping();
@@ -885,7 +896,7 @@
       S.save();
       afterTaMessage();
       if (Z.tools && Z.tools.refreshList) Z.tools.refreshList();
-    }, 1500);
+    }, wait);
   }
 
   /* ---------------- 转账 ---------------- */
