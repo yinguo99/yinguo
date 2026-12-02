@@ -2671,7 +2671,7 @@ body.material-frost .composer,
 body.material-frost .tabbar,
 body.material-frost .home-daily,
 body.material-frost .set-block {
-  background: rgba(255, 250, 241, .58) !important;
+  background: rgba(255, 255, 255, .55) !important;
   backdrop-filter: blur(16px) saturate(1.15);
   -webkit-backdrop-filter: blur(16px) saturate(1.15);
   border-color: rgba(255, 255, 255, .7);
@@ -2691,7 +2691,7 @@ body.material-glass .composer,
 body.material-glass .tabbar,
 body.material-glass .home-daily,
 body.material-glass .set-block {
-  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 250, 241, .28)) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .3)) !important;
   backdrop-filter: blur(22px) saturate(1.25);
   -webkit-backdrop-filter: blur(22px) saturate(1.25);
   border: 1px solid rgba(255, 255, 255, .75);
@@ -2782,7 +2782,7 @@ body.material-frost .letter-item,
 body.material-frost .call-card,
 body.material-frost .survey-sheet,
 body.material-frost .moment-social {
-  background: rgba(255, 250, 241, .58) !important;
+  background: rgba(255, 255, 255, .55) !important;
   backdrop-filter: blur(16px) saturate(1.15);
   -webkit-backdrop-filter: blur(16px) saturate(1.15);
   border-color: rgba(255, 255, 255, .7);
@@ -2817,7 +2817,7 @@ body.material-glass .letter-item,
 body.material-glass .call-card,
 body.material-glass .survey-sheet,
 body.material-glass .moment-social {
-  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 250, 241, .28)) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .3)) !important;
   backdrop-filter: blur(22px) saturate(1.25);
   -webkit-backdrop-filter: blur(22px) saturate(1.25);
   border: 1px solid rgba(255, 255, 255, .75);
@@ -3027,7 +3027,7 @@ body.material-frost .call-hero,
 body.material-glass .call-topbar,
 body.material-glass .call-composer,
 body.material-glass .call-hero {
-  background: rgba(255, 250, 241, .58) !important;
+  background: rgba(255, 255, 255, .55) !important;
   backdrop-filter: blur(16px) saturate(1.15);
   -webkit-backdrop-filter: blur(16px) saturate(1.15);
   border-color: rgba(255, 255, 255, .7);
@@ -3035,7 +3035,7 @@ body.material-glass .call-hero {
 body.material-glass .call-topbar,
 body.material-glass .call-composer,
 body.material-glass .call-hero {
-  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 250, 241, .28)) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .3)) !important;
   border: 1px solid rgba(255, 255, 255, .75);
 }
 body.material-frost[data-theme="night"] .call-topbar,
@@ -3313,11 +3313,11 @@ body.material-ins .msg.ta .bubble {
   border-color: rgba(255, 255, 255, .9) !important;
 }
 body.material-ins .msg.me .bubble {
-  background: var(--kraft) !important;
+  background: #e9dcd7 !important;
   background-image: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-color: rgba(176, 131, 85, .25) !important;
+  border-color: rgba(196, 138, 122, .28) !important;
 }
 body.material-ins .emoji-bubble,
 body.material-ins .kaomoji-bubble { background: transparent !important; box-shadow: none !important; border: 0 !important; }
@@ -3354,7 +3354,8 @@ html[data-theme="night"] body.material-ins .msg.ta .bubble {
   border-color: rgba(255, 255, 255, .12) !important;
 }
 html[data-theme="night"] body.material-ins .msg.me .bubble {
-  background: var(--kraft) !important;
+  background: #4a3a36 !important;
+  border-color: rgba(210, 160, 145, .2) !important;
 }
 
 /* 头像与气泡中心对齐：时间戳浮在下方，不参与行高 */
