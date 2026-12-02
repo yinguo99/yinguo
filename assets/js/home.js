@@ -289,6 +289,13 @@
     document.body.classList.toggle('material-frost', m === 'frost');
     document.body.classList.toggle('material-glass', m === 'glass');
     document.body.classList.toggle('material-ins', m === 'ins');
+    document.documentElement.classList.toggle('sheet-ins', m === 'ins');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.content = m === 'ins'
+        ? (S.s.theme === 'night' ? '#1b1d23' : '#eef1f5')
+        : (S.s.theme === 'night' ? '#1c1e23' : '#f7f2e9');
+    }
   }
 
   function applyBubbleCss() {

@@ -3407,3 +3407,37 @@ body.material-ins select {
   background-color: rgba(255, 255, 255, .42) !important;
   border-color: rgba(255, 255, 255, .7) !important;
 }
+
+/* ============================================================
+   48. 玻璃：开屏 / 状态栏底色 / 全站统一
+   ============================================================ */
+html.sheet-ins { background: #eef1f5; }
+html.sheet-ins[data-theme="night"] { background: #1b1d23; }
+
+body.material-ins .splash {
+  background:
+    radial-gradient(55% 45% at 12% 8%, rgba(214, 168, 170, .35), transparent 70%),
+    radial-gradient(50% 45% at 88% 12%, rgba(160, 185, 214, .35), transparent 70%),
+    linear-gradient(155deg, #f8f5f7 0%, #edf3f7 48%, #f9f0f2 100%);
+}
+body.material-ins .splash-grain { opacity: .12; mix-blend-mode: soft-light; }
+body.material-ins .splash-seal { box-shadow: 0 10px 26px -14px rgba(80, 70, 90, .55); }
+body.material-ins .splash-ring { border-color: rgba(255, 255, 255, .8); }
+
+html[data-theme="night"] body.material-ins .splash {
+  background:
+    radial-gradient(55% 45% at 12% 8%, rgba(120, 80, 84, .35), transparent 70%),
+    radial-gradient(50% 45% at 88% 12%, rgba(58, 76, 100, .4), transparent 70%),
+    linear-gradient(155deg, #23252c 0%, #1c222a 50%, #241f24 100%);
+}
+
+/* 状态栏/刘海区域也吃同一套底色 */
+@supports (padding: env(safe-area-inset-top)) {
+  .app { box-sizing: border-box; }
+  body.material-ins .app { padding-top: env(safe-area-inset-top); }
+}
+
+@media (max-width: 900px) {
+  body.material-ins #view-cards .view-head,
+  body.material-ins #settingsTabs { padding-top: 8px; }
+}

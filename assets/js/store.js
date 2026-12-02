@@ -191,7 +191,10 @@
 
   function pick(owner, opts) {
     opts = opts || {};
-    var pool = poolFor(owner);
+    var pool = poolFor(owner).filter(function (c) {
+      var k = c.kind || 'text';
+      return k === 'text';
+    });
     if (!pool.length) return null;
     var recent = state.recent.slice(-Math.min(10, Math.max(0, pool.length - 1)));
     var fresh = pool.filter(function (c) { return recent.indexOf(c.id) === -1; });

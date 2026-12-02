@@ -586,16 +586,17 @@
     }
   }
 
-  function moodSuffix() {
+  function moodAffix(text) {
     var c = S.s.config;
-    if (c.moodMerge === false) return '';
+    if (c.moodMerge === false) return text;
     var p = c.moodChance == null ? 20 : Number(c.moodChance);
-    if (!p || Math.random() * 100 >= p) return '';
+    if (!p || Math.random() * 100 >= p) return text;
     var pool = S.s.cards.filter(function (x) {
       return x.owner === 'ta' && (x.kind === 'emoji' || x.kind === 'kaomoji');
     });
-    if (!pool.length) return '';
-    return pool[Math.floor(Math.random() * pool.length)].text;
+    if (!pool.length) return text;
+    var emo = pool[Math.floor(Math.random() * pool.length)].text;
+    return Math.random() < 0.5 ? emo + text : text + emo;
   }
 
   function makeTaBubble() {
@@ -624,7 +625,7 @@
       if (cards.length >= 2) {
         return S.addMessage({
           role: 'ta', kind: 'combine',
-          text: U.joinCards(cards.map(function (x) { return x.text; })) + moodSuffix(),
+          text: moodAffix(U.joinCards(cards.map(function (x) { return x.text; }))),
           texts: cards.map(function (x) { return x.text; }),
           tag: cards[0].tag,
           quote: maybeQuote()
@@ -641,7 +642,7 @@
     var card = S.pick('ta');
     if (!card) return null;
     return S.addMessage({
-      role: 'ta', kind: 'card', text: card.text + moodSuffix(), tag: card.tag, cardId: card.id,
+      role: 'ta', kind: 'card', text: moodAffix(card.text), tag: card.tag, cardId: card.id,
       quote: maybeQuote()
     });
   }

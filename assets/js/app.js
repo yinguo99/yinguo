@@ -68,7 +68,7 @@
     splashHTML = sp.outerHTML;
     if (document.documentElement.classList.contains('no-splash')) { sp.remove(); return; }
     clearTimeout(splashTimer);
-    splashTimer = setTimeout(function () { leaveSplash(sp); }, 1550);
+    splashTimer = setTimeout(function () { leaveSplash(sp); }, 2400);
     sp.addEventListener('click', function () {
       clearTimeout(splashTimer);
       leaveSplash(sp);
@@ -149,6 +149,7 @@
       U.$('#incoming').hidden = true;
       S.s.config.lastCall = Date.now();
       S.save();
+      S.addMessage({ role: 'sys', kind: 'call', text: '你拒接了 ' + (S.s.profile.ta.name || 'TA') + ' 的来电' });
       U.toast('这次没接');
     });
 
@@ -202,7 +203,7 @@
     if (U.$('#incoming').hidden === false) return;
     if (Z.calls.isBusy && Z.calls.isBusy()) return;
     if (Date.now() - (c.lastCall || 0) < 1 * 3600000) return;
-    if (Math.random() * 100 >= c.callChance / 6) return;
+    if (Math.random() * 100 >= c.callChance / 2) return;
 
     U.$('#incoming').hidden = false;
     S.s.config.lastCall = Date.now();
@@ -213,6 +214,8 @@
     incomingTimer = setTimeout(function () {
       if (U.$('#incoming').hidden) return;
       U.$('#incoming').hidden = true;
+      S.addMessage({ role: 'sys', kind: 'call', text: '错过了 ' + (S.s.profile.ta.name || 'TA') + ' 的来电' });
+      if (Z.chat) Z.chat.render();
       U.toast('响了几声，挂了');
     }, 26000);
   }
@@ -273,7 +276,7 @@
     ticker = setInterval(tick, 30000);
     setTimeout(tick, 12000);
     setTimeout(maybeIncomingCall, 90000 + Math.random() * 120000);
-    setInterval(maybeIncomingCall, 600000);
+    setInterval(maybeIncomingCall, 1800000);
 
     initSplash();
   }
