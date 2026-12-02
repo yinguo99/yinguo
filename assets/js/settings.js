@@ -474,6 +474,7 @@
     U.$('#bubbleItems').innerHTML = '<p class="panel-note" style="padding:10px">正在加载气泡库…</p>';
     fetch('assets/bubbles.json').then(function (r) { return r.json(); }).then(function (list) {
       bubbleData = list;
+      U.$('#bubblesTitle').textContent = '气泡库 · ' + list.length + ' 款';
       renderBubbleList();
       if (list.length) selectBubble(0);
     }).catch(function () {
@@ -509,16 +510,15 @@
     bubbleActive = idx;
     var item = bubbleData[idx];
     U.$('#bubbleCredit').textContent = item.name + ' · ' + (item.author || '佚名');
-    U.$$('#bubbleItems .bubble-item').forEach(function (n, i) {
-      var real = Array.prototype.indexOf.call(U.$('#bubbleItems').children, n);
-      n.classList.toggle('is-active', real === idx);
-    });
+    renderBubbleList();
+    var act = U.$('#bubbleItems .bubble-item.is-active');
+    if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
     var doc = '<!doctype html><html><head><meta charset="utf-8"><style>' +
       ':root{--accent-color:#c47a6e;--bg-color:#f5f5f7;--text-color:#333333;--font-family:-apple-system,"PingFang SC",sans-serif}' +
-      'html,body{margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:#333}' +
-      'body{padding:16px}' +
-      '.chat-container{display:flex;flex-direction:column;gap:10px}' +
-      '.message{max-width:80%;padding:9px 12px;border-radius:12px;line-height:1.6;word-break:break-word;background:#fff}' +
+      'html,body{margin:0;padding:0;background:#f3f3f7;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:#333}' +
+      'body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}' +
+      '.chat-container{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}' +
+      '.message{max-width:82%;padding:10px 14px;border-radius:12px;line-height:1.6;word-break:break-word;background:#fff;font-size:14px}' +
       '.message.message-sent{align-self:flex-end;background:#e9dcd7}' +
       '.message.message-received{align-self:flex-start;background:#fff}' +
       (item.css || '') +

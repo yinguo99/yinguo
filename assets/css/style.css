@@ -3650,3 +3650,34 @@ html[data-theme="night"] body.material-glass textarea {
   .modal-bubbles { width: 96vw; height: 88vh; }
   .bubbles-body { grid-template-columns: 1fr; grid-template-rows: 38% minmax(0, 1fr); }
 }
+
+/* 气泡库入口 + 界面优化 */
+.bubble-gallery-entry {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 2px 0 8px;
+}
+.bubble-gallery-entry .field-tip { margin: 0; }
+
+.modal-bubbles { height: min(720px, 90vh); }
+.modal-bubbles .modal-body { padding: 12px; }
+.bubbles-body { grid-template-columns: 300px minmax(0, 1fr); gap: 14px; }
+#bubbleItems { background: rgba(255, 255, 255, .35); }
+.bubble-item { padding: 7px 10px; }
+.bubble-item b { font-size: .82rem; }
+.bubble-item span { font-size: .6rem; }
+.bubble-item.is-active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.bubble-preview { gap: 8px; }
+#bubblePreview { background: #f3f3f7; }
+#bubbleCredit { font-size: .7rem; }
+.bubble-preview-foot .btn { padding: 6px 14px; }
+
+@media (max-width: 900px) {
+  .modal-bubbles { width: 96vw; height: 92vh; }
+  .bubbles-body { grid-template-columns: 1fr; grid-template-rows: 46% minmax(0, 1fr); gap: 10px; }
+  .bubble-preview-foot { flex-wrap: wrap; }
+  #bubbleCredit { flex-basis: 100%; }
+  .bubble-preview-foot .btn { flex: 1; justify-content: center; }
+}
