@@ -444,7 +444,9 @@
       bubble.innerHTML = quoteBlock(m.quote) + '<span class="bubble-text">' + U.esc(m.text) + '</span>';
     }
 
+    bubble.classList.add('message');
     bubble.classList.add(m.role === 'me' ? 'message-sent' : 'message-received');
+    bubble.querySelectorAll('.bubble-text').forEach(function (el) { el.classList.add('message-content'); });
     stack.appendChild(bubble);
     stack.appendChild(metaNode(m));
     wrap.appendChild(stack);
@@ -1075,7 +1077,7 @@
     wrap.id = 'poolNote';
     wrap.appendChild(avatarNode('ta'));
     var stack = U.el('div', 'msg-stack');
-    var b = U.el('div', 'bubble pool-note message-received');
+    var b = U.el('div', 'bubble pool-note message message-received');
     b.innerHTML =
       '<p class="pool-title">我还没有字卡。</p>' +
       '<p class="pool-sub">去字卡库写几张，或者先载入预设卡包——我才说得出话。</p>' +
