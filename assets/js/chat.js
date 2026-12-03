@@ -37,10 +37,15 @@
     });
     input.addEventListener('input', autoGrow);
 
-    U.$('#btnDraw').addEventListener('click', function () {
-      hidePanels();
-      if (busy) return;
-      drawReply(true);
+    renderQueue();
+    U.$('#btnQueue').addEventListener('click', toggleQueueMode);
+    U.$('#queueSend').addEventListener('click', flushQueue);
+    U.$('#queueItems').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-qdel]');
+      if (!b) return;
+      S.s.chatQueue = (S.s.chatQueue || []).filter(function (x) { return x.id !== b.dataset.qdel; });
+      S.save();
+      renderQueue();
     });
 
     U.$('#btnPlus').addEventListener('click', function () {
@@ -106,6 +111,11 @@
       b.title = s;
       b.addEventListener('click', function () {
         var kind = /[()（）]/.test(s) ? 'kaomoji' : 'emoji';
+        if (S.s.config.queueMode) {
+          enqueue({ kind: kind, text: s });
+          hidePanels();
+          return;
+        }
         var msg = S.addMessage({ role: 'me', kind: kind, text: s, read: false });
         append(msg);
         scrollDown();
@@ -197,6 +207,8 @@
     if (act === 'survey') { hidePanels(); Z.tools.open('survey'); }
     if (act === 'mycards') { hidePanels(); openPickerForMe(); }
     if (act === 'transfer') { hidePanels(); openTransfer(); }
+    if (act === 'redraw') { hidePanels(); if (!busy) drawReply(true); }
+    if (act === 'image') { hidePanels(); pickPhoto(); }
   }
 
   function onPickerClick(e) {
@@ -374,6 +386,7 @@
       list.appendChild(wrap);
       nodes[m.id] = wrap;
       applyRuns();
+      applyTimeStamps();
       return wrap;
     }
 
@@ -445,8 +458,8 @@
         '<div class="card-body"><p class="dc-picked">' + U.esc(m.text) + '</p></div>' +
         '';
     } else if (m.kind === 'image') {
-      bubble = U.el('div', 'bubble image-bubble');
-      bubble.innerHTML = '<img src="' + U.esc(m.text) + '" alt="表情包" loading="lazy" />';
+      bubble = U.el('div', 'bubble image-bubble' + (m.photo ? ' photo-bubble' : ''));
+      bubble.innerHTML = '<img src="' + U.esc(m.text) + '" alt="' + (m.photo ? '图片' : '表情包') + '" loading="lazy" />';
     } else if (m.kind === 'emoji' || m.kind === 'kaomoji') {
       bubble = U.el('div', 'bubble ' + (m.kind === 'emoji' ? 'emoji-bubble' : 'kaomoji-bubble'));
       bubble.innerHTML = '<span class="bubble-text">' + U.esc(m.text) + '</span>';
@@ -472,6 +485,7 @@
     nodes[m.id] = wrap;
 
     applyRuns();
+    applyTimeStamps();
     return wrap;
   }
 
@@ -505,6 +519,11 @@
     if (!text) { input.focus(); return; }
     input.value = '';
     autoGrow();
+    if (S.s.config.queueMode) {
+      enqueue({ kind: 'text', text: text, quote: quote });
+      setQuote(null);
+      return;
+    }
     var msg = S.addMessage({ role: 'me', kind: 'text', text: text, read: false, quote: quote });
     setQuote(null);
     append(msg);
@@ -513,13 +532,42 @@
     if (!busy) setTimeout(function () { drawReply(); }, 380);
   }
 
-  function sendImage(src) {
-    var msg = S.addMessage({ role: 'me', kind: 'image', text: src, read: false, quote: quote });
+  function sendImage(src, photo) {
+    if (S.s.config.queueMode) {
+      enqueue({ kind: 'image', text: src, quote: quote, photo: !!photo });
+      setQuote(null);
+      return;
+    }
+    var msg = S.addMessage({ role: 'me', kind: 'image', text: src, read: false, quote: quote, photo: !!photo });
     setQuote(null);
     append(msg);
     scrollDown();
     scheduleRead(msg);
     if (!busy) setTimeout(function () { drawReply(); }, 420);
+  }
+
+  function pickPhoto() {
+    var inp = document.getElementById('chatPhotoPick');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.id = 'chatPhotoPick';
+      inp.hidden = true;
+      document.body.appendChild(inp);
+      inp.addEventListener('change', async function () {
+        var f = inp.files && inp.files[0];
+        inp.value = '';
+        if (!f) return;
+        try {
+          var src = await U.readImageFit(f, 1400);
+          sendImage(src, true);
+        } catch (e) {
+          U.toast('这张图读不了');
+        }
+      });
+    }
+    inp.click();
   }
 
   function scheduleRead(msg) {
@@ -544,6 +592,83 @@
       r.classList.toggle('is-read', !!m.read);
       r.innerHTML = receiptHTML(!!m.read);
     });
+  }
+
+  /* ---------------- 多气泡草稿 ---------------- */
+  var flushing = false;
+
+  function toggleQueueMode() {
+    S.s.config.queueMode = !S.s.config.queueMode;
+    S.save();
+    renderQueue();
+    U.toast(S.s.config.queueMode ? '多气泡草稿：按发送先排队' : '已退出多气泡草稿');
+  }
+
+  function enqueue(payload) {
+    if (!Array.isArray(S.s.chatQueue)) S.s.chatQueue = [];
+    S.s.chatQueue.push({
+      id: S.uid('q'),
+      kind: payload.kind || 'text',
+      text: payload.text || '',
+      quote: payload.quote || null,
+      photo: !!payload.photo
+    });
+    S.save();
+    renderQueue();
+  }
+
+  function queuePreview(item) {
+    if (item.kind === 'image') return '[图片]';
+    var t = String(item.text || '').replace(/\s+/g, ' ').trim();
+    if (t.length > 16) t = t.slice(0, 16) + '…';
+    return (item.quote ? '↩ ' : '') + t;
+  }
+
+  function renderQueue() {
+    var bar = U.$('#queueBar');
+    var box = U.$('#queueItems');
+    if (!bar || !box) return;
+    var q = S.s.chatQueue || [];
+    bar.hidden = q.length === 0;
+    box.innerHTML = '';
+    q.forEach(function (item) {
+      var chip = U.el('span', 'queue-chip');
+      chip.innerHTML = '<b>' + U.esc(queuePreview(item)) + '</b><button type="button" data-qdel="' + item.id + '" aria-label="移除">✕</button>';
+      box.appendChild(chip);
+    });
+    U.$('#queueSend').textContent = '一起发 (' + q.length + ')';
+    U.$('#btnQueue').classList.toggle('is-on', !!S.s.config.queueMode);
+  }
+
+  function flushQueue() {
+    if (flushing) return;
+    var q = (S.s.chatQueue || []).slice();
+    if (!q.length) return;
+    flushing = true;
+    S.s.chatQueue = [];
+    S.save();
+    renderQueue();
+    U.$('#queueSend').disabled = true;
+
+    var i = 0;
+    function next() {
+      if (i >= q.length) {
+        flushing = false;
+        U.$('#queueSend').disabled = false;
+        if (!busy) setTimeout(function () { drawReply(); }, 420);
+        return;
+      }
+      var item = q[i++];
+      var msg = S.addMessage({
+        role: 'me', kind: item.kind || 'text', text: item.text,
+        read: false, quote: item.quote || null, photo: !!item.photo
+      });
+      append(msg);
+      scrollDown();
+      scheduleRead(msg);
+      setTimeout(next, 600 + Math.random() * 400);
+    }
+    next();
   }
 
   /* ---------------- 抽卡回复 ---------------- */

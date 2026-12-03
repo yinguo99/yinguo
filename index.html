@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 <meta name="apple-mobile-web-app-title" content="Echoes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="manifest" href="manifest.webmanifest?v=2.18.2" />
+<link rel="manifest" href="manifest.webmanifest?v=2.19.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -31,7 +31,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=2.18.2" />
+<link rel="stylesheet" href="assets/css/style.css?v=2.19.0" />
 </head>
 <body>
 
@@ -190,11 +190,13 @@
             </div>
             <div class="attach-tiles">
               <button class="attach-tile" data-act="emoji"><span class="tile-ico">☺</span><span>表情</span></button>
+              <button class="attach-tile" data-act="image"><span class="tile-ico">🖼</span><span>图片</span></button>
               <button class="attach-tile" data-act="pat"><span class="tile-ico">👋</span><span>拍一拍</span></button>
               <button class="attach-tile" data-act="call"><span class="tile-ico">☎</span><span>打电话</span></button>
               <button class="attach-tile" data-act="transfer"><span class="tile-ico">🧧</span><span>转账</span></button>
               <button class="attach-tile" data-act="decide"><span class="tile-ico">🎲</span><span>做决定</span></button>
               <button class="attach-tile" data-act="survey"><span class="tile-ico">📋</span><span>问卷</span></button>
+              <button class="attach-tile" data-act="redraw"><span class="tile-ico">🎴</span><span>继续说</span></button>
             </div>
           </div>
           <div class="attach-mode" data-mode="emoji" hidden>
@@ -211,13 +213,17 @@
           <span class="cq-text" id="cqText"></span>
           <button class="cq-close" id="cqClose" aria-label="取消引用">✕</button>
         </div>
+        <div class="queue-bar" id="queueBar" hidden>
+          <div class="queue-items" id="queueItems"></div>
+          <button class="queue-send" id="queueSend" type="button">一起发</button>
+        </div>
         <div class="composer-row">
           <button class="tool-btn" id="btnPlus" title="表情 / 表情包 / 拍一拍 / 电话 / 小工具" aria-label="更多">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </button>
           <textarea id="composerInput" rows="1" placeholder="和 TA 说点什么…（Enter 发送，Shift+Enter 换行）" maxlength="500"></textarea>
-          <button class="tool-btn" id="btnDraw" title="让 TA 抽一张字卡" aria-label="抽一张字卡">
-            <span class="tool-emoji">🎴</span>
+          <button class="tool-btn" id="btnQueue" title="多气泡草稿" aria-label="多气泡草稿">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="5" rx="2"/><rect x="4" y="13" width="11" height="5" rx="2"/></svg>
           </button>
           <button class="send-btn" id="btnSend" aria-label="发送">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.6 20 4l-7.3 16-1.9-6.2z"/></svg>
@@ -752,7 +758,7 @@
               <button class="btn danger sm" id="setReset">清空全部数据</button>
               <button class="btn ghost sm" id="setUpdate">强制更新到最新版</button>
             </div>
-            <p class="panel-note tiny">版本 v2.18.2 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v2.19.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -1091,20 +1097,20 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=2.18.2"></script>
-<script src="assets/js/store.js?v=2.18.2"></script>
-<script src="assets/js/ui.js?v=2.18.2"></script>
-<script src="assets/js/chat.js?v=2.18.2"></script>
-<script src="assets/js/library.js?v=2.18.2"></script>
-<script src="assets/js/letters.js?v=2.18.2"></script>
-<script src="assets/js/calls.js?v=2.18.2"></script>
-<script src="assets/js/home.js?v=2.18.2"></script>
-<script src="assets/js/album.js?v=2.18.2"></script>
-<script src="assets/js/capsule.js?v=2.18.2"></script>
-<script src="assets/js/calendar.js?v=2.18.2"></script>
-<script src="assets/js/settings.js?v=2.18.2"></script>
-<script src="assets/js/tools.js?v=2.18.2"></script>
-<script src="assets/js/moments.js?v=2.18.2"></script>
-<script src="assets/js/app.js?v=2.18.2"></script>
+<script src="assets/js/data.js?v=2.19.0"></script>
+<script src="assets/js/store.js?v=2.19.0"></script>
+<script src="assets/js/ui.js?v=2.19.0"></script>
+<script src="assets/js/chat.js?v=2.19.0"></script>
+<script src="assets/js/library.js?v=2.19.0"></script>
+<script src="assets/js/letters.js?v=2.19.0"></script>
+<script src="assets/js/calls.js?v=2.19.0"></script>
+<script src="assets/js/home.js?v=2.19.0"></script>
+<script src="assets/js/album.js?v=2.19.0"></script>
+<script src="assets/js/capsule.js?v=2.19.0"></script>
+<script src="assets/js/calendar.js?v=2.19.0"></script>
+<script src="assets/js/settings.js?v=2.19.0"></script>
+<script src="assets/js/tools.js?v=2.19.0"></script>
+<script src="assets/js/moments.js?v=2.19.0"></script>
+<script src="assets/js/app.js?v=2.19.0"></script>
 </body>
 </html>

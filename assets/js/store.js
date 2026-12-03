@@ -32,6 +32,7 @@
       activeLetterEvery: 0,    // 小时（0 = 关）
       callChance: 0,           // 每小时来电话的概率 %
       callChat: false,         // 通话里能不能聊天（false=纯装饰）
+      queueMode: false,        // 多气泡草稿模式
       keepAlive: true,         // 静音音频后台保活
       notify: false,           // 系统通知
       callRollAt: Date.now(),  // 上次摇来电的时间
@@ -102,6 +103,7 @@
       calls: [],
       favorites: [],
       stickers: [],
+      chatQueue: [],
       calendar: { events: [], periods: [], cycle: 28, periodLen: 5 },
       surveys: [],
       moments: [],
@@ -124,7 +126,7 @@
     out.profile = Object.assign({ ta: base.profile.ta, me: base.profile.me, since: base.profile.since }, s.profile || {});
     out.profile.ta = Object.assign({ name: '他', sub: '在线 · 想你了', avatar: '', world: '' }, out.profile.ta);
     out.profile.me = Object.assign({ name: '我', avatar: '' }, out.profile.me);
-    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'surveys', 'decisions', 'moments', 'photos', 'capsules', 'groups', 'calendar'].forEach(function (k) {
+    ['cards', 'messages', 'letters', 'calls', 'favorites', 'recent', 'days', 'stickers', 'chatQueue', 'surveys', 'decisions', 'moments', 'photos', 'capsules', 'groups', 'calendar'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = base[k];
     });
     var oldCfg = s.config || {};
