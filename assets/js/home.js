@@ -227,7 +227,55 @@
     ];
   }
 
+  function mixHex(hex, to, amt) {
+    var a = hexToRgb(hex), b = hexToRgb(to);
+    return '#' + [0, 1, 2].map(function (i) {
+      var v = Math.round(a[i] + (b[i] - a[i]) * amt);
+      return (v < 16 ? '0' : '') + v.toString(16);
+    }).join('');
+  }
+
+  function rgbaHex(hex, a) {
+    var c = hexToRgb(hex);
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  }
+
+  function applyCustomColors() {
+    var root = document.documentElement, c = S.s.config;
+    ['--paper', '--paper-2', '--paper-3', '--paper-4', '--kraft',
+      '--ink', '--ink-soft', '--ink-faint', '--line', '--line-soft',
+      '--bar-hi', '--bar-lo', '--composer-hi', '--composer-lo',
+      '--rail-hi', '--rail-lo', '--bubble-ink', '--ts-color'].forEach(function (k) {
+      root.style.removeProperty(k);
+    });
+
+    var baseInk = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+    root.style.setProperty('--bubble-ink', baseInk);
+    if (c.tsColor) root.style.setProperty('--ts-color', c.tsColor);
+    if (!c.customOn) return;
+
+    var p = c.customPaper || '#fffaf1';
+    var ink = c.customInk || '#3c342c';
+    root.style.setProperty('--paper', p);
+    root.style.setProperty('--paper-2', mixHex(p, '#ffffff', .55));
+    root.style.setProperty('--paper-3', mixHex(p, '#000000', .05));
+    root.style.setProperty('--paper-4', mixHex(p, '#000000', .10));
+    root.style.setProperty('--kraft', mixHex(p, '#000000', .06));
+    root.style.setProperty('--ink', ink);
+    root.style.setProperty('--ink-soft', rgbaHex(ink, .68));
+    root.style.setProperty('--ink-faint', rgbaHex(ink, .48));
+    root.style.setProperty('--line', rgbaHex(ink, .16));
+    root.style.setProperty('--line-soft', rgbaHex(ink, .08));
+    root.style.setProperty('--bar-hi', rgbaHex(p, .92));
+    root.style.setProperty('--bar-lo', rgbaHex(p, .66));
+    root.style.setProperty('--composer-hi', rgbaHex(p, .55));
+    root.style.setProperty('--composer-lo', rgbaHex(p, .97));
+    root.style.setProperty('--rail-hi', rgbaHex(p, .55));
+    root.style.setProperty('--rail-lo', rgbaHex(p, .25));
+  }
+
   function applyLook() {
+    applyCustomColors();
     applyAccent();
     applyWalls();
     applyMaterial();
@@ -235,7 +283,10 @@
   }
 
   function applyAccent() {
-    var accent = hexToRgb(S.s.config.accent || '#c47a6e');
+    var accentHex = (S.s.config.customOn && S.s.config.customAccent)
+      ? S.s.config.customAccent
+      : (S.s.config.accent || '#c47a6e');
+    var accent = hexToRgb(accentHex);
     var paper = PAPER[S.s.theme] || PAPER.cream;
     var root = document.documentElement.style;
     root.setProperty('--accent', rgbCss(accent));

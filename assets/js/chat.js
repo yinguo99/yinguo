@@ -243,14 +243,7 @@
       var prev = msgs[i - 1];
       var lastOfRun = !next || next.role !== m.role || next.kind === 'sys' || next.kind === 'pat';
       var gap = prev && prev.role === m.role ? m.ts - prev.ts : 0;
-      var showTime;
-      if (m.role === 'me') {
-        showTime = lastOfRun;
-      } else {
-        var cand = lastOfRun || gap > 60000;
-        showTime = cand && (m.ts - lastShown >= 60000 || !lastShown);
-        if (showTime) lastShown = m.ts;
-      }
+      var showTime = lastOfRun;
       el.classList.toggle('is-hidden', !showTime);
       node.classList.toggle('has-time', showTime);
       var rec = node.querySelector('.receipt');
@@ -635,8 +628,8 @@
     var stickers = S.s.stickers || [];
 
     // TA 偶尔反过来转你一笔（写死的概率，不进设置）
-    if (Math.random() < 0.04) {
-      var amounts = [5.2, 13.14, 20, 52, 99.99, 131.4, 520];
+    if (Math.random() < 0.02) {
+      var amounts = [520, 1314, 5200, 10000, 52000, 131400, 520000];
       return S.addMessage({
         role: 'ta', kind: 'transfer',
         amount: amounts[Math.floor(Math.random() * amounts.length)],
@@ -880,7 +873,7 @@
     S.save();
     markTransferNode(node, m);
     sysMessage((S.s.profile.me.name || '我') + ' 已收款');
-    setTimeout(function () { if (!busy) drawReply(); }, 1400);
+
   }
 
   /* ---------------- 问卷 ---------------- */
@@ -931,13 +924,13 @@
   }
 
   /* ---------------- 转账 ---------------- */
-  var transferAmt = 5.2;
+  var transferAmt = 520;
 
   function buildTransferAmounts() {
     var box = U.$('#transferAmounts');
     if (!box) return;
     box.innerHTML = '';
-    [5.2, 13.14, 20, 52, 99.99, 131.4, 520].forEach(function (a) {
+    [520, 1314, 5200, 10000, 52000, 131400, 520000].forEach(function (a) {
       var active = a === transferAmt;
       var b = U.el('button', 'chip' + (active ? ' is-active' : ''), '¥' + (a % 1 ? a.toFixed(2) : a));
       b.type = 'button';
@@ -951,7 +944,7 @@
   }
 
   function openTransfer() {
-    transferAmt = 5.2;
+    transferAmt = 520;
     U.$('#transferCustom').value = '';
     U.$('#transferNote').value = '';
     buildTransferAmounts();

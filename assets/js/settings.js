@@ -93,6 +93,12 @@
     U.$('#setCalm').checked = !!S.s.calm;
     U.$('#setWallDim').value = c.wallDim == null ? 35 : c.wallDim;
     U.$('#setCardBg').value = c.cardBg || '#fffaf1';
+    U.$('#setCustomColor').checked = c.customOn === true;
+    U.$('#customColorOpts').hidden = c.customOn !== true;
+    U.$('#setPaperColor').value = c.customPaper || '#fffaf1';
+    U.$('#setInkColor').value = c.customInk || '#3c342c';
+    U.$('#setAccentColor').value = c.customAccent || '#c47a6e';
+    U.$('#setTsColor').value = c.tsColor || '#8a7a68';
     U.$('#setFontChat').value = Math.round((c.fontChat || 0.8) * 100);
     U.$('#fontChatOut').textContent = Math.round((c.fontChat || 0.8) * 100) + '%';
     U.$('#setFontUi').value = Math.round((c.fontUi || 1) * 100);
@@ -657,6 +663,41 @@
       S.save();
       if (Z.home) Z.home.applyWalls();
     });
+    function applyColorsNow() {
+      S.save();
+      applyBody();
+      if (Z.home) Z.home.applyLook();
+    }
+    U.$('#setCustomColor').addEventListener('change', function (e) {
+      S.s.config.customOn = e.target.checked;
+      U.$('#customColorOpts').hidden = !e.target.checked;
+      applyColorsNow();
+    });
+    [['setPaperColor', 'customPaper'], ['setInkColor', 'customInk'], ['setAccentColor', 'customAccent']].forEach(function (pair) {
+      U.$('#' + pair[0]).addEventListener('input', function (e) {
+        S.s.config[pair[1]] = e.target.value;
+        applyColorsNow();
+      });
+    });
+    U.$('#customColorReset').addEventListener('click', function () {
+      S.s.config.customPaper = '#fffaf1';
+      S.s.config.customInk = '#3c342c';
+      S.s.config.customAccent = '#c47a6e';
+      U.$('#setPaperColor').value = '#fffaf1';
+      U.$('#setInkColor').value = '#3c342c';
+      U.$('#setAccentColor').value = '#c47a6e';
+      applyColorsNow();
+    });
+    U.$('#setTsColor').addEventListener('input', function (e) {
+      S.s.config.tsColor = e.target.value;
+      applyColorsNow();
+    });
+    U.$('#tsColorReset').addEventListener('click', function () {
+      S.s.config.tsColor = '';
+      U.$('#setTsColor').value = '#8a7a68';
+      applyColorsNow();
+    });
+
     var cardImagePick = U.$('#cardImagePick');
     if (cardImagePick) {
       cardImagePick.addEventListener('click', function () {

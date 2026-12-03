@@ -19,6 +19,11 @@
       readStyle: 'check',      // check | text
       quote: true,
       quoteChance: 8,          // 引用回复概率 %
+      customOn: false,         // 自定义配色
+      customPaper: '#fffaf1',
+      customInk: '#3c342c',
+      customAccent: '#c47a6e',
+      tsColor: '',             // 时间戳颜色
       patChance: 12,
       patPresets: ['头', '肩膀', '脸', '手背'],
       patTemplates: ['{ta} 拍了拍 {me}', '{ta} 捏了捏 {me} 的脸颊'],

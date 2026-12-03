@@ -3691,3 +3691,7 @@ html[data-theme="night"] body.material-glass textarea {
 /* 自定义气泡时，问卷/决定卡片不套用气泡装饰，避免装饰错位 */
 body.has-custom-bubbles .bubble-card::before,
 body.has-custom-bubbles .bubble-card::after { content: none !important; }
+
+/* 自定义配色 / 时间戳颜色 */
+.bubble, .bubble .bubble-text { color: var(--bubble-ink, inherit); }
+.bubble-time { color: var(--ts-color, var(--ink-faint)); }
