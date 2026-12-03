@@ -222,6 +222,7 @@
     S.save();
     render();
     U.toast('评论好了');
+    maybeReplyToMyComment(m);
   }
 
   function openPost() {
@@ -283,30 +284,63 @@
     taReacts(m.id);
   }
 
+  var LIKE_CHANCE = 1.0;      // 我发朋友圈，TA 点赞
+  var COMMENT_CHANCE = 0.30;  // 我发朋友圈，TA 评论
+  var REPLY_CHANCE = 0.50;    // TA 发朋友圈，我评论后 TA 回评
+
+  function commentFromCards() {
+    var c = S.pick('ta');
+    if (c && c.text) return c.text;
+    return D.momentComments[Math.floor(Math.random() * D.momentComments.length)];
+  }
+
   function taReacts(id) {
     var ta = S.s.profile.ta.name || 'TA';
-    setTimeout(function () {
-      var m = find(id);
-      if (!m) return;
-      m.likes = m.likes || [];
-      if (m.likes.indexOf('ta') === -1) m.likes.push('ta');
-      S.save();
-      render();
-    }, 4000 + Math.random() * 6000);
+    if (Math.random() < LIKE_CHANCE) {
+      setTimeout(function () {
+        var m = find(id);
+        if (!m) return;
+        m.likes = m.likes || [];
+        if (m.likes.indexOf('ta') === -1) m.likes.push('ta');
+        S.save();
+        render();
+      }, 3000 + Math.random() * 5000);
+    }
 
+    if (Math.random() < COMMENT_CHANCE) {
+      setTimeout(function () {
+        var m = find(id);
+        if (!m) return;
+        m.comments = m.comments || [];
+        m.comments.push({
+          id: S.uid('cm'), role: 'ta',
+          text: commentFromCards(),
+          ts: Date.now()
+        });
+        S.save();
+        render();
+        U.toast(ta + ' 评论了你的朋友圈');
+      }, 15000 + Math.random() * 15000);
+    }
+  }
+
+  function maybeReplyToMyComment(moment) {
+    if (!moment || moment.role !== 'ta') return;
+    if (Math.random() >= REPLY_CHANCE) return;
+    var ta = S.s.profile.ta.name || 'TA';
     setTimeout(function () {
-      var m = find(id);
+      var m = find(moment.id);
       if (!m) return;
       m.comments = m.comments || [];
       m.comments.push({
         id: S.uid('cm'), role: 'ta',
-        text: D.momentComments[Math.floor(Math.random() * D.momentComments.length)],
+        text: commentFromCards(),
         ts: Date.now()
       });
       S.save();
-      render();
-      U.toast(ta + ' 评论了你的朋友圈');
-    }, 18000 + Math.random() * 14000);
+      if (U.$('#view-moments').classList.contains('is-active')) render();
+      U.toast(ta + ' 回了你的评论');
+    }, 4000 + Math.random() * 7000);
   }
 
   Z.moments = { init: init, render: render, enter: enter, paintBadge: paintBadge, maybePost: maybePost };
