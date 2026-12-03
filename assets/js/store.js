@@ -183,12 +183,45 @@
     if (saveTimer) return;
     saveTimer = setTimeout(flush, 120);
   }
+  function trimOldestMessages() {
+    if (!Array.isArray(state.messages) || state.messages.length < 20) return 0;
+    var cut = Math.max(20, Math.ceil(state.messages.length * 0.15));
+    cut = Math.min(cut, state.messages.length - 10);
+    if (cut <= 0) return 0;
+    state.messages.splice(0, cut);
+    return cut;
+  }
+
   function flush() {
     saveTimer = null;
-    try {
-      global.localStorage.setItem(KEY, JSON.stringify(state));
-    } catch (e) {
-      if (Z.ui && Z.ui.toast) Z.ui.toast('存不下了：浏览器空间不足，去「我们 → 导出备份」清理一下', 4200);
+    var trimmed = 0;
+    for (var guard = 0; guard < 10; guard++) {
+      try {
+        global.localStorage.setItem(KEY, JSON.stringify(state));
+        if (trimmed) {
+          if (Z.ui && Z.ui.toast) {
+            Z.ui.toast('空间满了，已自动清掉最早的 ' + trimmed + ' 条聊天记录', 4200);
+          }
+          if (Z.chat && Z.app && Z.app.currentView && Z.app.currentView() === 'chat') {
+            try { Z.chat.render(); } catch (e) {}
+          }
+          if (Z.home) { try { Z.home.renderBadges(); } catch (e) {} }
+          emit();
+        }
+        return;
+      } catch (e) {
+        var n = trimOldestMessages();
+        if (!n) {
+          if (Z.ui && Z.ui.toast) {
+            Z.ui.toast('存不下了：浏览器空间不足，先去「设置 → 数据 → 导出备份」清理一下', 4200);
+          }
+          return;
+        }
+        trimmed += n;
+      }
+    }
+    if (Z.ui && Z.ui.toast) {
+      Z.ui.toast('空间还是不够，建议导出备份后清空一次', 4200);
     }
   }
 

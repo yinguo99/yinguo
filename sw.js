@@ -1,6 +1,6 @@
 /* echoes · 离线缓存
    改版本号会让所有旧缓存失效，重新拉一次 */
-const CACHE = 'zika-v2.20.0';
+const CACHE = 'zika-v2.20.1';
 const CORE = [
   './',
   './index.html',
