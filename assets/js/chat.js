@@ -579,19 +579,39 @@
       var lo = Math.max(1, Number(c.bubblesMin) || 1);
       var hi = Math.max(lo, Number(c.bubblesMax) || 1);
       var n = lo + Math.floor(Math.random() * (hi - lo + 1));
-      sendBubbles(n, 0);
+      var sticker = (S.s.stickers || []).length > 0 && Math.random() < 0.10;
+      sendBubbles(n, 0, sticker);
     }, wait);
+  }
+
+  function finishRound(sticker) {
+    function done() {
+      busy = false;
+      pendingDue = 0;
+      afterReply();
+    }
+    if (!sticker) { done(); return; }
+    setTimeout(function () {
+      var pool = S.s.stickers || [];
+      if (pool.length) {
+        var st = pool[Math.floor(Math.random() * pool.length)];
+        var im = S.addMessage({ role: 'ta', kind: 'image', text: st.src, quote: maybeQuote() });
+        append(im);
+        scrollDown();
+        refreshReceipts();
+        afterTaMessage();
+      }
+      done();
+    }, 800 + Math.random() * 500);
   }
 
   function randInt(a, b) {
     return a + Math.floor(Math.random() * (b - a + 1));
   }
 
-  function sendBubbles(total, index) {
+  function sendBubbles(total, index, sticker) {
     if (index >= total) {
-      busy = false;
-      pendingDue = 0;
-      afterReply();
+      finishRound(sticker);
       return;
     }
     var msg = makeTaBubble();
@@ -602,11 +622,9 @@
       afterTaMessage();
     }
     if (index + 1 < total) {
-      setTimeout(function () { sendBubbles(total, index + 1); }, 1000 + Math.random() * 800);
+      setTimeout(function () { sendBubbles(total, index + 1, sticker); }, 1000 + Math.random() * 800);
     } else {
-      busy = false;
-      pendingDue = 0;
-      afterReply();
+      finishRound(sticker);
     }
   }
 
@@ -655,12 +673,6 @@
           quote: maybeQuote()
         });
       }
-    }
-
-    // 偶尔甩一张表情包
-    if (stickers.length && Math.random() < 0.1) {
-      var st = stickers[Math.floor(Math.random() * stickers.length)];
-      return S.addMessage({ role: 'ta', kind: 'image', text: st.src, quote: maybeQuote() });
     }
 
     var card = S.pick('ta');
