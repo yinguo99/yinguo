@@ -1,6 +1,6 @@
 /* echoes · 离线缓存
    改版本号会让所有旧缓存失效，重新拉一次 */
-const CACHE = 'zika-v2.19.2';
+const CACHE = 'zika-v2.20.0';
 const CORE = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE = [
   './assets/css/style.css',
   './assets/js/data.js',
   './assets/js/store.js',
+  './assets/js/imgstore.js',
   './assets/js/ui.js',
   './assets/js/chat.js',
   './assets/js/library.js',
@@ -19,7 +20,6 @@ const CORE = [
   './assets/js/home.js',
   './assets/js/album.js',
   './assets/js/capsule.js',
-  './assets/js/us.js',
   './assets/js/settings.js',
   './assets/js/app.js'
 ];
@@ -49,6 +49,12 @@ self.addEventListener('fetch', (e) => {
         return res;
       }).catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
     );
+    return;
+  }
+
+  // 图片仓库：只从 Cache Storage 取，不联网
+  if (req.url.indexOf('/img/') !== -1) {
+    e.respondWith(caches.match(req).then((r) => r || fetch(req)));
     return;
   }
 

@@ -214,7 +214,15 @@
           var canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
+          var data = canvas.toDataURL('image/jpeg', 0.82);
+          resolve(data);
+          if (Z.img && Z.store) {
+            setTimeout(function () {
+              Z.img.migrate(Z.store.s).then(function (n) {
+                if (n) Z.store.save();
+              }).catch(function () {});
+            }, 500);
+          }
         };
         img.onerror = reject;
         img.src = r.result;

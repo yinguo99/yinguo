@@ -383,6 +383,39 @@
 
     keepAliveBoot();
     initSplash();
+    migrateImages();
+  }
+
+  function migrateImages() {
+    if (!window.caches || !Z.img) return;
+    var ready = (navigator.serviceWorker && navigator.serviceWorker.ready)
+      ? navigator.serviceWorker.ready.catch(function () {})
+      : Promise.resolve();
+    ready.then(function () {
+      return Z.img.migrate(S.s, function (done, total) {
+        if (total > 2 && (done === 1 || done === total)) {
+          try { U.toast('正在把图片搬到新家… ' + done + '/' + total); } catch (e) {}
+        }
+      });
+    }).then(function (n) {
+      if (!n) return;
+      S.save();
+      setTimeout(function () {
+        if (!navigator.serviceWorker.controller) {
+          try {
+            if (sessionStorage.getItem('zika.imgReload') !== '1') {
+              sessionStorage.setItem('zika.imgReload', '1');
+              location.reload();
+            }
+          } catch (e) {}
+          return;
+        }
+        if (Z.home) Z.home.applyLook();
+        if (document.querySelector('#view-moments.is-active') && Z.moments) Z.moments.render();
+        if (document.querySelector('#view-album.is-active') && Z.album) Z.album.render();
+        U.toast('图片搬家完成');
+      }, 600);
+    }).catch(function () {});
   }
 
   Z.app = {
