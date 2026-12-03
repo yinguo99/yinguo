@@ -288,6 +288,13 @@
   var COMMENT_CHANCE = 0.30;  // 我发朋友圈，TA 评论
   var REPLY_CHANCE = 0.50;    // TA 发朋友圈，我评论后 TA 回评
 
+  function replyDelayMs() {
+    var c = S.s.config;
+    var lo = Math.max(0, Number(c.delayMin) || 0);
+    var hi = Math.max(lo, Number(c.delayMax) || lo);
+    return Math.max(600, (lo + Math.random() * (hi - lo)) * 1000);
+  }
+
   function commentFromCards() {
     var c = S.pick('ta');
     if (c && c.text) return c.text;
@@ -304,7 +311,7 @@
         if (m.likes.indexOf('ta') === -1) m.likes.push('ta');
         S.save();
         render();
-      }, 3000 + Math.random() * 5000);
+      }, replyDelayMs());
     }
 
     if (Math.random() < COMMENT_CHANCE) {
@@ -320,7 +327,7 @@
         S.save();
         render();
         U.toast(ta + ' 评论了你的朋友圈');
-      }, 15000 + Math.random() * 15000);
+      }, replyDelayMs());
     }
   }
 
@@ -340,7 +347,7 @@
       S.save();
       if (U.$('#view-moments').classList.contains('is-active')) render();
       U.toast(ta + ' 回了你的评论');
-    }, 4000 + Math.random() * 7000);
+    }, replyDelayMs());
   }
 
   Z.moments = { init: init, render: render, enter: enter, paintBadge: paintBadge, maybePost: maybePost };
