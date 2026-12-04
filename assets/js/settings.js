@@ -824,13 +824,13 @@
   function bindData() {
     U.$('#setBackup').addEventListener('click', function () {
       U.toast('正在打包图片…');
-      var clone = JSON.parse(JSON.stringify(S.s));
-      var task = (Z.img && Z.img.exportImages) ? Z.img.exportImages(clone) : Promise.resolve(clone);
-      task.then(function (out) {
+      var out = S.exportAll();
+      var task = (Z.img && Z.img.exportImages) ? Z.img.exportImages(out.state) : Promise.resolve(out.state);
+      task.then(function () {
         U.downloadJSON('echoes-备份-' + S.dayKey() + '.json', out);
         U.toast('备份导出好了');
       }).catch(function () {
-        U.downloadJSON('echoes-备份-' + S.dayKey() + '.json', clone);
+        U.downloadJSON('echoes-备份-' + S.dayKey() + '.json', out);
         U.toast('图片没打包全，先导了文字');
       });
     });

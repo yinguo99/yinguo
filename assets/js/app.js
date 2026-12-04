@@ -98,6 +98,11 @@
     var obj;
     try { obj = JSON.parse(text); } catch (err) { U.toast('这不是有效的 JSON'); return; }
 
+    // 兼容之前导出成裸 state 的备份
+    if (obj && !obj.app && Array.isArray(obj.cards) && (obj.config || obj.profile || obj.messages)) {
+      obj = { app: 'zika', v: 1, state: obj };
+    }
+
     if (obj && obj.app === 'zika' && obj.state) {
       if (!confirm('用这个备份覆盖现在的所有数据？')) return;
       S.importAll(obj);
