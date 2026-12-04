@@ -13,6 +13,30 @@
     return ready;
   }
 
+  var map = {}, loading = {}, onReady = null;
+
+  function url(ref) {
+    if (!isRef(ref)) return ref;
+    if (map[ref]) return map[ref];
+    if (!loading[ref] && typeof caches !== 'undefined') {
+      loading[ref] = true;
+      caches.match(ref).then(function (res) {
+        return res ? res.blob() : null;
+      }).then(function (blob) {
+        if (!blob) return;
+        map[ref] = URL.createObjectURL(blob);
+        if (onReady) {
+          try { onReady(); } catch (e) {}
+        }
+      }).catch(function () {}).then(function () {
+        delete loading[ref];
+      });
+    }
+    return 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  }
+
+  function setReadyHandler(fn) { onReady = fn; }
+
   function isData(s) { return typeof s === 'string' && s.indexOf('data:image') === 0; }
   function isRef(s) { return typeof s === 'string' && /^img\//.test(s); }
 
@@ -105,6 +129,8 @@
   }
 
   Z.img = {
+    url: url,
+    setReadyHandler: setReadyHandler,
     isData: isData,
     isRef: isRef,
     saveDataUrl: saveDataUrl,

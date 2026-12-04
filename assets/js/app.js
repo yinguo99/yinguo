@@ -384,6 +384,27 @@
     keepAliveBoot();
     initSplash();
     migrateImages();
+
+    if (Z.img && Z.img.setReadyHandler) {
+      var imgRepaintTimer = null;
+      Z.img.setReadyHandler(function () {
+        clearTimeout(imgRepaintTimer);
+        imgRepaintTimer = setTimeout(function () {
+          try {
+            if (Z.home) Z.home.applyLook();
+            if (U.paintAvatars) U.paintAvatars();
+            if (current === 'album' && Z.album) Z.album.render();
+            if (current === 'moments' && Z.moments) Z.moments.render();
+            if (current === 'cards' && Z.library) Z.library.render();
+            if (current === 'chat') {
+              Z.chat.render();
+              Z.chat.scrollDown(true);
+              if (Z.chat.refreshStickers) Z.chat.refreshStickers();
+            }
+          } catch (e) {}
+        }, 120);
+      });
+    }
   }
 
   function migrateImages() {

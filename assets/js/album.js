@@ -41,7 +41,8 @@
     photos.slice().sort(function (a, b) { return b.ts - a.ts; }).forEach(function (p) {
       var cell = U.el('button', 'photo-cell');
       cell.dataset.photo = p.id;
-      cell.innerHTML = '<img src="' + U.esc(p.src) + '" alt="照片" loading="lazy" />';
+      var src = (Z.img && Z.img.url) ? Z.img.url(p.src) : p.src;
+      cell.innerHTML = '<img src="' + U.esc(src) + '" alt="照片" loading="lazy" />';
       grid.appendChild(cell);
     });
   }
@@ -50,7 +51,7 @@
     var p = (S.s.photos || []).find(function (x) { return x.id === id; });
     if (!p) return;
     currentId = id;
-    U.$('#photoBig').src = p.src;
+    U.$('#photoBig').src = (Z.img && Z.img.url) ? Z.img.url(p.src) : p.src;
     U.$('#photoDate').textContent = U.fullDate(p.ts);
     U.openModal('modalPhoto');
   }

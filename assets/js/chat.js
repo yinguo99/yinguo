@@ -138,7 +138,7 @@
       var box = U.el('div', 'sticker-thumb');
       box.dataset.id = st.id;
       var img = U.el('img');
-      img.src = st.src;
+      img.src = (Z.img && Z.img.url) ? Z.img.url(st.src) : st.src;
       img.alt = '表情';
       box.appendChild(img);
       var del = U.el('button', 'del', '✕');
@@ -459,7 +459,8 @@
         '';
     } else if (m.kind === 'image') {
       bubble = U.el('div', 'bubble image-bubble' + (m.photo ? ' photo-bubble' : ''));
-      bubble.innerHTML = '<img src="' + U.esc(m.text) + '" alt="' + (m.photo ? '图片' : '表情包') + '" loading="lazy" />';
+      var imSrc = (Z.img && Z.img.url) ? Z.img.url(m.text) : m.text;
+      bubble.innerHTML = '<img src="' + U.esc(imSrc) + '" alt="' + (m.photo ? '图片' : '表情包') + '" loading="lazy" />';
     } else if (m.kind === 'emoji' || m.kind === 'kaomoji') {
       bubble = U.el('div', 'bubble ' + (m.kind === 'emoji' ? 'emoji-bubble' : 'kaomoji-bubble'));
       bubble.innerHTML = '<span class="bubble-text">' + U.esc(m.text) + '</span>';

@@ -104,7 +104,8 @@
     var cover = U.$('#momentsCover');
     if (cover) {
       var img = S.s.config.momentCover;
-      cover.style.backgroundImage = img ? 'url("' + img + '")' : '';
+      var cu = (Z.img && Z.img.url) ? Z.img.url(img) : img;
+      cover.style.backgroundImage = cu ? 'url("' + cu + '")' : '';
       cover.style.backgroundSize = 'cover';
       cover.style.backgroundPosition = 'center';
     }
@@ -136,7 +137,7 @@
       '<div class="moment-body">' +
         '<b class="moment-name">' + U.esc(nameOf(m.role)) + '</b>' +
         (m.text ? '<p class="moment-text">' + U.esc(m.text) + '</p>' : '') +
-        (m.image ? '<div class="moment-imgs"><img src="' + U.esc(m.image) + '" alt="配图" loading="lazy" /></div>' : '') +
+        (m.image ? '<div class="moment-imgs"><img src="' + U.esc((Z.img && Z.img.url) ? Z.img.url(m.image) : m.image) + '" alt="配图" loading="lazy" /></div>' : '') +
         '<div class="moment-bar">' +
           '<time>' + U.esc(U.relTime(m.ts)) + '</time>' +
           (isMe ? '<button class="moment-del" data-del>删掉</button>' : '') +

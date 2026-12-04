@@ -302,7 +302,9 @@
     var fit = c.wallFit === 'cover' ? 'cover' : 'contain';
     var size = fit + ' center no-repeat';
 
-    [['#view-home', c.homeWall], ['#view-cards', c.homeWall], ['#view-settings', c.homeWall], ['#chatScroll', c.chatWall]].forEach(function (pair) {
+    var hw = (Z.img && Z.img.url) ? Z.img.url(c.homeWall) : c.homeWall;
+    var cw = (Z.img && Z.img.url) ? Z.img.url(c.chatWall) : c.chatWall;
+    [['#view-home', hw], ['#view-cards', hw], ['#view-settings', hw], ['#chatScroll', cw]].forEach(function (pair) {
       var el = U.$(pair[0]);
       if (!el) return;
       if (pair[1]) {
@@ -326,7 +328,8 @@
       card.style.backgroundImage = '';
       card.style.backgroundColor = '';
       if (c.cardImage) {
-        card.style.backgroundImage = 'linear-gradient(rgba(255,250,241,.35),rgba(255,250,241,.35)), url("' + c.cardImage + '")';
+        var ci = (Z.img && Z.img.url) ? Z.img.url(c.cardImage) : c.cardImage;
+        card.style.backgroundImage = ci ? 'linear-gradient(rgba(255,250,241,.35),rgba(255,250,241,.35)), url("' + ci + '")' : '';
         card.style.backgroundSize = 'cover';
         card.style.backgroundPosition = 'center';
       } else if (c.cardBg) {

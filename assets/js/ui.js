@@ -54,6 +54,11 @@
   }
 
   function avatarFor(key) {
+    var raw = rawAvatarFor(key);
+    return (Z.img && Z.img.url) ? Z.img.url(raw) : raw;
+  }
+
+  function rawAvatarFor(key) {
     var p = S.s.profile[key] || {};
     return p.avatar || defaultAvatar(p.name);
   }

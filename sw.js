@@ -1,6 +1,6 @@
 /* echoes · 离线缓存
    改版本号会让所有旧缓存失效，重新拉一次 */
-const CACHE = 'zika-v2.21.0';
+const CACHE = 'zika-v2.21.1';
 const CORE = [
   './',
   './index.html',
@@ -31,7 +31,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== 'echoes-img-v1').map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

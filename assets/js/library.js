@@ -219,7 +219,7 @@
 
     if (kindOf(c) === 'sticker') {
       node.innerHTML = '<div class="lib-actions"><button class="mini-btn" data-del title="删掉">✕</button></div>' +
-        '<img class="lib-thumb" src="' + U.esc(c.text) + '" alt="表情包" loading="lazy" />' +
+        '<img class="lib-thumb" src="' + U.esc((Z.img && Z.img.url) ? Z.img.url(c.text) : c.text) + '" alt="表情包" loading="lazy" />' +
         '<div class="lib-meta"><span class="tag">表情包</span></div>';
       node.querySelector('[data-del]').addEventListener('click', function () {
         if (!confirm('删掉这张表情包？')) return;
