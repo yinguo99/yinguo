@@ -3730,3 +3730,30 @@ body.has-custom-bubbles .bubble-card::after { content: none !important; }
 /* 用户发的图片比表情包大一点 */
 .image-bubble.photo-bubble { max-width: 200px; }
 .image-bubble.photo-bubble img { max-height: 260px; object-fit: contain; }
+
+/* 字卡库多选 */
+.select-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 20px 8px; padding: 6px 10px;
+  border-radius: 10px; background: var(--accent-soft);
+  font-size: .74rem; color: var(--ink-soft);
+}
+.select-bar #selectCount { flex: 1; }
+.select-bar .btn, .select-bar .mini-btn { padding: 4px 10px; }
+.card-grid.is-selecting .lib-actions { display: none; }
+.lib-card.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: var(--accent-soft);
+}
+.lib-card.is-selected::before {
+  content: "✓"; position: absolute; top: 6px; left: 8px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: grid; place-items: center;
+  font-size: .66rem; z-index: 2;
+}
+#btnSelect.is-on { background: var(--accent); color: #fff8ee; border-color: transparent; }
+@media (max-width: 900px) {
+  .select-bar { margin-left: 14px; margin-right: 14px; }
+}

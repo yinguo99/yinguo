@@ -6,6 +6,7 @@
 
   var Z = global.Z, S = Z.store, U = Z.ui;
   var tab = 'cards', query = '', tag = '', editingId = null;
+  var selectMode = false, selected = {};
   var grid, empty, searchEl, tagsEl, modal, modalGroups;
 
   var SYS = { '表情': 1, '颜文字': 1, '表情包': 1 };
@@ -22,6 +23,7 @@
       b.addEventListener('click', function () {
         tab = b.dataset.lib;
         U.$$('#libSeg .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        setSelectMode(false);
         applyTab();
       });
     });
@@ -47,6 +49,10 @@
     U.$('#emptyImport').addEventListener('click', pickImportFile);
 
     U.$('#btnGroups').addEventListener('click', function () { renderGroupList(); U.openModal('modalGroups'); });
+    U.$('#btnSelect').addEventListener('click', function () { setSelectMode(!selectMode); });
+    U.$('#selectCancel').addEventListener('click', function () { setSelectMode(false); });
+    U.$('#selectAll').addEventListener('click', selectAll);
+    U.$('#selectDelete').addEventListener('click', deleteSelected);
     U.$$('#modalGroups [data-close]').forEach(function (b) {
       b.addEventListener('click', function () { U.closeModal('modalGroups'); });
     });
@@ -182,6 +188,9 @@
     list.forEach(function (c, i) { grid.appendChild(cardNode(c, i)); });
     empty.hidden = list.length > 0;
     U.$('#view-cards').classList.toggle('is-empty', list.length === 0);
+    grid.classList.toggle('is-selecting', selectMode);
+    U.$('#selectBar').hidden = !selectMode;
+    updateSelectBar();
 
     var pb = U.$('#emptyPreset');
     if (pb) pb.hidden = tab !== 'cards' || countPresetLeft() === 0;
@@ -213,8 +222,63 @@
     return n;
   }
 
+  function setSelectMode(on) {
+    selectMode = !!on;
+    selected = {};
+    U.$('#btnSelect').classList.toggle('is-on', selectMode);
+    U.$('#btnSelect').textContent = selectMode ? '退出多选' : '多选';
+    U.$('#selectBar').hidden = !selectMode;
+    grid.classList.toggle('is-selecting', selectMode);
+    updateSelectBar();
+    render();
+  }
+
+  function updateSelectBar() {
+    var n = Object.keys(selected).length;
+    if (U.$('#selectCount')) U.$('#selectCount').textContent = '已选 ' + n + ' 张';
+    if (U.$('#selectDelete')) U.$('#selectDelete').disabled = n === 0;
+  }
+
+  function toggleSelected(id) {
+    if (selected[id]) delete selected[id];
+    else selected[id] = true;
+    updateSelectBar();
+    render();
+  }
+
+  function selectAll() {
+    selected = {};
+    filtered().forEach(function (c) { selected[c.id] = true; });
+    updateSelectBar();
+    render();
+  }
+
+  function deleteSelected() {
+    var ids = Object.keys(selected);
+    if (!ids.length) return;
+    if (!confirm('删除选中的 ' + ids.length + ' 张？删了就找不回来了。')) return;
+    ids.forEach(function (id) {
+      if (id.indexOf('st:') === 0) {
+        S.removeSticker(id.slice(3));
+      } else {
+        S.s.cards = S.s.cards.filter(function (c) { return c.id !== id; });
+      }
+    });
+    S.save();
+    setSelectMode(false);
+    if (Z.chat && Z.chat.refreshStickers) Z.chat.refreshStickers();
+    U.toast('删掉了 ' + ids.length + ' 张');
+  }
+
   function cardNode(c, i) {
     var node = U.el('article', 'lib-card kind-' + kindOf(c));
+    node.dataset.id = c.id;
+    if (selected[c.id]) node.classList.add('is-selected');
+    node.addEventListener('click', function (e) {
+      if (!selectMode) return;
+      if (e.target.closest('[data-del]')) return;
+      toggleSelected(c.id);
+    });
     node.style.setProperty('--i', i % 12);
 
     if (kindOf(c) === 'sticker') {
@@ -324,22 +388,25 @@
       inp = document.createElement('input');
       inp.type = 'file';
       inp.accept = 'image/*';
+      inp.multiple = true;
       inp.id = 'libStickerPick';
       inp.hidden = true;
       document.body.appendChild(inp);
       inp.addEventListener('change', async function () {
-        var f = inp.files && inp.files[0];
+        var files = Array.prototype.slice.call(inp.files || []);
         inp.value = '';
-        if (!f) return;
-        try {
-          var src = await U.readImageFit(f, 600);
-          S.addSticker(src);
-          render();
-          if (Z.chat && Z.chat.refreshStickers) Z.chat.refreshStickers();
-          U.toast('表情包收好了');
-        } catch (e) {
-          U.toast('这张图读不了');
+        if (!files.length) return;
+        var n = 0;
+        for (var i = 0; i < files.length; i++) {
+          try {
+            var src = await U.readImageFit(files[i], 600);
+            S.addSticker(src);
+            n++;
+          } catch (e) { /* 跳过坏图 */ }
         }
+        render();
+        if (Z.chat && Z.chat.refreshStickers) Z.chat.refreshStickers();
+        U.toast(n ? '收好了 ' + n + ' 张表情包' : '这些图读不了');
       });
     }
     inp.click();

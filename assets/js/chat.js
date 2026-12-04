@@ -175,7 +175,7 @@
         var n = 0;
         for (var i = 0; i < files.length; i++) {
           try {
-            var src = await U.readImage(files[i], 200);
+            var src = await U.readImageFit(files[i], 600);
             S.addSticker(src);
             n++;
           } catch (e) { /* 跳过坏图 */ }
