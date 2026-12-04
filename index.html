@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f0e2'/%3E%3Crect x='14' y='12' width='36' height='40' rx='4' fill='%23fffaf1' stroke='%23c47a6e' stroke-width='2'/%3E%3Cpath d='M22 24h20M22 32h20M22 40h12' stroke='%233c342c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 <meta name="apple-mobile-web-app-title" content="Echoes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="manifest" href="manifest.webmanifest?v=2.20.1" />
+<link rel="manifest" href="manifest.webmanifest?v=2.21.0" />
 <script>
   /* 开屏预判：本标签页看过、开了「关闭动效」或系统要求减少动效，就直接不显示 */
   (function () {
@@ -31,7 +31,7 @@
     }, 6000);
   })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=2.20.1" />
+<link rel="stylesheet" href="assets/css/style.css?v=2.21.0" />
 </head>
 <body>
 
@@ -279,7 +279,7 @@
         <div class="empty-actions">
           <button class="btn solid sm" id="emptyAdd">＋ 写第一张</button>
           <button class="btn ghost sm" id="emptyPreset">载入预设卡包</button>
-          <button class="btn ghost sm" id="emptyImport">批量导入</button>
+          <button class="btn ghost sm" id="emptyImport">从文件导入</button>
         </div>
       </div>
     </section>
@@ -758,7 +758,7 @@
               <button class="btn danger sm" id="setReset">清空全部数据</button>
               <button class="btn ghost sm" id="setUpdate">强制更新到最新版</button>
             </div>
-            <p class="panel-note tiny">版本 v2.20.1 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
+            <p class="panel-note tiny">版本 v2.21.0 · 纯静态 · 无后端 · 不联网<br />页面看起来是旧的？按 ⌘/Ctrl + Shift + R 强制刷新一次。</p>
           </section>
           </div>
         </div>
@@ -840,7 +840,8 @@
       <button class="icon-btn" data-close aria-label="关闭">✕</button>
     </header>
     <div class="modal-body">
-      <label class="field"><span>卡面内容</span><textarea id="cardText" rows="3" maxlength="120" placeholder="一句话就好，短一点更像卡。"></textarea></label>
+      <label class="field"><span>卡面内容</span><textarea id="cardText" rows="4" maxlength="2000" placeholder="一行一张；换行就是新的一张。"></textarea>
+      <p class="panel-note tiny">一次可以写多行，每行都会变成一张卡，共用同一个分类。</p></label>
       <div class="field-row">
         <label class="field grow"><span>分类</span><input id="cardTag" list="tagList" maxlength="10" placeholder="心动 / 晚安 / 吃醋…" /><datalist id="tagList"></datalist></label>
         <label class="field shrink"><span>权重</span><input id="cardWeight" type="number" min="1" max="9" value="1" /></label>
@@ -1097,21 +1098,21 @@
 <input type="file" id="filePick" accept="application/json" hidden />
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=2.20.1"></script>
-<script src="assets/js/store.js?v=2.20.1"></script>
-<script src="assets/js/imgstore.js?v=2.20.1"></script>
-<script src="assets/js/ui.js?v=2.20.1"></script>
-<script src="assets/js/chat.js?v=2.20.1"></script>
-<script src="assets/js/library.js?v=2.20.1"></script>
-<script src="assets/js/letters.js?v=2.20.1"></script>
-<script src="assets/js/calls.js?v=2.20.1"></script>
-<script src="assets/js/home.js?v=2.20.1"></script>
-<script src="assets/js/album.js?v=2.20.1"></script>
-<script src="assets/js/capsule.js?v=2.20.1"></script>
-<script src="assets/js/calendar.js?v=2.20.1"></script>
-<script src="assets/js/settings.js?v=2.20.1"></script>
-<script src="assets/js/tools.js?v=2.20.1"></script>
-<script src="assets/js/moments.js?v=2.20.1"></script>
-<script src="assets/js/app.js?v=2.20.1"></script>
+<script src="assets/js/data.js?v=2.21.0"></script>
+<script src="assets/js/store.js?v=2.21.0"></script>
+<script src="assets/js/imgstore.js?v=2.21.0"></script>
+<script src="assets/js/ui.js?v=2.21.0"></script>
+<script src="assets/js/chat.js?v=2.21.0"></script>
+<script src="assets/js/library.js?v=2.21.0"></script>
+<script src="assets/js/letters.js?v=2.21.0"></script>
+<script src="assets/js/calls.js?v=2.21.0"></script>
+<script src="assets/js/home.js?v=2.21.0"></script>
+<script src="assets/js/album.js?v=2.21.0"></script>
+<script src="assets/js/capsule.js?v=2.21.0"></script>
+<script src="assets/js/calendar.js?v=2.21.0"></script>
+<script src="assets/js/settings.js?v=2.21.0"></script>
+<script src="assets/js/tools.js?v=2.21.0"></script>
+<script src="assets/js/moments.js?v=2.21.0"></script>
+<script src="assets/js/app.js?v=2.21.0"></script>
 </body>
 </html>

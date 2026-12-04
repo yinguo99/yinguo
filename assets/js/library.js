@@ -32,7 +32,7 @@
     }, 140));
 
     U.$('#btnAddCard').addEventListener('click', function () { openEditor(null); });
-    U.$('#btnImport').addEventListener('click', openImport);
+    U.$('#btnImport').addEventListener('click', pickImportFile);
     U.$('#btnExport').addEventListener('click', function () {
       U.downloadJSON('字卡-' + S.dayKey() + '.json', S.exportCards('ta'));
       U.toast('导出好了');
@@ -44,7 +44,7 @@
       render();
       U.toast(n ? '载入了 ' + n + ' 张预设卡' : '预设卡包已经在了');
     });
-    U.$('#emptyImport').addEventListener('click', openImport);
+    U.$('#emptyImport').addEventListener('click', pickImportFile);
 
     U.$('#btnGroups').addEventListener('click', function () { renderGroupList(); U.openModal('modalGroups'); });
     U.$$('#modalGroups [data-close]').forEach(function (b) {
@@ -279,24 +279,42 @@
   }
 
   function saveCard() {
-    var text = U.$('#cardText').value.trim();
-    if (!text) { U.toast('还没写字呢'); return; }
+    var raw = U.$('#cardText').value;
     var tagv = (U.$('#cardTag').value.trim() || '其他').slice(0, 12);
     var weight = Math.min(9, Math.max(1, Number(U.$('#cardWeight').value) || 1));
     var kind = tagv === '表情' ? 'emoji' : tagv === '颜文字' ? 'kaomoji' : 'text';
     if (!SYS[tagv] && S.s.groups.indexOf(tagv) === -1) S.s.groups.push(tagv);
 
     if (editingId) {
+      var text = raw.trim();
+      if (!text) { U.toast('还没写字呢'); return; }
       var c = S.cardById(editingId);
       if (c) { c.text = text; c.tag = tagv; c.weight = weight; c.kind = kind; c.owner = 'ta'; }
-    } else {
-      S.s.cards.push({ id: S.uid('c'), owner: 'ta', tag: tagv, text: text, weight: weight, kind: kind });
+      S.save();
+      U.closeModal('modalCard');
+      renderGroupChips(tagv);
+      render();
+      U.toast('改好了');
+      editingId = null;
+      return;
     }
+
+    var lines = raw.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!lines.length) { U.toast('还没写字呢'); return; }
+    var existing = {};
+    S.s.cards.forEach(function (x) { existing[x.text] = 1; });
+    var added = 0;
+    lines.forEach(function (line) {
+      if (existing[line]) return;
+      existing[line] = 1;
+      S.s.cards.push({ id: S.uid('c'), owner: 'ta', tag: tagv, text: line, weight: weight, kind: kind });
+      added++;
+    });
     S.save();
     U.closeModal('modalCard');
     renderGroupChips(tagv);
     render();
-    U.toast(editingId ? '改好了' : '收进卡盒了');
+    U.toast(added ? '收进卡盒了 ' + added + ' 张' : '这些都已经在卡盒里了');
     editingId = null;
   }
 
@@ -393,6 +411,30 @@
     var el = U.$('#importText');
     el.style.height = 'auto';
     el.style.height = Math.min(240, el.scrollHeight) + 'px';
+  }
+
+  function pickImportFile() {
+    var inp = document.getElementById('directImportPick');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = '.json,application/json,text/plain';
+      inp.id = 'directImportPick';
+      inp.hidden = true;
+      document.body.appendChild(inp);
+      inp.addEventListener('change', async function () {
+        var f = inp.files && inp.files[0];
+        inp.value = '';
+        if (!f) return;
+        try {
+          var txt = await U.readText(f);
+          importFromText(txt);
+        } catch (e) {
+          U.toast('读不了这个文件');
+        }
+      });
+    }
+    inp.click();
   }
 
   function openImport() {
