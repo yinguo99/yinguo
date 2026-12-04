@@ -196,7 +196,7 @@
         if (!f) return;
         var key = input.getAttribute('data-upload');
         try {
-          var data = await U.readImage(f, 320);
+          var data = await U.readImageRef(f, 320);
           S.s.profile[key].avatar = data;
           S.save();
           U.paintAvatars();
@@ -601,7 +601,7 @@
         if (!f) return;
         var which = input.getAttribute('data-wall');
         try {
-          var data = await U.readImageFit(f, 1280);
+          var data = await U.readImageRef(f, 1280);
           S.s.config[which === 'home' ? 'homeWall' : 'chatWall'] = data;
           S.save();
           paintWalls();
@@ -714,7 +714,7 @@
             inp.value = '';
             if (!f) return;
             try {
-              S.s.config.cardImage = await U.readImageFit(f, 1200);
+              S.s.config.cardImage = await U.readImageRef(f, 1200);
               S.save();
               if (Z.home) Z.home.applyWalls();
               U.toast('卡片背景图换好了');
@@ -796,7 +796,8 @@
       var el = p[1];
       if (!el) return;
       if (src) {
-        el.style.backgroundImage = 'url("' + src + '")';
+        var u = (Z.img && Z.img.url) ? Z.img.url(src) : src;
+        el.style.backgroundImage = u ? 'url("' + u + '")' : '';
         el.classList.add('has-img');
       } else {
         el.style.backgroundImage = '';
@@ -933,5 +934,5 @@
     }, 80);
   }
 
-  Z.settings = { init: init, render: render, openLook: openLook };
+  Z.settings = { init: init, render: render, openLook: openLook, paintWalls: paintWalls };
 })(window);

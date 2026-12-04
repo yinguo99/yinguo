@@ -396,6 +396,7 @@
             if (current === 'album' && Z.album) Z.album.render();
             if (current === 'moments' && Z.moments) Z.moments.render();
             if (current === 'cards' && Z.library) Z.library.render();
+            if (current === 'settings' && Z.settings && Z.settings.paintWalls) Z.settings.paintWalls();
             if (current === 'chat') {
               Z.chat.render();
               Z.chat.scrollDown(true);

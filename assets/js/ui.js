@@ -237,6 +237,13 @@
     });
   }
 
+  function readImageRef(file, maxSide) {
+    return readImageFit(file, maxSide).then(function (data) {
+      if (Z.img && Z.img.saveDataUrl) return Z.img.saveDataUrl(data);
+      return data;
+    });
+  }
+
   function joinCards(list) {
     var seps = ['，', '，', '，', '。', ' ', ' '];
     var out = '';
@@ -267,7 +274,7 @@
     toast: toast, openModal: openModal, closeModal: closeModal,
     paintAvatars: paintAvatars, paintNames: paintNames, avatarFor: avatarFor, defaultAvatar: defaultAvatar,
     hhmm: hhmm, dayLabel: dayLabel, fullDate: fullDate, dateShort: dateShort, relTime: relTime, dur: dur,
-    downloadJSON: downloadJSON, readText: readText, readImage: readImage, readImageFit: readImageFit,
+    downloadJSON: downloadJSON, readText: readText, readImage: readImage, readImageFit: readImageFit, readImageRef: readImageRef,
     debounce: debounce, closeTop: closeTop,
     get openStack() { return openStack; }
   };

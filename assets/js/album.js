@@ -71,7 +71,7 @@
         var n = 0;
         for (var i = 0; i < files.length; i++) {
           try {
-            var src = await U.readImageFit(files[i], 1000);
+            var src = await U.readImageRef(files[i], 1000);
             S.s.photos.unshift({ id: S.uid('ph'), src: src, ts: Date.now() });
             n++;
           } catch (e) { /* 跳过坏图 */ }

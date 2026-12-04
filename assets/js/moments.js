@@ -82,7 +82,7 @@
         inp.value = '';
         if (!f) return;
         try {
-          S.s.config.momentCover = await U.readImageFit(f, 1200);
+          S.s.config.momentCover = await U.readImageRef(f, 1200);
           S.save();
           render();
           U.toast('封面换好了');
@@ -249,9 +249,10 @@
         inp.value = '';
         if (!f) return;
         try {
-          pendingImage = await U.readImageFit(f, 900);
+          var data = await U.readImageFit(f, 900);
           var img = U.$('#postImagePreview');
-          img.src = pendingImage;
+          img.src = data;
+          pendingImage = (Z.img && Z.img.saveDataUrl) ? await Z.img.saveDataUrl(data) : data;
           img.hidden = false;
           U.$('#postImageClear').hidden = false;
         } catch (e) {

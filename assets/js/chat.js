@@ -175,7 +175,7 @@
         var n = 0;
         for (var i = 0; i < files.length; i++) {
           try {
-            var src = await U.readImageFit(files[i], 600);
+            var src = await U.readImageRef(files[i], 600);
             S.addSticker(src);
             n++;
           } catch (e) { /* 跳过坏图 */ }
@@ -561,7 +561,7 @@
         inp.value = '';
         if (!f) return;
         try {
-          var src = await U.readImageFit(f, 1400);
+          var src = await U.readImageRef(f, 1400);
           sendImage(src, true);
         } catch (e) {
           U.toast('这张图读不了');
