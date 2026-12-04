@@ -3757,3 +3757,15 @@ body.has-custom-bubbles .bubble-card::after { content: none !important; }
 @media (max-width: 900px) {
   .select-bar { margin-left: 14px; margin-right: 14px; }
 }
+
+/* 表情包多了只在格子里滚，不把下面的功能键顶走 */
+.sticker-grid {
+  max-height: 136px;
+  overflow-y: auto;
+  align-content: flex-start;
+  padding-right: 2px;
+  overscroll-behavior: contain;
+}
+@media (max-width: 900px) {
+  .sticker-grid { max-height: 124px; }
+}
