@@ -106,8 +106,17 @@
     if (obj && obj.app === 'zika' && obj.state) {
       if (!confirm('用这个备份覆盖现在的所有数据？')) return;
       S.importAll(obj);
-      U.toast('恢复好了');
-      setTimeout(function () { location.reload(); }, 600);
+      var finish = function () {
+        S.save(true);
+        U.toast('恢复好了');
+        setTimeout(function () { location.reload(); }, 500);
+      };
+      if (Z.img && Z.img.migrate) {
+        U.toast('正在恢复图片…');
+        Z.img.migrate(S.s).then(finish).catch(finish);
+      } else {
+        finish();
+      }
       return;
     }
     var arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.cards) ? obj.cards : null);
