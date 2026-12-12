@@ -11,7 +11,7 @@
   var ticker = null;
   var incomingTimer = null;
 
-  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar', 'tools'];
+  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar', 'tools', 'cards', 'settings'];
   var WX_MAIN = { wechat: '微信', contacts: '通讯录', discover: '发现', me: '我', tools: '小工具' };
   var lastWxTab = 'wechat';
 
