@@ -168,6 +168,7 @@
       '</div>' +
       '<div class="wx-list">' +
         '<button class="wx-cell" data-status type="button"><span class="wx-cell-main"><b>状态</b></span><span class="wx-cell-side">' + esc(S.s.profile.ta.sub || '在线') + '</span><i class="wx-arrow">›</i></button>' +
+        '<button class="wx-cell" data-status-lib type="button"><span class="wx-cell-main"><b>状态文案库</b></span><span class="wx-cell-side">' + ((S.s.config.statuses || []).length) + ' 条</span><i class="wx-arrow">›</i></button>' +
       '</div>';
     U.paintAvatars();
     box.querySelector('[data-say]').addEventListener('click', function () { Z.app.route('chat'); });
@@ -205,6 +206,10 @@
         });
       }
       inp.click();
+    });
+    box.querySelector('[data-status-lib]').addEventListener('click', function () {
+      Z.app.route('cards');
+      if (Z.library && Z.library.openStatus) Z.library.openStatus();
     });
     box.querySelector('[data-status]').addEventListener('click', function () {
       var v = prompt('他的状态', S.s.profile.ta.sub || '在线');

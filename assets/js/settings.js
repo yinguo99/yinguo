@@ -95,7 +95,8 @@
     U.$('#setSerif').checked = S.s.serif !== false;
     U.$('#setCalm').checked = !!S.s.calm;
     U.$('#setWallDim').value = c.wallDim == null ? 35 : c.wallDim;
-    U.$('#setCardBg').value = c.cardBg || '#fffaf1';
+    var cardBgEl = U.$('#setCardBg');
+    if (cardBgEl) cardBgEl.value = c.cardBg || '#fffaf1';
     U.$('#setCustomColor').checked = c.customOn === true;
     U.$('#customColorOpts').hidden = c.customOn !== true;
     U.$('#setPaperColor').value = c.customPaper || '#fffaf1';
@@ -661,7 +662,8 @@
       S.save();
     });
 
-    U.$('#setCardBg').addEventListener('input', function (e) {
+    var cardBgInput = U.$('#setCardBg');
+    if (cardBgInput) cardBgInput.addEventListener('input', function (e) {
       S.s.config.cardBg = e.target.value;
       S.save();
       if (Z.home) Z.home.applyWalls();
@@ -739,10 +741,11 @@
       });
     }
 
-    U.$('#cardBgReset').addEventListener('click', function () {
+    var cardBgReset = U.$('#cardBgReset');
+    if (cardBgReset) cardBgReset.addEventListener('click', function () {
       S.s.config.cardBg = '';
       S.save();
-      U.$('#setCardBg').value = '#fffaf1';
+      if (U.$('#setCardBg')) U.$('#setCardBg').value = '#fffaf1';
       if (Z.home) Z.home.applyWalls();
     });
 

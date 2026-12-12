@@ -303,7 +303,8 @@
 
     var hw = (Z.img && Z.img.url) ? Z.img.url(c.homeWall) : c.homeWall;
     var cw = (Z.img && Z.img.url) ? Z.img.url(c.chatWall) : c.chatWall;
-    [['#view-home', hw], ['#view-cards', hw], ['#view-settings', hw], ['#chatScroll', cw]].forEach(function (pair) {
+    [['#view-home', hw], ['#view-cards', hw], ['#view-settings', hw], ['#chatScroll', cw],
+      ['#view-wechat', hw], ['#view-contacts', hw], ['#view-discover', hw], ['#view-me', hw]].forEach(function (pair) {
       var el = U.$(pair[0]);
       if (!el) return;
       if (pair[1]) {
