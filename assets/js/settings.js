@@ -17,6 +17,9 @@
     S = Z.store;
     U = Z.ui;
     D = Z.DATA;
+    var pager = U.$('#settingsPager');
+    var relPage = U.$('.settings-page[data-sec="rel"]');
+    if (pager && relPage) pager.appendChild(relPage);
 
     buildThemeGrid();
     buildAccentGrid();

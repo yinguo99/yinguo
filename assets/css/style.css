@@ -4130,3 +4130,6 @@ body.wx-sub .back-btn {
 .wx-top-action { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
 
 .app[data-view="cards"] .topbar { display: flex !important; }
+
+.set-tab[data-sec="rel"] { display: none !important; }
+.settings-page[data-sec="rel"] { display: none !important; }

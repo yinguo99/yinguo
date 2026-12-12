@@ -177,9 +177,8 @@
   ];
 
   var THEMES = [
-    { id: 'cream', name: '奶油', bg: '#fffaf1', dots: ['#c47a6e', '#f1e2c7', '#f7f0e2'] },
-    { id: 'rose', name: '豆沙', bg: '#fffaf7', dots: ['#b96a6a', '#f3e0d4', '#f9efe9'] },
-    { id: 'night', name: '夜灯', bg: '#2c2521', dots: ['#d99a86', '#3a2f27', '#221d19'] }
+    { id: 'cream', name: '默认微信', bg: '#ededed', dots: ['#07c160', '#ffffff', '#ededed'] },
+    { id: 'night', name: '微信夜晚', bg: '#111111', dots: ['#07c160', '#1f1f1f', '#111111'] }
   ];
 
   var LEVELS = [

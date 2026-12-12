@@ -123,6 +123,7 @@
     if (!s || typeof s !== 'object') return base;
     // 用 seed 的结构兜底，避免老版本缺字段
     var out = Object.assign(base, s);
+    if (out.theme !== 'night') out.theme = 'cream';
     out.profile = Object.assign({ ta: base.profile.ta, me: base.profile.me, since: base.profile.since }, s.profile || {});
     out.profile.ta = Object.assign({ name: '他', sub: '在线 · 想你了', avatar: '', world: '' }, out.profile.ta);
     out.profile.me = Object.assign({ name: '我', avatar: '' }, out.profile.me);

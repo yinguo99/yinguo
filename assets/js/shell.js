@@ -157,8 +157,8 @@
       '<div class="wx-contact-card">' +
         '<div class="wx-contact-cover"></div>' +
         '<div class="wx-contact-main">' +
-          '<span class="avatar wx-avatar-lg" data-avatar="ta"></span>' +
-          '<div class="wx-contact-name"><b>' + esc(ta) + '</b><small>' + esc(S.s.profile.ta.sub || '在线') + '</small></div>' +
+          '<span class="avatar wx-avatar-lg" data-avatar="ta" data-edit-avatar></span>' +
+          '<div class="wx-contact-name" data-edit-name><b>' + esc(ta) + '</b><small>' + esc(S.s.profile.ta.sub || '在线') + '</small></div>' +
         '</div>' +
         '<div class="wx-contact-moments"><span class="wx-moment-label">朋友圈</span><div class="wx-moment-row">' + mhtml + '</div></div>' +
         '<div class="wx-contact-actions">' +
@@ -172,6 +172,40 @@
     U.paintAvatars();
     box.querySelector('[data-say]').addEventListener('click', function () { Z.app.route('chat'); });
     box.querySelector('[data-call]').addEventListener('click', function () { Z.app.route('calls'); Z.calls.start(); });
+    box.querySelector('[data-edit-name]').addEventListener('click', function () {
+      var v = prompt('他的名字', S.s.profile.ta.name || '他');
+      if (v == null) return;
+      S.s.profile.ta.name = v.trim().slice(0, 12) || '他';
+      S.save();
+      U.paintNames();
+      U.toast('名字改好了');
+      renderContact();
+    });
+    var av = box.querySelector('[data-edit-avatar]');
+    if (av) av.addEventListener('click', function () {
+      var inp = document.getElementById('contactAvatarPick');
+      if (!inp) {
+        inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/*';
+        inp.id = 'contactAvatarPick';
+        inp.hidden = true;
+        document.body.appendChild(inp);
+        inp.addEventListener('change', async function () {
+          var f = inp.files && inp.files[0];
+          inp.value = '';
+          if (!f) return;
+          try {
+            S.s.profile.ta.avatar = await U.readImageRef(f, 600);
+            S.save();
+            U.paintAvatars();
+            U.toast('头像换好了');
+            renderContact();
+          } catch (e) { U.toast('这张图读不了'); }
+        });
+      }
+      inp.click();
+    });
     box.querySelector('[data-status]').addEventListener('click', function () {
       var v = prompt('他的状态', S.s.profile.ta.sub || '在线');
       if (v == null) return;
