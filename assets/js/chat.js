@@ -38,6 +38,7 @@
     input.addEventListener('input', autoGrow);
 
     renderQueue();
+    U.$('#btnQueue').addEventListener('pointerdown', function (e) { e.preventDefault(); });
     U.$('#btnQueue').addEventListener('click', toggleQueueMode);
     U.$('#queueSend').addEventListener('click', flushQueue);
     U.$('#queueItems').addEventListener('click', function (e) {
@@ -599,10 +600,12 @@
   var flushing = false;
 
   function toggleQueueMode() {
+    var keepFocus = document.activeElement === input;
     S.s.config.queueMode = !S.s.config.queueMode;
     S.save();
     renderQueue();
     U.toast(S.s.config.queueMode ? '多气泡草稿：按发送先排队' : '已退出多气泡草稿');
+    if (keepFocus) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
   }
 
   function enqueue(payload) {

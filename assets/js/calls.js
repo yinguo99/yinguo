@@ -26,11 +26,11 @@
 
     U.$('#btnCall').addEventListener('click', start);
     U.$('#btnHangup').addEventListener('click', hangup);
+    U.$('#btnHangupBig').addEventListener('click', hangup);
     U.$('#btnMinimize').addEventListener('click', minimize);
-    U.$('#cmRestore').addEventListener('click', function () {
-      restore();
-      if (Z.app) Z.app.route('calls');
-    });
+    U.$('#callMute').addEventListener('click', function () { this.classList.toggle('is-on'); });
+    U.$('#callSpeaker').addEventListener('click', function () { this.classList.toggle('is-on'); });
+    U.$('#cmRestore').addEventListener('click', restore);
     U.$('#cmHangup').addEventListener('click', hangup);
     U.$('#callSend').addEventListener('click', sendCallMessage);
     input.addEventListener('keydown', function (e) {
@@ -149,10 +149,12 @@
     document.body.classList.remove('in-call');
     live.hidden = true;
     if (mini) mini.hidden = false;
+    if (Z.app) Z.app.route('chat');
   }
 
   function restore() {
     if (!active) return;
+    if (Z.app) Z.app.route('calls');
     minimized = false;
     document.body.classList.add('in-call');
     if (mini) mini.hidden = true;

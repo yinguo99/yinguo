@@ -26,7 +26,6 @@
     { id: 'moments', name: '朋友圈', icon: ICON.moments, type: 'view', target: 'moments', badge: 'moments' },
     { id: 'calls', name: '通话', icon: ICON.calls, type: 'view', target: 'calls' },
     { id: 'album', name: '相册', icon: ICON.album, type: 'view', target: 'album' },
-    { id: 'capsule', name: '时间胶囊', icon: ICON.capsule, type: 'view', target: 'capsule' },
     { id: 'calendar', name: '日历', icon: ICON.calendar, type: 'view', target: 'calendar' },
     { id: 'decide', name: '做决定', icon: ICON.decide, type: 'action', action: 'decide' },
     { id: 'survey', name: '问卷', icon: ICON.survey, type: 'action', action: 'survey' }

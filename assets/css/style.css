@@ -3769,3 +3769,96 @@ body.has-custom-bubbles .bubble-card::after { content: none !important; }
 @media (max-width: 900px) {
   .sticker-grid { max-height: 124px; }
 }
+
+/* 通话：微信语音风格 */
+body.in-call #view-calls { background: #1b1b1b; }
+body.in-call .call-live {
+  background: linear-gradient(180deg, #3b3b3b 0%, #232323 55%, #151515 100%);
+  color: #fff;
+}
+body.in-call .call-topbar {
+  border-bottom: 0;
+  padding-top: calc(8px + env(safe-area-inset-top));
+}
+body.in-call .call-top-title { color: rgba(255,255,255,.6); }
+body.in-call .call-top-btn {
+  background: rgba(255,255,255,.12);
+  border-color: transparent;
+  color: #fff;
+}
+body.in-call .call-hero { padding-top: 13vh; }
+body.in-call .call-hero .avatar {
+  width: 104px; height: 104px;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.12), 0 16px 40px rgba(0,0,0,.35);
+}
+body.in-call .call-hero .call-name { color: #fff; font-size: 1.35rem; }
+body.in-call .call-hero .call-state { color: rgba(255,255,255,.62); font-size: .8rem; }
+body.in-call .wave i { background: rgba(255,255,255,.55); }
+
+.call-actions {
+  display: flex; align-items: flex-start; justify-content: center;
+  gap: 64px; flex: none; margin-top: auto;
+  padding: 10px 0 calc(28px + env(safe-area-inset-bottom));
+}
+.call-act { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; }
+.call-act span {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(255,255,255,.14);
+  display: grid; place-items: center; font-size: 22px;
+  transition: background .15s, color .15s;
+}
+.call-act em { font-style: normal; font-size: .72rem; color: rgba(255,255,255,.8); }
+.call-act.is-on span { background: #fff; color: #1b1b1b; }
+.call-hang {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #fa5151; color: #fff; font-size: 24px;
+  display: grid; place-items: center; margin-top: 1px;
+}
+.call-live.is-chat .call-actions { display: none; }
+
+/* 微信式悬浮通话 */
+.call-mini {
+  background: #07c160; color: #fff;
+  border: 0; padding: 6px 10px 6px 7px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.28);
+}
+.cm-phone {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.22); font-size: 13px;
+}
+.call-mini .avatar { width: 26px; height: 26px; box-shadow: 0 0 0 2px rgba(255,255,255,.75); }
+.cm-timer { color: #fff; }
+.call-mini .cm-btn { color: #fff; }
+.call-mini .cm-btn:hover { background: rgba(255,255,255,.18); color: #fff; }
+.call-mini .cm-btn.danger:hover { background: #fa5151; color: #fff; }
+
+body.in-call #view-calls.is-active {
+  display: flex; flex-direction: column;
+  min-height: 100dvh;
+}
+body.in-call .call-live { flex: 1; width: 100%; min-height: 0; }
+
+body.in-call .call-topbar,
+body.in-call .call-hero {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body.in-call .call-topbar,
+body.in-call .call-hero {
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
+}
+
+body.in-call #view-calls .call-topbar,
+body.in-call #view-calls .call-hero {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
+}
