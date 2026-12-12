@@ -225,9 +225,16 @@
     S.s.letters.push(l);
     S.save();
     render();
+    var ta = S.s.profile.ta.name || 'TA';
+    S.addMessage({ role: 'sys', kind: 'letter', text: ta + ' 写了一封信' });
     if (Z.home) Z.home.render();
     if (Z.home) Z.home.renderBadges();
-    U.toast((S.s.profile.ta.name || 'TA') + ' 写了一封信给你');
+    U.toast(ta + ' 写了一封信给你');
+    var chance = Number(S.s.config.letterJumpChance);
+    if (isNaN(chance)) chance = 50;
+    if (!document.hidden && Math.random() * 100 < chance) {
+      if (Z.app) Z.app.route('letters');
+    }
     return true;
   }
 

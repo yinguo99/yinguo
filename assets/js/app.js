@@ -11,7 +11,9 @@
   var ticker = null;
   var incomingTimer = null;
 
-  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar'];
+  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar', 'tools'];
+  var WX_MAIN = { wechat: '微信', contacts: '通讯录', discover: '发现', me: '我', tools: '小工具' };
+  var lastWxTab = 'wechat';
 
   function route(name, push) {
     if (!name) name = 'home';
@@ -22,6 +24,19 @@
     var appEl = U.$('#app');
     if (appEl) appEl.setAttribute('data-view', name);
 
+    var isWxMain = !!WX_MAIN[name];
+    if (isWxMain) lastWxTab = name;
+    document.body.classList.toggle('wx-main', isWxMain);
+    document.body.classList.toggle('wx-chat', name === 'chat');
+    var tabs = U.$('#wxTabs');
+    if (tabs) tabs.hidden = !isWxMain;
+    var wxTitle = U.$('#wxTopTitle');
+    if (wxTitle) {
+      wxTitle.hidden = !isWxMain;
+      if (isWxMain) wxTitle.textContent = WX_MAIN[name];
+    }
+    U.$$('#wxTabs .wx-tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.wx === name); });
+
     U.$$('.view').forEach(function (v) { v.classList.toggle('is-active', v.dataset.view === name); });
     U.$$('.nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
     U.$$('.tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
@@ -30,6 +45,11 @@
     if (back) back.hidden = BACKABLE.indexOf(name) === -1;
 
     if (name === 'home') Z.home.render();
+    if (name === 'wechat') Z.shell.renderHome();
+    if (name === 'contacts') Z.shell.renderContacts();
+    if (name === 'discover') Z.shell.renderDiscover();
+    if (name === 'me') Z.shell.renderMe();
+    if (name === 'tools') Z.shell.renderTools();
     if (name === 'chat') {
       S.clearChatUnread();
       if (Z.home) Z.home.renderBadges();
@@ -155,7 +175,7 @@
     });
 
     U.$('#btnQuickSettings').addEventListener('click', function () { route('settings'); });
-    U.$('#btnBack').addEventListener('click', function () { route('home'); });
+    U.$('#btnBack').addEventListener('click', function () { route(BACKABLE.indexOf(current) !== -1 ? lastWxTab : lastWxTab); });
     U.$('#filePick').addEventListener('change', onFile);
     U.$('#incAccept').addEventListener('click', acceptCall);
     U.$('#incDecline').addEventListener('click', function () {
@@ -359,6 +379,7 @@
     U = Z.ui;
 
     Z.settings.init();
+    Z.shell.init();
     Z.home.init();
     Z.chat.init();
     Z.library.init();
@@ -380,7 +401,7 @@
       U.$('#composerInput').setAttribute('placeholder', '和 TA 说点什么…');
     }
 
-    route((location.hash || '#home').replace('#', ''), false);
+    route((location.hash && location.hash !== '#home' ? location.hash : '#wechat').replace('#', ''), false);
     registerSW();
 
     if (Number(S.s.config.statusEvery) >= 0) {

@@ -1,6 +1,6 @@
 /* echoes · 离线缓存
    改版本号会让所有旧缓存失效，重新拉一次 */
-const CACHE = 'zika-v2.23.0';
+const CACHE = 'zika-v3.0.0';
 const CORE = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const CORE = [
   './assets/js/data.js',
   './assets/js/store.js',
   './assets/js/imgstore.js',
+  './assets/js/shell.js',
   './assets/js/ui.js',
   './assets/js/chat.js',
   './assets/js/library.js',

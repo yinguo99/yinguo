@@ -30,8 +30,7 @@
     U.$('#btnMinimize').addEventListener('click', minimize);
     U.$('#callMute').addEventListener('click', function () { this.classList.toggle('is-on'); });
     U.$('#callSpeaker').addEventListener('click', function () { this.classList.toggle('is-on'); });
-    U.$('#cmRestore').addEventListener('click', restore);
-    U.$('#cmHangup').addEventListener('click', hangup);
+    if (mini) mini.addEventListener('click', restore);
     U.$('#callSend').addEventListener('click', sendCallMessage);
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); sendCallMessage(); }
