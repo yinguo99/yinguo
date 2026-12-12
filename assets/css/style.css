@@ -4233,3 +4233,13 @@ body.wx-main > .paper-grain,
 body.wx-main .paper-grain { background: #fff !important; }
 body.wx-main .paper-grain { display: none !important; }
 body.wx-chat .paper-grain { display: none !important; }
+
+/* 微信式分隔线 */
+body.wx-main .topbar { border-bottom: 1px solid #e6e6e6 !important; }
+.wx-cell { border-bottom: 1px solid #ededed !important; }
+.wx-chat-item { border-bottom: 1px solid #ededed !important; }
+.wx-list { border-bottom: 1px solid #ededed; }
+html[data-theme="night"] body.wx-main .topbar { border-bottom-color: #2a2a2a !important; }
+html[data-theme="night"] .wx-cell,
+html[data-theme="night"] .wx-chat-item,
+html[data-theme="night"] .wx-list { border-color: #2a2a2a !important; }

@@ -26,6 +26,10 @@
     bindIdentity();
     bindStatus();
     bindSettingsTabs();
+    var relTab = U.$('.set-tab[data-sec="rel"]');
+    if (relTab) relTab.remove();
+    var relOld = U.$('.settings-page[data-sec="rel"]');
+    if (relOld) relOld.remove();
     bindBubbleGallery();
     bindReply();
     bindActive();
@@ -41,11 +45,16 @@
     if (!ready && !S) return;
     var c = S.s.config;
 
-    U.$('#setTaName').value = S.s.profile.ta.name || '';
-    U.$('#setTaWorld').value = S.s.profile.ta.world || '';
-    U.$('#setMeName').value = S.s.profile.me.name || '';
-    U.$('#setSince').value = S.s.profile.since || S.dayKey();
-    U.$('#setDayN').value = S.daysTogether();
+    var taNameEl = U.$('#setTaName');
+    if (taNameEl) taNameEl.value = S.s.profile.ta.name || '';
+    var taWorldEl = U.$('#setTaWorld');
+    if (taWorldEl) taWorldEl.value = S.s.profile.ta.world || '';
+    var meNameEl = U.$('#setMeName');
+    if (meNameEl) meNameEl.value = S.s.profile.me.name || '';
+    var sinceEl = U.$('#setSince');
+    if (sinceEl) sinceEl.value = S.s.profile.since || S.dayKey();
+    var dayNEl = U.$('#setDayN');
+    if (dayNEl) dayNEl.value = S.daysTogether();
 
     U.$('#setDelayMin').value = c.delayMin;
     U.$('#setDelayMax').value = c.delayMax;
@@ -73,7 +82,8 @@
     U.$('#setActiveMsg').value = c.activeMsgEvery || 0;
     U.$('#setActiveLetter').value = c.activeLetterEvery || 0;
     U.$('#setCallChance').value = c.callChance || 0;
-    U.$('#setStatusEvery').value = String(c.statusEvery == null ? 0 : c.statusEvery);
+    var statusEveryEl = U.$('#setStatusEvery');
+    if (statusEveryEl) statusEveryEl.value = String(c.statusEvery == null ? 0 : c.statusEvery);
 
     U.$('#setStamp').checked = c.stamp !== false;
     U.$('#setReceipt').checked = c.readReceipt !== false;
@@ -183,14 +193,16 @@
       if (!e.target.value) return;
       S.s.profile.since = e.target.value;
       S.save();
-      U.$('#setDayN').value = S.daysTogether();
+      var dayNEl = U.$('#setDayN');
+    if (dayNEl) dayNEl.value = S.daysTogether();
       if (Z.home) Z.home.render();
     });
 
     U.$('#setDayN').addEventListener('change', function (e) {
       S.setDayN(e.target.value);
       U.$('#setSince').value = S.s.profile.since;
-      U.$('#setDayN').value = S.daysTogether();
+      var dayNEl = U.$('#setDayN');
+    if (dayNEl) dayNEl.value = S.daysTogether();
       if (Z.home) Z.home.render();
     });
 

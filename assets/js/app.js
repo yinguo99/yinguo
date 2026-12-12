@@ -399,6 +399,7 @@
     Z.album.init();
     Z.capsule.init();
 
+    document.querySelectorAll('.paper-grain').forEach(function (el) { el.remove(); });
     U.paintAvatars();
     U.paintNames();
     S.touchDay();
