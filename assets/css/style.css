@@ -4022,3 +4022,89 @@ body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.ta .bubble {
   border-color: #ececec !important;
   box-shadow: 0 1px 1px rgba(0,0,0,.04) !important;
 }
+
+/* 子页面顶栏（微信式） */
+body.wx-sub .topbar {
+  background: #ededed !important;
+  border-bottom: 0 !important;
+  justify-content: center;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.wx-sub .topbar-who,
+body.wx-sub .topbar-actions { display: none !important; }
+body.wx-sub .back-btn { display: grid !important; }
+body.wx-sub .main { background: #ededed; }
+
+/* 置顶会话 */
+.wx-chat-item.is-pinned { background: #f2f2f2; }
+
+/* 聊天信息面板 */
+.wx-sheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; }
+.wx-sheet[hidden] { display: none; }
+.wx-sheet-mask { position: absolute; inset: 0; background: rgba(0,0,0,.32); }
+.wx-sheet-card {
+  position: relative; width: 100%; background: #fff;
+  border-radius: 16px 16px 0 0;
+  padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+  max-height: 82vh; overflow-y: auto;
+  animation: sheetUp .22s var(--ease) both;
+}
+@keyframes sheetUp { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+.wx-sheet-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
+.wx-sheet-head b { font-size: 1rem; }
+.wx-sheet-profile { display: flex; align-items: center; gap: 14px; padding: 16px 0; }
+.wx-sheet-profile .avatar { width: 58px; height: 58px; }
+.wx-sheet-profile-main { flex: 1; }
+.wx-sheet-profile-main input {
+  width: 100%; border: 0; border-bottom: 1px solid #eee;
+  padding: 8px 2px; font-size: 1rem; background: transparent; outline: none;
+}
+.wx-sheet-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; border-top: 1px solid #f2f2f2; font-size: .92rem;
+}
+.wx-sheet-actions { display: flex; gap: 8px; }
+.wx-sheet-row input[type="checkbox"] { width: 44px; height: 26px; accent-color: #07c160; }
+.wx-inline-input {
+  border: 0; border-bottom: 1px solid #eee; background: transparent;
+  text-align: right; font-size: .9rem; outline: none; width: 120px;
+}
+
+/* 微信式加号面板 */
+.attach-panel {
+  background: #f7f7f7; border: 0; border-radius: 0;
+  box-shadow: none; padding: 14px 10px 10px;
+}
+.attach-mode[data-mode="main"] { display: flex; flex-direction: column; }
+.attach-mode[data-mode="main"] .attach-tiles { order: 1; }
+.attach-mode[data-mode="main"] #stickerGrid { order: 2; }
+.attach-mode[data-mode="main"] .attach-head { order: 3; }
+.attach-tiles { grid-template-columns: repeat(4, 1fr); gap: 16px 4px; }
+.attach-tile {
+  background: transparent; border: 0; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  font-size: .66rem; color: #555;
+}
+.tile-ico {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: #fff; border: 1px solid #eee;
+  display: grid; place-items: center; font-size: 22px;
+}
+.attach-head {
+  margin-top: 14px; padding-top: 10px;
+  border-top: 1px solid #e6e6e6;
+  font-size: .7rem; color: #999;
+}
+.sticker-grid { max-height: 112px; }
+
+body.wx-sub .topbar { position: relative; }
+body.wx-sub .back-btn {
+  position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%);
+  display: grid !important;
+}
+#stickerGrid[hidden] { display: none !important; }
+
+/* 设置页也要有微信式顶栏和返回 */
+.app[data-view="settings"] .topbar { display: flex !important; }

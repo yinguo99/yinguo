@@ -35,7 +35,7 @@
     var unread = S.s.chatUnread || 0;
     box.innerHTML =
       '<div class="wx-chat-list">' +
-        '<button class="wx-chat-item" data-open-chat type="button">' +
+        '<button class="wx-chat-item' + (S.s.chatPinned ? ' is-pinned' : '') + '" data-open-chat type="button">' +
           '<span class="avatar wx-avatar" data-avatar="ta"></span>' +
           '<span class="wx-chat-body"><b>' + esc(ta) + '</b><small>' + esc(preview(last)) + '</small></span>' +
           '<span class="wx-chat-side"><time>' + esc(last ? fmtListTime(last.ts) : '') + '</time>' +
@@ -109,7 +109,7 @@
         '<button class="wx-cell" data-data type="button"><span class="wx-ico">💾</span><span class="wx-cell-main"><b>数据与备份</b></span><i class="wx-arrow">›</i></button>' +
       '</div>' +
       '<p class="wx-hint">Echoes · 字卡传讯<br />纯静态 · 无后端 · 所有内容只存本地</p>';
-    box.querySelector('[data-profile]').addEventListener('click', function () { Z.app.route('settings'); });
+    box.querySelector('[data-profile]').addEventListener('click', function () { Z.app.route('profile'); });
     box.querySelector('[data-settings]').addEventListener('click', function () { Z.app.route('settings'); });
     box.querySelector('[data-look]').addEventListener('click', function () {
       Z.app.route('settings');
@@ -121,6 +121,37 @@
       if (tab) tab.click();
     });
     U.paintAvatars();
+  }
+
+  function renderProfile() {
+    var box = U.$('#wxProfile');
+    if (!box) return;
+    var me = S.s.profile.me;
+    box.innerHTML =
+      '<div class="wx-list">' +
+        '<div class="wx-cell" data-avatar-row><span class="avatar wx-avatar" data-avatar="me"></span><span class="wx-cell-main"><b>头像</b></span><label class="mini-btn">更换<input type="file" id="wxProfileAvatar" accept="image/*" hidden /></label><i class="wx-arrow">›</i></div>' +
+        '<div class="wx-cell"><span class="wx-cell-main"><b>名字</b></span><input id="wxProfileName" class="wx-inline-input" maxlength="12" value="' + esc(me.name || '我') + '" /></div>' +
+      '</div>' +
+      '<p class="wx-hint">头像和名字只保存在本机</p>';
+    U.paintAvatars();
+    U.$('#wxProfileAvatar').addEventListener('change', async function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        S.s.profile.me.avatar = await U.readImageRef(f, 600);
+        S.save();
+        U.paintAvatars();
+        U.toast('头像换好了');
+      } catch (err) { U.toast('这张图读不了'); }
+    });
+    U.$('#wxProfileName').addEventListener('change', function (e) {
+      var v = e.target.value.trim().slice(0, 12) || '我';
+      S.s.profile.me.name = v;
+      S.save();
+      U.paintNames();
+      U.toast('名字改好了');
+    });
   }
 
   function renderTools() {
@@ -164,6 +195,7 @@
     renderDiscover: renderDiscover,
     renderMe: renderMe,
     renderTools: renderTools,
+    renderProfile: renderProfile,
     refreshBadges: refreshBadges
   };
 })(window);

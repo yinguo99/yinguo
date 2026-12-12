@@ -11,8 +11,9 @@
   var ticker = null;
   var incomingTimer = null;
 
-  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar', 'tools', 'cards', 'settings'];
+  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar', 'tools', 'cards', 'settings', 'profile'];
   var WX_MAIN = { wechat: '微信', contacts: '通讯录', discover: '发现', me: '我', tools: '小工具' };
+  var SUB_TITLES = { profile: '个人信息', settings: '设置', cards: '字卡库', letters: '信件', moments: '朋友圈', album: '相册', calendar: '日历', calls: '通话记录' };
   var lastWxTab = 'wechat';
 
   function route(name, push) {
@@ -28,12 +29,14 @@
     if (isWxMain) lastWxTab = name;
     document.body.classList.toggle('wx-main', isWxMain);
     document.body.classList.toggle('wx-chat', name === 'chat');
+    var subTitle = SUB_TITLES[name] || (isWxMain ? WX_MAIN[name] : '');
+    document.body.classList.toggle('wx-sub', !!subTitle && !isWxMain);
     var tabs = U.$('#wxTabs');
     if (tabs) tabs.hidden = !isWxMain;
     var wxTitle = U.$('#wxTopTitle');
     if (wxTitle) {
-      wxTitle.hidden = !isWxMain;
-      if (isWxMain) wxTitle.textContent = WX_MAIN[name];
+      wxTitle.hidden = !subTitle;
+      if (subTitle) wxTitle.textContent = subTitle;
     }
     U.$$('#wxTabs .wx-tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.wx === name); });
 
@@ -50,6 +53,7 @@
     if (name === 'discover') Z.shell.renderDiscover();
     if (name === 'me') Z.shell.renderMe();
     if (name === 'tools') Z.shell.renderTools();
+    if (name === 'profile') Z.shell.renderProfile();
     if (name === 'chat') {
       S.clearChatUnread();
       if (Z.home) Z.home.renderBadges();
@@ -174,7 +178,6 @@
       }
     });
 
-    U.$('#btnQuickSettings').addEventListener('click', function () { route('settings'); });
     U.$('#btnBack').addEventListener('click', function () { route(BACKABLE.indexOf(current) !== -1 ? lastWxTab : lastWxTab); });
     U.$('#filePick').addEventListener('change', onFile);
     U.$('#incAccept').addEventListener('click', acceptCall);

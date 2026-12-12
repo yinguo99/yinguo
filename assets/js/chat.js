@@ -38,6 +38,8 @@
     input.addEventListener('input', autoGrow);
 
     renderQueue();
+    U.$('#btnQuickSettings').addEventListener('click', openChatInfo);
+    bindChatInfo();
     U.$('#btnQueue').addEventListener('pointerdown', function (e) { e.preventDefault(); });
     U.$('#btnQueue').addEventListener('click', toggleQueueMode);
     U.$('#queueSend').addEventListener('click', flushQueue);
@@ -131,10 +133,8 @@
     var grid = U.$('#stickerGrid');
     var stickers = S.s.stickers || [];
     grid.innerHTML = '';
-    if (!stickers.length) {
-      grid.appendChild(U.el('p', 'sticker-empty', '还没有表情包。点「＋ 添加」传几张图，就能像微信那样发出去。'));
-      return;
-    }
+    grid.hidden = !stickers.length;
+    if (!stickers.length) return;
     stickers.forEach(function (st) {
       var box = U.el('div', 'sticker-thumb');
       box.dataset.id = st.id;
@@ -597,6 +597,77 @@
       if (!r) return;
       r.classList.toggle('is-read', !!m.read);
       r.innerHTML = receiptHTML(!!m.read);
+    });
+  }
+
+  /* ---------------- 聊天信息 ---------------- */
+  function openChatInfo() {
+    var sheet = U.$('#chatInfoSheet');
+    if (!sheet) return;
+    U.$('#ciName').value = S.s.profile.ta.name || '';
+    U.$('#ciPin').checked = !!S.s.chatPinned;
+    sheet.hidden = false;
+    U.paintAvatars();
+  }
+
+  function bindChatInfo() {
+    var sheet = U.$('#chatInfoSheet');
+    if (!sheet) return;
+    U.$('#ciName').addEventListener('change', function (e) {
+      var v = e.target.value.trim().slice(0, 12) || '他';
+      S.s.profile.ta.name = v;
+      S.save();
+      U.paintNames();
+      if (Z.home) Z.home.render();
+      if (Z.shell) Z.shell.renderHome();
+      U.toast('名字改好了');
+    });
+    U.$('#ciAvatarPick').addEventListener('change', async function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        S.s.profile.ta.avatar = await U.readImageRef(f, 600);
+        S.save();
+        U.paintAvatars();
+        if (Z.shell) Z.shell.renderHome();
+        U.toast('头像换好了');
+      } catch (err) { U.toast('这张图读不了'); }
+    });
+    U.$('#ciPin').addEventListener('change', function (e) {
+      S.s.chatPinned = !!e.target.checked;
+      S.save();
+      if (Z.shell) Z.shell.renderHome();
+      U.toast(S.s.chatPinned ? '已置顶' : '取消置顶');
+    });
+    U.$('#ciWallPick').addEventListener('click', function () {
+      var inp = document.getElementById('chatWallPickInput');
+      if (!inp) {
+        inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/*';
+        inp.id = 'chatWallPickInput';
+        inp.hidden = true;
+        document.body.appendChild(inp);
+        inp.addEventListener('change', async function () {
+          var f = inp.files && inp.files[0];
+          inp.value = '';
+          if (!f) return;
+          try {
+            S.s.config.chatWall = await U.readImageRef(f, 1200);
+            S.save();
+            if (Z.home) Z.home.applyLook();
+            U.toast('聊天背景换好了');
+          } catch (err) { U.toast('这张图读不了'); }
+        });
+      }
+      inp.click();
+    });
+    U.$('#ciWallClear').addEventListener('click', function () {
+      S.s.config.chatWall = '';
+      S.save();
+      if (Z.home) Z.home.applyLook();
+      U.toast('换回默认背景了');
     });
   }
 
