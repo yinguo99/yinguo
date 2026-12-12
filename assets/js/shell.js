@@ -55,21 +55,11 @@
     var ta = S.s.profile.ta.name || '他';
     box.innerHTML =
       '<div class="wx-list">' +
-        '<button class="wx-cell" data-open-chat type="button"><span class="avatar wx-avatar" data-avatar="ta"></span><span class="wx-cell-main"><b>' + esc(ta) + '</b><small>' + esc(S.s.profile.ta.sub || '在线') + '</small></span><i class="wx-arrow">›</i></button>' +
+        '<button class="wx-cell" data-contact type="button"><span class="avatar wx-avatar" data-avatar="ta"></span><span class="wx-cell-main"><b>' + esc(ta) + '</b><small>' + esc(S.s.profile.ta.sub || '在线') + '</small></span><i class="wx-arrow">›</i></button>' +
       '</div>' +
-      '<div class="wx-list">' +
-        '<button class="wx-cell" data-soon="新的朋友" type="button"><span class="wx-ico">👤</span><span class="wx-cell-main"><b>新的朋友</b></span><i class="wx-arrow">›</i></button>' +
-        '<button class="wx-cell" data-soon="群聊" type="button"><span class="wx-ico">👥</span><span class="wx-cell-main"><b>群聊</b></span><i class="wx-arrow">›</i></button>' +
-      '</div>' +
-      '<div class="wx-list"><button class="wx-cell" data-add-char type="button"><span class="wx-ico">＋</span><span class="wx-cell-main"><b>添加梦角</b></span><i class="wx-arrow">›</i></button></div>' +
-      '<p class="wx-hint">添加梦角与建群聊会在下一个版本开放 · 现在先把外壳搭好</p>';
-    var row = box.querySelector('[data-open-chat]');
-    if (row) row.addEventListener('click', function () { Z.app.route('chat'); });
-    box.querySelectorAll('[data-soon]').forEach(function (b) {
-      b.addEventListener('click', function () { U.toast(b.dataset.soon + '：下个版本就来'); });
-    });
-    var add = box.querySelector('[data-add-char]');
-    if (add) add.addEventListener('click', function () { U.toast('多梦角功能下个版本开放'); });
+      '<p class="wx-hint">点右上角 ＋ 添加梦角或群聊</p>';
+    var row = box.querySelector('[data-contact]');
+    if (row) row.addEventListener('click', function () { Z.app.route('contact'); });
     U.paintAvatars();
   }
 
@@ -154,6 +144,45 @@
     });
   }
 
+  function renderContact() {
+    var box = U.$('#wxContact');
+    if (!box) return;
+    var ta = S.s.profile.ta.name || '他';
+    var moments = (S.s.moments || []).slice().sort(function (a, b) { return b.ts - a.ts; });
+    var mhtml = moments.slice(0, 3).map(function (m) {
+      var img = m.image ? (Z.img && Z.img.url ? Z.img.url(m.image) : m.image) : '';
+      return '<span class="wx-moment-thumb">' + (img ? '<img src="' + esc(img) + '" alt="" />' : esc(String(m.text || '').slice(0, 8))) + '</span>';
+    }).join('') || '<span class="wx-moment-empty">还没有朋友圈</span>';
+    box.innerHTML =
+      '<div class="wx-contact-card">' +
+        '<div class="wx-contact-cover"></div>' +
+        '<div class="wx-contact-main">' +
+          '<span class="avatar wx-avatar-lg" data-avatar="ta"></span>' +
+          '<div class="wx-contact-name"><b>' + esc(ta) + '</b><small>' + esc(S.s.profile.ta.sub || '在线') + '</small></div>' +
+        '</div>' +
+        '<div class="wx-contact-moments"><span class="wx-moment-label">朋友圈</span><div class="wx-moment-row">' + mhtml + '</div></div>' +
+        '<div class="wx-contact-actions">' +
+          '<button class="wx-contact-btn" data-say type="button">发消息</button>' +
+          '<button class="wx-contact-btn" data-call type="button">通话</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wx-list">' +
+        '<button class="wx-cell" data-status type="button"><span class="wx-cell-main"><b>状态</b></span><span class="wx-cell-side">' + esc(S.s.profile.ta.sub || '在线') + '</span><i class="wx-arrow">›</i></button>' +
+      '</div>';
+    U.paintAvatars();
+    box.querySelector('[data-say]').addEventListener('click', function () { Z.app.route('chat'); });
+    box.querySelector('[data-call]').addEventListener('click', function () { Z.app.route('calls'); Z.calls.start(); });
+    box.querySelector('[data-status]').addEventListener('click', function () {
+      var v = prompt('他的状态', S.s.profile.ta.sub || '在线');
+      if (v == null) return;
+      S.s.profile.ta.sub = v.trim() || '在线';
+      S.save();
+      if (U.paintNames) U.paintNames();
+      U.toast('状态改好了');
+      renderContact();
+    });
+  }
+
   function renderTools() {
     var box = U.$('#wxTools');
     if (!box) return;
@@ -196,6 +225,7 @@
     renderMe: renderMe,
     renderTools: renderTools,
     renderProfile: renderProfile,
+    renderContact: renderContact,
     refreshBadges: refreshBadges
   };
 })(window);

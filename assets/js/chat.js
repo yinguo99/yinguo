@@ -40,6 +40,18 @@
     renderQueue();
     U.$('#btnQuickSettings').addEventListener('click', openChatInfo);
     bindChatInfo();
+    var lastAvatarTap = 0;
+    list.addEventListener('click', function (e) {
+      var av = e.target.closest('.msg.ta .avatar');
+      if (!av) return;
+      var now = Date.now();
+      if (now - lastAvatarTap < 320) {
+        lastAvatarTap = 0;
+        if (!busy) pat('ta');
+      } else {
+        lastAvatarTap = now;
+      }
+    });
     U.$('#btnQueue').addEventListener('pointerdown', function (e) { e.preventDefault(); });
     U.$('#btnQueue').addEventListener('click', toggleQueueMode);
     U.$('#queueSend').addEventListener('click', flushQueue);
@@ -189,6 +201,7 @@
   }
 
   function setPanelMode(mode) {
+    if (mode === 'sticker') buildStickerGrid();
     U.$$('#attachPanel .attach-mode').forEach(function (m) {
       m.hidden = m.getAttribute('data-mode') !== mode;
     });
@@ -201,6 +214,7 @@
     if (!tile) return;
     var act = tile.dataset.act;
     if (act === 'emoji') { setPanelMode('emoji'); return; }
+    if (act === 'sticker') { setPanelMode('sticker'); return; }
     if (act === 'back') { setPanelMode('main'); return; }
     if (act === 'pat') { hidePanels(); pat('me'); }
     if (act === 'call') { hidePanels(); Z.app.route('calls'); Z.calls.start(); }
@@ -633,6 +647,9 @@
         if (Z.shell) Z.shell.renderHome();
         U.toast('头像换好了');
       } catch (err) { U.toast('这张图读不了'); }
+    });
+    sheet.querySelectorAll('[data-close]').forEach(function (b) {
+      b.addEventListener('click', function () { sheet.hidden = true; });
     });
     U.$('#ciPin').addEventListener('change', function (e) {
       S.s.chatPinned = !!e.target.checked;

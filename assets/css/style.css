@@ -4108,3 +4108,25 @@ body.wx-sub .back-btn {
 
 /* 设置页也要有微信式顶栏和返回 */
 .app[data-view="settings"] .topbar { display: flex !important; }
+
+/* 通讯录角色主页 */
+.wx-contact-card { background: #fff; margin-bottom: 10px; padding-bottom: 16px; }
+.wx-contact-cover { height: 150px; background: linear-gradient(160deg, #cfd8dc, #eceff1); }
+.wx-contact-main { display: flex; align-items: flex-end; gap: 14px; padding: 0 18px; margin-top: -30px; }
+.wx-contact-main .avatar { width: 72px; height: 72px; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.wx-contact-name { padding-bottom: 6px; }
+.wx-contact-name b { display: block; font-size: 1.2rem; color: #191919; }
+.wx-contact-name small { font-size: .76rem; color: #999; }
+.wx-contact-moments { padding: 16px 18px 0; }
+.wx-moment-label { font-size: .74rem; color: #999; }
+.wx-moment-row { display: flex; gap: 8px; margin-top: 8px; min-height: 56px; align-items: center; }
+.wx-moment-thumb { width: 56px; height: 56px; border-radius: 8px; background: #f2f2f2; overflow: hidden; display: grid; place-items: center; font-size: .68rem; color: #999; }
+.wx-moment-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.wx-moment-empty { font-size: .74rem; color: #bbb; }
+.wx-contact-actions { display: flex; gap: 10px; padding: 16px 18px 0; }
+.wx-contact-btn { flex: 1; height: 40px; border-radius: 6px; background: #f2f2f2; color: #07c160; font-size: .95rem; }
+.wx-contact-btn:first-child { background: #07c160; color: #fff; }
+.wx-cell-side { margin-left: auto; color: #999; font-size: .82rem; }
+.wx-top-action { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+
+.app[data-view="cards"] .topbar { display: flex !important; }

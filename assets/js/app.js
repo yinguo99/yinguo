@@ -11,9 +11,9 @@
   var ticker = null;
   var incomingTimer = null;
 
-  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar', 'tools', 'cards', 'settings', 'profile'];
-  var WX_MAIN = { wechat: '微信', contacts: '通讯录', discover: '发现', me: '我', tools: '小工具' };
-  var SUB_TITLES = { profile: '个人信息', settings: '设置', cards: '字卡库', letters: '信件', moments: '朋友圈', album: '相册', calendar: '日历', calls: '通话记录' };
+  var BACKABLE = ['chat', 'letters', 'moments', 'calls', 'album', 'capsule', 'calendar', 'tools', 'cards', 'settings', 'profile', 'contact'];
+  var WX_MAIN = { wechat: '微信', contacts: '通讯录', discover: '发现', me: '我' };
+  var SUB_TITLES = { profile: '个人信息', settings: '设置', cards: '字卡库', letters: '信件', moments: '朋友圈', album: '相册', calendar: '日历', calls: '通话记录', tools: '小工具', contact: '详细资料' };
   var lastWxTab = 'wechat';
 
   function route(name, push) {
@@ -39,6 +39,8 @@
       if (subTitle) wxTitle.textContent = subTitle;
     }
     U.$$('#wxTabs .wx-tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.wx === name); });
+    var topAction = U.$('#wxTopAction');
+    if (topAction) topAction.hidden = name !== 'contacts';
 
     U.$$('.view').forEach(function (v) { v.classList.toggle('is-active', v.dataset.view === name); });
     U.$$('.nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === name); });
@@ -54,6 +56,7 @@
     if (name === 'me') Z.shell.renderMe();
     if (name === 'tools') Z.shell.renderTools();
     if (name === 'profile') Z.shell.renderProfile();
+    if (name === 'contact') Z.shell.renderContact();
     if (name === 'chat') {
       S.clearChatUnread();
       if (Z.home) Z.home.renderBadges();
@@ -178,7 +181,8 @@
       }
     });
 
-    U.$('#btnBack').addEventListener('click', function () { route(BACKABLE.indexOf(current) !== -1 ? lastWxTab : lastWxTab); });
+    U.$('#btnBack').addEventListener('click', function () { route(lastWxTab); });
+    U.$('#wxTopAction').addEventListener('click', function () { U.toast('添加梦角和群聊下个版本就来'); });
     U.$('#filePick').addEventListener('change', onFile);
     U.$('#incAccept').addEventListener('click', acceptCall);
     U.$('#incDecline').addEventListener('click', function () {

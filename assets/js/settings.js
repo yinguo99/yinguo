@@ -767,6 +767,13 @@
       U.$('#bubbleCss').value = demo;
       U.$('#bubbleCss').dispatchEvent(new Event('input'));
     });
+    U.$('#bubbleCssWechat').addEventListener('click', function () {
+      S.s.config.bubbleCss = '';
+      S.save();
+      U.$('#bubbleCss').value = '';
+      if (Z.home) Z.home.applyLook();
+      U.toast('回到微信绿白气泡了');
+    });
     U.$('#bubbleCssReset').addEventListener('click', function () {
       U.$('#bubbleCss').value = '';
       U.$('#bubbleCss').dispatchEvent(new Event('input'));
