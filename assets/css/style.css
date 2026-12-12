@@ -4243,3 +4243,39 @@ html[data-theme="night"] body.wx-main .topbar { border-bottom-color: #2a2a2a !im
 html[data-theme="night"] .wx-cell,
 html[data-theme="night"] .wx-chat-item,
 html[data-theme="night"] .wx-list { border-color: #2a2a2a !important; }
+
+/* 微信默认气泡小尾巴 */
+body.wx-chat:not(.has-custom-bubbles) #view-chat .msg .bubble { position: relative; }
+body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.me .bubble::after {
+  content: ""; position: absolute; right: -5px; top: 11px;
+  border: 5px solid transparent; border-left-color: #95ec69; border-right: 0;
+}
+body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.ta .bubble::after {
+  content: ""; position: absolute; left: -5px; top: 11px;
+  border: 5px solid transparent; border-right-color: #fff; border-left: 0;
+}
+html[data-theme="night"] body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.me .bubble::after { border-left-color: #3eb575; }
+html[data-theme="night"] body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.ta .bubble::after { border-right-color: #2c2c2c; }
+
+/* 表情包/图片不套气泡 */
+body.wx-chat #view-chat .image-bubble {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  max-width: 132px;
+}
+body.wx-chat #view-chat .image-bubble::after { display: none !important; }
+body.wx-chat #view-chat .image-bubble.photo-bubble { max-width: 200px; }
+body.wx-chat #view-chat .image-bubble img { border-radius: 4px; }
+
+body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.me .bubble.image-bubble,
+body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.ta .bubble.image-bubble {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  max-width: 132px;
+}
