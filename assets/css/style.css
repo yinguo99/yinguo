@@ -4133,3 +4133,89 @@ body.wx-sub .back-btn {
 
 .set-tab[data-sec="rel"] { display: none !important; }
 .settings-page[data-sec="rel"] { display: none !important; }
+
+/* 微信默认气泡更紧凑 */
+body.wx-chat:not(.has-custom-bubbles) #view-chat .msg .bubble {
+  padding: 7px 11px !important;
+  border-radius: 6px !important;
+  line-height: 1.45;
+}
+body.wx-chat:not(.has-custom-bubbles) #view-chat .msg .bubble-text { line-height: 1.45; }
+
+/* 设置页纯白 */
+.app[data-view="settings"] .topbar {
+  background: #fff !important;
+  border-bottom: 1px solid #ececec !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.app[data-view="settings"] #view-settings { background: #fff !important; }
+
+/* ============ 微信夜晚 ============ */
+html[data-theme="night"] body.wx-main,
+html[data-theme="night"] body.wx-chat,
+html[data-theme="night"] body.wx-main .main,
+html[data-theme="night"] body.wx-chat .main { background: #111 !important; }
+html[data-theme="night"] #view-wechat,
+html[data-theme="night"] #view-contacts,
+html[data-theme="night"] #view-discover,
+html[data-theme="night"] #view-me,
+html[data-theme="night"] #view-tools,
+html[data-theme="night"] #view-profile,
+html[data-theme="night"] #view-contact { background: #111 !important; }
+html[data-theme="night"] body.wx-main .topbar,
+html[data-theme="night"] body.wx-chat .topbar,
+html[data-theme="night"] body.wx-sub .topbar {
+  background: #1c1c1c !important;
+  border-bottom: 1px solid #2a2a2a !important;
+}
+html[data-theme="night"] .wx-top-title { color: #e8e8e8; }
+html[data-theme="night"] .wx-list,
+html[data-theme="night"] .wx-chat-list,
+html[data-theme="night"] .wx-chat-item,
+html[data-theme="night"] .wx-cell,
+html[data-theme="night"] .wx-me-card,
+html[data-theme="night"] .wx-contact-card { background: #1f1f1f !important; border-color: #2a2a2a !important; }
+html[data-theme="night"] .wx-chat-item.is-pinned { background: #262626 !important; }
+html[data-theme="night"] .wx-cell-main b,
+html[data-theme="night"] .wx-chat-body b,
+html[data-theme="night"] .wx-me-body b,
+html[data-theme="night"] .wx-contact-name b { color: #e8e8e8; }
+html[data-theme="night"] .wx-cell-main small,
+html[data-theme="night"] .wx-chat-body small,
+html[data-theme="night"] .wx-me-body small,
+html[data-theme="night"] .wx-contact-name small { color: #8a8a8a; }
+html[data-theme="night"] .wx-chat-side time { color: #777; }
+html[data-theme="night"] .wx-tabs {
+  background: rgba(28,28,28,.96);
+  border-top: 1px solid #2a2a2a;
+}
+html[data-theme="night"] .wx-tab { color: #8a8a8a; }
+html[data-theme="night"] .wx-tab.is-active { color: #07c160; }
+html[data-theme="night"] .wx-hint { color: #777; }
+html[data-theme="night"] body.wx-chat #view-chat,
+html[data-theme="night"] body.wx-chat .chat-scroll { background-color: #111 !important; }
+html[data-theme="night"] body.wx-chat .composer { background: #1c1c1c; border-top-color: #2a2a2a; }
+html[data-theme="night"] body.wx-chat #composerInput { background: #2a2a2a; color: #e8e8e8; }
+html[data-theme="night"] body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.me .bubble {
+  background: #3eb575 !important; color: #fff !important; border-color: #3eb575 !important;
+}
+html[data-theme="night"] body.wx-chat:not(.has-custom-bubbles) #view-chat .msg.ta .bubble {
+  background: #2c2c2c !important; color: #e8e8e8 !important; border-color: #2c2c2c !important;
+}
+html[data-theme="night"] body.wx-chat .pat-line { background: rgba(255,255,255,.08); color: #aaa; }
+html[data-theme="night"] .attach-panel { background: #1c1c1c; }
+html[data-theme="night"] .attach-tile { color: #aaa; }
+html[data-theme="night"] .tile-ico { background: #2a2a2a; border-color: #333; }
+html[data-theme="night"] .attach-head { border-top-color: #333; color: #888; }
+
+html[data-theme="night"] body.wx-chat:not(.has-custom-bubbles) #view-chat .msg .bubble-text,
+html[data-theme="night"] body.wx-chat:not(.has-custom-bubbles) #view-chat .msg .quote-text,
+html[data-theme="night"] body.wx-chat:not(.has-custom-bubbles) #view-chat .msg .quote-who {
+  color: inherit !important;
+}
+html[data-theme="night"] .app[data-view="settings"] #view-settings { background: #111 !important; }
+html[data-theme="night"] .app[data-view="settings"] .topbar {
+  background: #1c1c1c !important;
+  border-bottom-color: #2a2a2a !important;
+}
